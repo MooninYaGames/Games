@@ -1383,31 +1383,47 @@ function hmrSource(boardOnly=false){const binary=atob(HMR_SOURCE_BASE64);
     const status=form.querySelector('#feedback-status');
     const button=form.querySelector('.feedback-submit');
     const message=(messageField?.value||'').trim();
-    if(!message){messageField?.setCustomValidity('Please enter your feedback before sending.');messageField?.reportValidity();return;}
     if(button.disabled)return;
-    button.disabled=true;button.textContent='Sending…';
+    if(!message){messageField?.setCustomValidity('Please enter your feedback before sending.');messageField?.reportValidity();return;}
+    // Form-encoded AJAX avoids the unnecessary cross-origin JSON preflight.
+    // Bound the entire request, including reading its response, even if fetch never settles.
+    const controller=new AbortController();
+    let timeoutId, sent=false;
+    const fields=new URLSearchParams(new FormData(form));
+    fields.set('message',message);
+    fields.set('_url',location.protocol==='https:'||location.protocol==='http:'?location.href:'https://www.mooninyagames.com/#feedback');
+    button.disabled=true;button.textContent='Sending…';messageField.readOnly=true;
     status.dataset.state='sending';status.textContent='Sending your feedback…';
     try{
-      const response=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(FEEDBACK_FORM_ENDPOINT),{
-        method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
-        body:JSON.stringify({message,_subject:'Moonin Ya Games — Feedback / Bug Report',_template:'table',_captcha:'false',_honey:form.elements.namedItem('_honey')?.value||''})
+      const request=async()=>{
+        const response=await fetch('https://formsubmit.co/ajax/'+FEEDBACK_FORM_ENDPOINT,{
+          method:'POST',headers:{'Accept':'application/json'},body:fields,signal:controller.signal
+        });
+        const raw=await response.text();
+        let data;
+        try{data=JSON.parse(raw);}catch(error){throw new Error('Unexpected response from feedback service');}
+        return {response,data};
+      };
+      const deadline=new Promise((resolve,reject)=>{
+        timeoutId=setTimeout(()=>{reject(new Error('FEEDBACK_TIMEOUT'));controller.abort();},12000);
       });
-      const data=await response.json();
-      // A 200 HTTP response can also contain {success:"false"}; never claim delivery then.
-      if(!response.ok||!(data?.success===true||data?.success==='true')){
-        if(/activat/i.test(String(data?.message||''))){
-          status.dataset.state='activation';
-          status.textContent='This form needs activation before messages are delivered. The site owner should check their inbox for the activation email.';
-          return;
-        }
-        throw new Error(data?.message||'Form submission unsuccessful');
+      const {response,data}=await Promise.race([request(),deadline]);
+      // Activation may be reported in an otherwise successful HTTP response.
+      if(/activat|confirm (?:your|the) (?:email|form)/i.test(String(data?.message||''))){
+        status.dataset.state='activation';
+        status.textContent='The feedback form needs activation. The site owner should check the activation email. Your message is still here.';
+        return;
       }
-      form.reset();
-      status.dataset.state='success';status.textContent='Thanks! Your feedback has been submitted.';
+      if(!response.ok||!(data?.success===true||data?.success==='true'))throw new Error('Feedback service did not confirm submission');
+      form.reset();sent=true;
+      status.dataset.state='success';status.textContent='Sent! Thank you for your feedback.';
     }catch(error){
-      status.dataset.state='error';status.textContent='Unable to send right now. Please try again.';
+      status.dataset.state='error';
+      status.textContent=error?.message==='FEEDBACK_TIMEOUT'||controller.signal.aborted?'The feedback service did not respond. Delivery could not be confirmed. Your message is still here; you can try again.':'Unable to confirm your submission. Your message is still here; please try again.';
     }finally{
-      button.disabled=false;button.textContent='Submit Feedback';
+      clearTimeout(timeoutId);
+      messageField.readOnly=false;
+      button.disabled=sent;button.textContent=sent?'Sent!':'Submit Feedback';
     }
   }
   function homeView(){return `<section class="hero"><div class="hero-copy"><span class="eyebrow">ORIGINAL BROWSER GAMES</span><h1>Moonin Ya<br><span class="accent">Games</span></h1><p>Original games, made for the love of the game.</p><div class="landing-links"><a class="btn" href="#games">Explore Games</a><a class="btn ghost" href="#rod">Who is Rod Pumpernickel?</a></div></div><div class="hero-mascot"><span class="mascot-halo" aria-hidden="true"></span><img src="${MASCOT}" alt="Rod Pumpernickel, the Moonin Ya Games pangolin"><span class="mascot-label">Rod Pumpernickel</span></div></section><div class="home-feedback-link"><a href="#feedback">Feedback / Bug Reports</a></div>`;}
@@ -3845,6 +3861,7 @@ function hmrRulesView(){return `<div class="hmr-book"><div class="hmr-book-hero"
     BM.routeChange(route==='bad-magicians',route==='bad-magicians-rules');
     document.body.classList.toggle('gold-route',route==='gold-blast-bash');
     if(route==='gold-blast-bash'&&APP.querySelector('#gold-iframe'))return;
+    if(route==='feedback'&&APP.querySelector('#feedback-form'))return;
     const view=route==='gold-blast-bash'?goldView():route==='gold-scores'?goldScoresView():route==='stack-squad'?SS.view():route==='stack-squad-rules'?SS.rules():route==='bad-magicians'?`<div class="page-heading"><div><span class="eyebrow">CARD GAME · DEDUCTION</span><h1>Bad <span class="accent">Magicians</span></h1></div><a class="btn ghost" href="#bad-magicians-rules">Rulebook</a></div><div class="bm-shell">${BM.view()}</div>`:route==='bad-magicians-rules'?BM.rules():route==='rules'?rulesView():route==='play'?gameView():route==='no-fours'?nfView():route==='no-fours-rules'?nfRulesView():route==='scores'?scoresView():route==='rod'?rodView():route==='feedback'?feedbackView():route==='games'?gamesView():route==='hmr'?hmrView():route==='hmr-rules'?hmrRulesView():route==='hmr-scores'?hmrScoresView():homeView();
     // Bad Magicians v1.21 — keep deduction <select> nodes physically mounted.
     // iPhone Safari cancels an open native picker when its element is replaced.
@@ -3953,7 +3970,7 @@ function hmrRulesView(){return `<div class="hmr-book"><div class="hmr-book-hero"
   document.addEventListener('click',event=>{const ssEl=event.target.closest('[data-ss]');if(ssEl){SS.action(ssEl);return;}const bm=event.target.closest('[data-bm]');if(bm){BM.action(bm.dataset.bm,Number(bm.dataset.c));return;}const button=event.target.closest('[data-action]');if(button)handleAction(button.dataset.action,button);});
   document.addEventListener('change',event=>{if(event.target.dataset.ssChange){SS.change(event.target);return;}if(event.target.dataset.bmChange)BM.change(event.target.dataset.bmChange,event.target.value,event.target.checked);});
   document.addEventListener('submit',event=>{if(event.target.id==='feedback-form'){void submitSiteFeedback(event);return;}if(event.target.id!=='nf-highscore-form')return;event.preventDefault();if(!nmf||nmf.phase!=='over'||nmf.submitted)return;const input=event.target.querySelector('input[name=initials]');const initials=(input?.value||'').trim().toUpperCase();if(!/^[A-Z]{3}$/.test(initials)){input?.setCustomValidity('Enter exactly three letters.');input?.reportValidity();return;}void submitGlobalScore(initials);});
-  document.addEventListener('input',event=>{if(event.target.id==='feedback-message')event.target.setCustomValidity('');if(event.target.name==='initials'){event.target.value=event.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,3);event.target.setCustomValidity('');}});
+  document.addEventListener('input',event=>{if(event.target.id==='feedback-message'){event.target.setCustomValidity('');const form=event.target.form,status=form?.querySelector('#feedback-status'),button=form?.querySelector('.feedback-submit');if(status?.dataset.state==='success'&&button){button.disabled=false;button.textContent='Submit Feedback';status.dataset.state='';status.textContent='';}}if(event.target.name==='initials'){event.target.value=event.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,3);event.target.setCustomValidity('');}});
 
   document.addEventListener('keydown',event=>{if(event.key==='Enter'&&event.target?.id==='bid-value'){event.preventDefault();const b=document.querySelector('[data-action="bid"]');if(b)b.click();}});
   window.addEventListener('hashchange',updateRoute);
