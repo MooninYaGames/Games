@@ -1387,7 +1387,7 @@ function hmrSource(boardOnly=false){const binary=atob(HMR_SOURCE_BASE64);
     if(button.disabled)return;
     button.disabled=true;button.textContent='Sending…';messageField.readOnly=true;
     let timeoutId, slowId, sent=false;
-    status.dataset.state='sending';status.textContent='Sending your feedback…';
+    status.dataset.state='sending';status.textContent='';
     try{
       // v10.4 transport: keep the known-working JSON request exactly as it was.
       const request=async()=>{
@@ -1399,23 +1399,23 @@ function hmrSource(boardOnly=false){const binary=atob(HMR_SOURCE_BASE64);
       return {response,data};
       };
       // Do not abort the original POST: the service may still be delivering the email.
-      slowId=setTimeout(()=>{status.textContent='Still sending — waiting for the feedback service…';},10000);
+      slowId=setTimeout(()=>{status.textContent='Still sending…';},10000);
       const deadline=new Promise((resolve,reject)=>{timeoutId=setTimeout(()=>reject(new Error('FEEDBACK_TIMEOUT')),45000);});
       const {response,data}=await Promise.race([request(),deadline]);
       // A 200 HTTP response can also contain {success:"false"}; never claim delivery then.
       if(!response.ok||!(data?.success===true||data?.success==='true')){
         if(/activat/i.test(String(data?.message||''))){
           status.dataset.state='activation';
-          status.textContent='This form needs activation before messages are delivered. The site owner should check their inbox for the activation email.';
+          status.textContent='Feedback is temporarily unavailable.';
           return;
         }
         throw new Error(data?.message||'Form submission unsuccessful');
       }
       form.reset();sent=true;
-      status.dataset.state='success';status.textContent='Sent! Thank you for your feedback.';
+      status.dataset.state='success';status.textContent='Thank you for your feedback.';
     }catch(error){
       status.dataset.state='error';
-      status.textContent=error?.message==='FEEDBACK_TIMEOUT'?'The feedback service did not confirm within 45 seconds. Your message may still have been delivered. Check before retrying. Your text is preserved.':'Delivery could not be confirmed. Your text is preserved. Check before retrying.';
+      status.textContent=error?.message==='FEEDBACK_TIMEOUT'?'Delivery could not be confirmed. Please try again.':'Delivery could not be confirmed. Please try again.';
       console.warn('Moonin Ya Games feedback:',error);
     }finally{
       clearTimeout(timeoutId);clearTimeout(slowId);messageField.readOnly=false;
