@@ -374,11 +374,11 @@ button.ghost:hover{background:#2b3d40}
 .hub-copy strong{font-size:clamp(21px,2.2vw,29px);color:#fcf7e9}
 .hub-copy small{font-size:11px;color:#bdcbc9;margin-top:3px;line-height:1.35}
 .hub-arrow{width:28px;height:28px;border-radius:8px;border-color:rgba(var(--accent-rgb),.5);color:var(--accent)}
-.hub-game:last-child{grid-column:span 2;flex-direction:row}
-.hub-game:last-child .hub-art{width:56%;flex:0 0 56%}
-.hub-game:last-child .hub-copy{flex:1 1 0;width:44%;border-top:0;border-left:2px solid rgba(var(--accent-rgb),.75);padding:18px;align-items:center}
-.hub-game:last-child .hub-copy strong{font-size:clamp(24px,3vw,37px)}
-.hub-game:last-child .hub-copy small{font-size:12px}
+
+
+
+
+
 @media(hover:hover){.hub-game:hover:not(:disabled){border-color:var(--accent);background:#304346;box-shadow:0 10px 30px #0008}.hub-game:hover .hub-arrow{background:var(--accent);border-color:var(--accent)}}
 .hub-back{flex:0 0 auto;margin:0 0 8px}
 .hub-back button{min-height:26px;font-size:13px}
@@ -593,9 +593,9 @@ button.ghost:hover{background:#2b3d40}
  .hub-copy{padding:8px 10px;min-height:0}
  .hub-copy strong{font-size:clamp(16px,4.6vw,25px)}
  .hub-copy small{font-size:11px;line-height:1.2;margin-top:3px}
- .hub-game:last-child .hub-copy{padding:10px}
- .hub-game:last-child .hub-copy strong{font-size:clamp(20px,5.3vw,31px)}
- .hub-game:last-child .hub-copy small{font-size:10px}
+
+
+
  .hub-arrow{display:none}
  .menu-layout{grid-template-columns:1fr;grid-template-rows:minmax(85px,1fr) auto;gap:9px}
  .game-hero .hero-copy{padding:8px 13px 10px}
@@ -704,10 +704,10 @@ button.ghost:hover{background:#2b3d40}
  .hub-copy{padding:6px 8px;line-height:1.2}
  .hub-copy strong{font-size:clamp(15px,4.65vw,20px)}
  .hub-copy small{display:none}
- .hub-game:last-child .hub-copy{padding:8px}
- .hub-game:last-child .hub-copy strong{font-size:clamp(19px,5.3vw,26px)}
- .hub-game:last-child .hub-art{width:58%;flex-basis:58%}
- .hub-game:last-child .hub-copy{width:42%}
+
+
+
+
  .hub-back{margin-bottom:6px}
  .hub-back button{min-height:23px;font-size:12px}
  .menu-layout{gap:7px}
@@ -787,7 +787,7 @@ button.ghost:hover{background:#2b3d40}
  .hub-list{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:5px}
  .hub-copy{padding:4px 7px}
  .hub-copy strong{font-size:16px}.hub-copy small{display:none}
- .hub-game:last-child .hub-copy{padding:6px}.hub-game:last-child .hub-copy strong{font-size:20px}
+
  .hub-back{margin-bottom:3px}
  .hub-back button{min-height:22px;padding:2px 0;font-size:11px}
  .menu-layout{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:7px}
@@ -852,6 +852,30 @@ button.ghost:hover{background:#2b3d40}
  .result-actions{gap:4px}
 }
 .footer{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+
+/* Coordinate text is a gameplay control reference, not background decoration.
+   Anchor it to each node/square, so the notation is correct even when flipped. */
+.cell .coord,.node .coord{
+ position:absolute;top:3px;left:4px;z-index:2;pointer-events:none;
+ font-family:var(--body);font-size:clamp(10px,1.6vw,12px);font-weight:700;
+ line-height:1.05;color:#e4ece7;text-shadow:0 1px 2px #0d2024;
+ font-variant-numeric:tabular-nums;letter-spacing:0;
+}
+.node .coord{top:8%;left:7%;font-size:clamp(10px,2.65vw,12px)}
+.app[data-game=wiretap] .cell .coord{font-size:clamp(10px,1.6vw,12px)}
+.cell.gateR .coord,.cell.gateB .coord{color:#f8f6ef}
+@media(max-width:960px) and (orientation:portrait){
+ .cell .coord{font-size:clamp(10px,2.8vw,12px)}
+ /* Center the seventh card without enlarging it. */
+ .hub-game:last-child{grid-column:1 / -1;justify-self:center;width:calc((100% - 7px) / 2)}
+
+}
+@media(max-width:480px) and (orientation:portrait){
+ .hub-game:last-child{width:calc((100% - 6px) / 2)}
+}
+@media(orientation:landscape) and (max-height:450px){
+ .cell .coord,.node .coord{font-size:9px;top:2px;left:2px}
+}
 </style></head><body><main id="app" class="app" data-screen="hub"></main><template id="font-licenses"><pre>Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -1191,7 +1215,7 @@ add('Allow and transmit','Let the incoming order resolve, then transmit another 
 }
 return out;}
 
-let G='tether', title=NAMES[G]; const root=document.querySelector('#app'), $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), btn=(label,action,d='',cls='',disabled=false)=>`<button type="button" class="${cls}" data-a="${action}" data-v="${esc(d)}" ${['mode','level','time','preset','interceptMode','probeMode','rekeyMode','sound'].includes(action)?'aria-pressed="'+(cls.split(' ').includes('sel')||action==='sound'&&cls.includes('on'))+'"':''} ${disabled?'disabled':''}>${label}</button>`, header=()=>pageHeader(title+' · v0.5');
+let G='tether', title=NAMES[G]; const root=document.querySelector('#app'), $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), btn=(label,action,d='',cls='',disabled=false)=>`<button type="button" class="${cls}" data-a="${action}" data-v="${esc(d)}" ${['mode','level','time','preset','interceptMode','probeMode','rekeyMode','sound'].includes(action)?'aria-pressed="'+(cls.split(' ').includes('sel')||action==='sound'&&cls.includes('on'))+'"':''} ${disabled?'disabled':''}>${label}</button>`, header=()=>pageHeader(title+' · v0.6');
 let cfg={mode:'ai',level:'medium',time:'2+2',mins:2,inc:2},configs=[defaultCfg(G),defaultCfg(G)],keys=[null,null],s=null,screen='hub',setupP=0,setupPreset=0,customText='',setupKey='',error='',sel=null,actionMode='',rekey=false,probeSelect=false,waiting=false,flip=false,clock=[120000,120000],lastTick=0,aiTimer=null,tut=null,tstep=0,done=false,note='',token=0,lastMove=null,rulesOpen=false,lastRenderScreen='',screenEnter=false,soundEnabled=true,audioCtx=null,menuRulesOpen=false,historyOpen=false,historyPage=0,resultDismissed=false,viewportHeight=0,fitQueued=false;
 try{soundEnabled=localStorage.getItem('strat-sound')!=='off'}catch(e){}
 const span=(p)=>p===0?'red':'blue', format=t=>{let n=Math.ceil(Math.max(t,0)/1000);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};
@@ -1297,7 +1321,7 @@ function historyOverlay(){let all=[...s.logs].reverse(),pageSize=4,pages=Math.ma
  let rows=all.slice(historyPage*pageSize,historyPage*pageSize+pageSize).map(l=>`<div class="history-row"><span class="${span(l.p)}">${C[l.p]} · Key ${l.epoch+1}</span><b>${l.code.map(i=>GL[i]).join(' ')} → ${rr(l.i,5)+1},${cc(l.i,5)+1}</b><span>${C[l.owner]} +1</span></div>`).join('')||'<p class="small">No resolved transmissions.</p>';
  return `<div class="rules-overlay"><div class="rules-dialog history-dialog" role="dialog" aria-modal="true" aria-label="Transmission history"><div class="modal-heading"><h2>Transmission history</h2><span class="small">${all.length} resolved</span></div><div class="history-list">${rows}</div><div class="row between history-pages">${btn('‹','historyPrev','','',historyPage===0)}<span class="small">${historyPage+1} / ${pages}</span>${btn('›','historyNext','','',historyPage===pages-1)}</div>${btn('Close history','history','','primary full')}</div></div>`
 }
-function hubRender(){return `${pageHeader('Collection · v0.6')}${framed(`<div class="hub-hero"><div><h1>Strategy<span class="title-dot">.</span></h1></div><p>Seven ways to outthink your opponent.</p></div><div class="hub-list" data-fit-critical>${['tether','fracture','contract','wiretap','counterweight','shift','strata'].map(g=>`<button type="button" class="hub-game" data-game-art="${g}" data-a="gameSelect" data-v="${g}"><span class="hub-art">${imgArt(g)}</span><span class="hub-copy"><span><strong>${NAMES[g]}</strong><small>${DESC[g]}</small></span><span class="hub-arrow" aria-hidden="true">›</span></span></button>`).join('')}</div>`)}`}
+function hubRender(){return `${pageHeader('Collection · v0.7')}${framed(`<div class="hub-hero"><div><h1>Strategy<span class="title-dot">.</span></h1></div><p>Seven ways to outthink your opponent.</p></div><div class="hub-list" data-fit-critical>${['tether','fracture','contract','wiretap','counterweight','shift','strata'].map(g=>`<button type="button" class="hub-game" data-game-art="${g}" data-a="gameSelect" data-v="${g}"><span class="hub-art">${imgArt(g)}</span><span class="hub-copy"><span><strong>${NAMES[g]}</strong><small>${DESC[g]}</small></span><span class="hub-arrow" aria-hidden="true">›</span></span></button>`).join('')}</div>`)}`}
 function hub(){clearTimeout(aiTimer);aiTimer=null;token++;s=null;tut=null;keys=[null,null];waiting=false;flip=false;lastMove=null;rulesOpen=false;menuRulesOpen=false;historyOpen=false;resultDismissed=false;resetSel();screen='hub';render()}
 function selectGame(g){if(!Object.prototype.hasOwnProperty.call(NAMES,g))return;G=g;title=NAMES[g];cfg={mode:'ai',level:'medium',time:'2+2',mins:2,inc:2};configs=[defaultCfg(G),defaultCfg(G)];keys=[null,null];setupP=0;setupPreset=0;customText='';setupKey='';error='';flip=false;clock=[120000,120000];lastTick=0;menu()}
 function resetSel(){sel=null;actionMode='';rekey=false;probeSelect=false;note=''}
@@ -1341,7 +1365,7 @@ function gameBoard(){
    let i=orientation(k,len),v=s.b[i],isLegal=G==='shift'?false:sel!==null&&acts.some(x=>x.i===sel&&x.j===i),gclass=G==='tether'?(gateT(i,0,s.score[0]===2&&s.score[1]===2)?' gateR':gateT(i,1,s.score[0]===2&&s.score[1]===2)?' gateB':''):G==='shift'?(gateS(i,0)?' gateR':gateS(i,1)?' gateB':''):'';
    let body=v?`<span class="piece ${v===1?'r':v===2?'b':'n'}"><span class="sr-only">${v===3?'Token':v===1?'Red':'Blue'}</span></span>`:G==='fracture'?'<span class="dot"></span>':'';
    let shiftLine=G==='shift'&&sel!==null&&(rr(sel,w)===rr(i,w)||cc(sel,w)===cc(i,w))?' shift-line':'';
-   cells.push(`<button type="button" class="${G==='fracture'?'node':'cell'}${(rr(i,w)+cc(i,w))%2===1?' alt':''}${gclass}${shiftLine}${isLastCell(i)?' last-cell':''}${sel===i?' sel':''}${isLegal?' legal':''}" data-a="cell" data-v="${i}" aria-label="${coord(i,w)}${v?' '+(v===3?'neutral token':C[v-1]):''}${gclass?' '+(gclass===' gateR'?'Red':'Blue')+' station':''}" aria-pressed="${sel===i}">${G!=='fracture'?'<span class="coord">'+coord(i,w)+'</span>':''}${body}</button>`);
+   cells.push(`<button type="button" class="${G==='fracture'?'node':'cell'}${(rr(i,w)+cc(i,w))%2===1?' alt':''}${gclass}${shiftLine}${isLastCell(i)?' last-cell':''}${sel===i?' sel':''}${isLegal?' legal':''}" data-a="cell" data-v="${i}" aria-label="${coord(i,w)}${v?' '+(v===3?'neutral token':C[v-1]):''}${gclass?' '+(gclass===' gateR'?'Red':'Blue')+' station':''}" aria-pressed="${sel===i}"><span class="coord" aria-hidden="true">${coord(i,w)}</span>${body}</button>`);
   }
   let lines='';
   if(G==='fracture'){lines='<svg viewBox="0 0 600 600" aria-hidden="true">';for(let id of Object.keys(s.edges)){let i=+id.slice(1),j=i+(id[0]==='h'?1:6),I=orientation(i,36),J=orientation(j,36);lines+=`<line x1="${cc(I,6)*100+50}" y1="${rr(I,6)*100+50}" x2="${cc(J,6)*100+50}" y2="${rr(J,6)*100+50}" stroke="#91a7b5" stroke-width="5" stroke-linecap="round"/>`}lines+='</svg>'}
