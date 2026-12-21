@@ -31,12 +31,39 @@ body{background:#111b1c}button{border-radius:8px;background:#263838;border-color
 .stat-section{border-top:1px solid var(--line);margin-top:18px;padding-top:13px;display:flex;flex-direction:column;gap:10px}.stat-section h3{margin:0;font-size:15px;font-weight:650}.stat-row{display:grid;gap:6px;font-size:12px}.stat-row .split{gap:8px}.stat-row strong{font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}.stat-track{height:5px;border-radius:6px;background:#11212a;overflow:hidden}.stat-track i{display:block;height:100%;border-radius:6px}.motion-stat{width:100%;text-align:left;border:1px solid #365058;background:#1b3036;border-radius:7px;padding:9px 10px}.stat-trend{border:1px solid var(--line);border-radius:8px;padding:10px;background:#172b31;display:grid;gap:7px}.stat-history{display:flex;align-items:flex-end;height:75px;gap:4px;background:repeating-linear-gradient(to top,transparent 0,transparent 24px,#54736f3b 24px,#54736f3b 25px)}.stat-history div{flex:1;max-width:36px;border-radius:3px 3px 0 0}.stat-trend strong{font-size:12px}
 .engine-highlight{display:flex;flex-direction:column;gap:6px;padding:15px;border:1px solid #a38b5b;border-radius:10px;background:linear-gradient(130deg,#3c4030,#222f2c)}.engine-highlight strong{font-variant-numeric:tabular-nums;font-size:clamp(18px,4vw,30px);letter-spacing:-.055em;color:#f4d9a0;overflow-wrap:anywhere}.engine-highlight span{font-size:14px;font-weight:650}.engine-highlight small{font-size:11px;color:#bdc6b8}.engine-highlight.secondary{border-color:#668779;background:linear-gradient(130deg,#253c37,#203031)}.engine-highlight.secondary strong{color:#afd9be}.title-stats{justify-self:stretch}.legend small{display:block;margin-top:3px}
 @media(max-width:800px){.map-read{padding:6px 7px;font-size:9px;max-width:46%;line-height:1.3}.metric-card{padding:9px}.stat-nav button{font-size:11px;padding:7px 6px}.metric-card strong{font-size:18px}.legend small{font-size:9px}}
+
+/* v0.4 — tactile, restrained feedback and visual refinements */
+.menu-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.menu-tools button{display:flex;justify-content:center;align-items:center;gap:9px;min-height:40px}
+.sound-button{display:grid;place-items:center;min-width:34px;flex-shrink:0}
+.sound-symbol{display:inline-block;position:relative;width:18px;height:18px;flex:none;color:#d4d8c7}
+.sound-symbol:before{content:"";position:absolute;left:0;top:4px;width:12px;height:10px;background:currentColor;clip-path:polygon(0 25%,32% 25%,90% 0,90% 100%,32% 75%,0 75%)}
+.sound-symbol:after{content:"";position:absolute;left:8px;top:2px;height:12px;width:7px;border:solid currentColor;border-width:0 1.5px 0 0;border-radius:50%;filter:drop-shadow(3px 0 0 #d4d8c790)}
+.muted-sound .sound-symbol{opacity:.6}
+.muted-sound .sound-symbol:after{height:2px;width:12px;left:5px;top:8px;border:0;border-radius:1px;transform:rotate(-44deg);background:currentColor;filter:none}
+button:focus-visible,[role="button"]:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #eed29c;outline-offset:2px}
+button.primary:hover:not(:disabled){background:linear-gradient(110deg,#f9e4ae,#e9bf78);color:#17231d;border-color:#f3d5a1}
+.modebtn.primary:hover:not(:disabled){background:linear-gradient(110deg,#f9e4ae,#e9bf78);color:#17231d}
+.modebtn.primary:hover:not(:disabled) small{color:#4f5140}
+.modebtn:not(.primary):hover{border-color:#bfc6a695;box-shadow:0 8px 25px #08181470}
+.modebtn .glyph{transition:transform .2s ease}
+.modebtn:hover .glyph{transform:translateY(-1px) scale(1.045)}
+#toast:not(.hidden){animation:notice-in .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes notice-in{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+.newsflash:hover{border-color:#e3c78a99}
+@media(max-width:800px){.top-right .sound-button{width:31px;min-width:31px;height:34px;min-height:34px}.menu-tools button{min-height:34px;font-size:12px}.top-right .sound-symbol{scale:.92}.top-right{gap:5px}}
+@media(prefers-reduced-motion:reduce){#toast:not(.hidden){animation:none}.modebtn .glyph{transition:none}}
+
+/* Saved societies and simulation showcase */
+.save-list{display:flex;flex-direction:column;gap:9px}.save-row{border:1px solid #587063;background:linear-gradient(110deg,#293f36,#1e302b);border-radius:12px;padding:13px;display:flex;align-items:center;justify-content:space-between;gap:12px}.save-title{min-width:0;display:flex;flex-direction:column;gap:4px}.save-title strong{font-size:18px;line-height:1.25;overflow-wrap:anywhere;color:#f4e9cf}.save-mode{font-size:10px;text-transform:uppercase;letter-spacing:.095em;font-weight:700;color:#b4caac}.save-title small{color:#a8bdb3;font-size:11px}.save-actions{display:flex;align-items:center;gap:7px;flex:none}.save-actions button{min-height:39px;padding:8px 14px}.save-actions .save-delete{color:#e4aaa0}.empty-saves{padding:25px 16px;text-align:center;border:1px dashed #60786a;border-radius:12px}.empty-saves h3{margin:0 0 8px}.empty-saves p{margin:0;color:#b4c6ba}
+.engine-intro{padding:7px 0 3px}.engine-intro h3{font:600 25px Georgia,serif;letter-spacing:-.035em;color:#f7e3bb;margin:0 0 10px}.engine-intro p,.engine-section>p{color:#b9c9be;font-size:13px;line-height:1.65;margin:0}.engine-section{display:grid;gap:12px;padding-top:13px;border-top:1px solid #566e5c70;margin-top:5px}.engine-section>h3{font-size:18px;color:#e6e8d7;margin:0}.engine-stories{display:grid;gap:8px}.engine-story{border:1px solid #4e665a;border-left:3px solid #c5aa73;border-radius:8px;background:#263b32;padding:13px 15px}.engine-story h3{font-size:14px;color:#f2dfb6;margin:0 0 5px}.engine-story p,.engine-test p{margin:0;color:#bbccbf;font-size:12px;line-height:1.65}.engine-test{display:grid;gap:11px;background:linear-gradient(135deg,#273e38,#22322e);border:1px solid #557467;border-radius:10px;padding:13px}.engine-test h3{margin:0;color:#e5d6b3;font-size:17px}.engine-test+.engine-test{margin-top:10px}#benchmarkResults>small{display:block;margin-top:10px;color:#b7c6b9}.engine-trace{margin-top:0}.engine-chain{list-style:none;margin:0;padding:0 13px 14px 21px}.engine-chain li{position:relative;padding:0 0 13px 15px;border-left:1px solid #799884;display:grid;gap:3px;color:#e6e8d7;font-size:11px;font-weight:600}.engine-chain li:last-child{border-color:transparent;padding-bottom:2px}.engine-chain li:before{content:"";position:absolute;width:7px;height:7px;background:#edcc91;border:2px solid #344e41;border-radius:50%;left:-5px;top:2px}.engine-chain small{font-weight:400;color:#a7b9ad}.engine-highlight strong{font-size:clamp(21px,5.4vw,32px)}
+@media(max-width:460px){.save-row{padding:12px;align-items:flex-start;flex-direction:column;gap:9px}.save-actions{width:100%}.save-actions button{flex:1}.engine-intro h3{font-size:22px}.engine-story{padding:11px 12px}.engine-highlight{padding:12px}.engine-highlight strong{font-size:clamp(18px,5.5vw,26px)}}
 </style></head><body>
-<div id="menu" class="menu"><canvas id="menuCanvas" aria-hidden="true"></canvas><div class="menu-inner"><div><div class="brand">Moonin Ya Games</div><h1>Societal<br><em>Evolution</em></h1><p class="menu-desc">Shape a world. Govern its people. Discover what happens next.</p></div><div class="menu-actions" id="menuActions"></div></div><div class="ver">VERSION 0.3</div></div>
+<div id="menu" class="menu"><canvas id="menuCanvas" aria-hidden="true"></canvas><div class="menu-inner"><div><div class="brand">Moonin Ya Games</div><h1>Societal<br><em>Evolution</em></h1><p class="menu-desc">Shape a world. Govern its people. Discover what happens next.</p></div><div class="menu-actions" id="menuActions"></div></div><div class="ver">VERSION 0.4</div></div>
 <div id="app" class="app hidden">
 <header class="top">
   <div class="worldtitle"><button class="icon ghost" id="menuBtn" aria-label="Main menu">‹</button><div style="min-width:0"><div class="label" id="modeLabel"></div><h1 id="worldTitle"></h1></div></div>
-  <div class="top-right"><button id="turnstatus" class="matchbtn hidden" aria-label="Online match details"></button><div id="date" class="dateline"></div></div>
+  <div class="top-right"><button class="icon ghost sound-button" id="soundBtn" onclick="toggleSound()" aria-label="Mute sound" title="Mute sound"><span class="sound-symbol" aria-hidden="true"></span></button><button id="turnstatus" class="matchbtn hidden" aria-label="Online match details"></button><div id="date" class="dateline"></div></div>
 </header>
 <div class="statbar" id="stats"></div>
 <main class="workspace">
@@ -58,7 +85,7 @@ body{background:#111b1c}button{border-radius:8px;background:#263838;border-color
 <div id="modalback" class="modalback hidden"><div class="modal" id="modal"></div></div><div id="toast" class="toast hidden"></div>
 <script>
 /* Societal Evolution — deterministic, dependency-free agent simulation */
-const VERSION='0.3', MAX_CITIZEN_RECORDS=1200, MAX_STIMULUS_EFFECTS=5, EFFECT_LIMIT=100;
+const VERSION='0.4', MAX_CITIZEN_RECORDS=1200, MAX_STIMULUS_EFFECTS=5, EFFECT_LIMIT=100;
 const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v)), avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0;
 const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n), pct=n=>Math.round(n)+'%';
 const pick=(w,a)=>a[Math.floor(rnd(w)*a.length)];
@@ -187,19 +214,186 @@ const $=id=>document.getElementById(id), E=s=>String(s??'').replace(/[&<>"']/g,c
 let w=null,tab='society',view='people',zoom=1,panX=0,panY=0,drawerVisible=true,planActions=[],turnReport=null,reportPending=false,tutorialStimId=0,tutorialBillId=0,selected=null,groupSel=null,playing=false,speed=1,nextTick=0,tutorial=-1,modeDraft='sandbox',toastTimer,panelMode='',draft=null,policyDraft={key:'benefit',value:300},network=null,networkBusy=false,onlineDraft=[],scrollTarget=null,alertText='';
 const MODES={sandbox:'Sandbox',survival:'Survival',deity:'Omnipotent Deity',online:'Online Play'};
 const MP={duel:['Deity vs. President','One introduces changes; the other governs.'],parallel:['Parallel Societies','Compete on identical starting worlds.'],coop:['Cooperative Government','Take turns governing a shared society.'],pantheon:['Pantheon','Two Deities shape one society.'],generations:['Generations','Alternate presidencies over generations.']};
-function save(){if(!w||network)return;try{localStorage.setItem(localKey,JSON.stringify({w,tutorial,tutorialSchema:3,planActions,turnReport,reportPending,tutorialStimId,tutorialBillId}))}catch{}}
-function resume(){try{let s=JSON.parse(localStorage.getItem(localKey));if(s?.w&&['0.1','0.2','0.3'].includes(s.w.version)){w=s.w;w.version=VERSION;tutorial=[2,3].includes(s.tutorialSchema)?s.tutorial??-1:-1;planActions=s.planActions||[];turnReport=s.turnReport||null;reportPending=!!s.reportPending;tutorialStimId=s.tutorialStimId||0;tutorialBillId=s.tutorialBillId||0;openGame();if(tutorial>=0)restoreLesson();return}}catch{}toast('No compatible saved society.')}
+/* Short original interface cues, synthesized locally. Audio is deliberately
+   quiet and never loops. Each trusted interaction also resumes suspended iOS
+   audio contexts, including after returning from the background. */
+const AUDIO_KEY='societal-evolution-audio';
+let soundEnabled=true,audioCtx=null,audioMaster=null,sfxLast=-Infinity,noiseBuffer=null;
+try{soundEnabled=localStorage.getItem(AUDIO_KEY)!=='off'}catch{}
+function ensureAudio(){
+ if(!soundEnabled)return null;
+ try{
+  if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;audioCtx=new AC();audioMaster=audioCtx.createGain();audioMaster.gain.value=.36;audioMaster.connect(audioCtx.destination)}
+  if(audioCtx.state!=='running')audioCtx.resume().catch(()=>{});
+  return audioCtx;
+ }catch{return null}
+}
+function tone(hz,at,len,vol,wave='sine',end=hz){
+ const a=audioCtx,o=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter();o.type=wave;o.frequency.setValueAtTime(hz,at);o.frequency.exponentialRampToValueAtTime(Math.max(40,end),at+len);
+ f.type='lowpass';f.frequency.value=2200;f.Q.value=.45;
+ g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),at+.009);g.gain.exponentialRampToValueAtTime(.0001,at+len);
+ o.connect(f);f.connect(g);g.connect(audioMaster);o.start(at);o.stop(at+len+.015);
+}
+function softTick(at,vol=.045,len=.055,cutoff=1400){
+ let a=audioCtx;if(!noiseBuffer){let count=Math.floor(a.sampleRate*.16);noiseBuffer=a.createBuffer(1,count,a.sampleRate);let samples=noiseBuffer.getChannelData(0);for(let i=0;i<count;i++)samples[i]=2*hash(i*29.72+823)-1}
+ let g=a.createGain(),f=a.createBiquadFilter(),source=a.createBufferSource();source.buffer=noiseBuffer;f.type='bandpass';f.frequency.value=cutoff;f.Q.value=.65;
+ g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+.004);g.gain.exponentialRampToValueAtTime(.0001,at+len);source.connect(f);f.connect(g);g.connect(audioMaster);source.start(at);source.stop(at+len+.015)
+}
+function sfx(type='tap'){
+ let a=ensureAudio();if(!a)return;
+ let now=a.currentTime+.015;
+ if(type==='tap'&&now-sfxLast<.075)return;sfxLast=now;
+ try{
+  if(type==='tap'){softTick(now,.065,.043,1100);tone(690,now,.056,.044,'sine',480)}
+  else if(type==='inspect'){softTick(now,.03,.040,1300);tone(610,now,.12,.075,'sine');tone(915,now+.036,.11,.032,'sine')}
+  else if(type==='commit'){softTick(now,.055,.068,900);tone(392,now,.19,.13,'triangle');tone(587.33,now+.085,.22,.085,'sine');tone(783.99,now+.15,.26,.052,'sine')}
+  else if(type==='bill'){softTick(now,.075,.088,750);tone(329.63,now,.14,.13,'triangle');tone(493.88,now+.09,.22,.085,'sine')}
+  else if(type==='turn'){softTick(now,.08,.105,500);tone(146.83,now,.17,.14,'sine',110);tone(293.66,now+.12,.14,.06,'triangle');tone(440,now+.22,.21,.07,'sine')}
+  else if(type==='report'){tone(440,now,.22,.08,'sine');tone(554.37,now+.085,.19,.056,'sine');tone(659.25,now+.15,.22,.055,'sine')}
+  else if(type==='goal'){[392,493.88,587.33,783.99].forEach((hz,i)=>tone(hz,now+i*.075,.27,.09-i*.012,i===0?'triangle':'sine'))}
+ }catch{}
+}
+function syncSoundUI(){
+ const b=$('soundBtn');if(b){b.setAttribute('aria-label',soundEnabled?'Mute sound':'Enable sound');b.title=soundEnabled?'Mute sound':'Enable sound';b.classList.toggle('muted-sound',!soundEnabled);b.setAttribute('aria-pressed',String(soundEnabled))}
+ const m=$('menuSound');if(m){m.classList.toggle('muted-sound',!soundEnabled);m.innerHTML='<span class="sound-symbol" aria-hidden="true"></span> Sound '+(soundEnabled?'on':'off');m.setAttribute('aria-pressed',String(soundEnabled))}
+}
+function toggleSound(){soundEnabled=!soundEnabled;try{localStorage.setItem(AUDIO_KEY,soundEnabled?'on':'off')}catch{}if(audioMaster&&audioCtx)audioMaster.gain.setValueAtTime(soundEnabled?.36:0,audioCtx.currentTime);syncSoundUI();if(soundEnabled)sfx('inspect')}
+document.addEventListener('pointerup',e=>{if(e.isTrusted&&soundEnabled)ensureAudio()},{passive:true});
+document.addEventListener('touchend',e=>{if(e.isTrusted&&soundEnabled)ensureAudio()},{passive:true});
+document.addEventListener('keydown',e=>{if(e.isTrusted&&soundEnabled&&['Enter',' '].includes(e.key))ensureAudio()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&audioCtx&&soundEnabled&&audioCtx.state!=='running')audioCtx.resume().catch(()=>{})});
+document.addEventListener('click',e=>{
+ let b=e.target.closest?.('button,[role="button"]');if(!b||b.disabled||b.id==='soundBtn'||b.id==='menuSound')return;
+ let fn=b.getAttribute('onclick')||'';
+ if(b.id==='stepBtn'||/^(?:step|introduce|submitBill|vetoBill|lobby|executiveAid|finishTutorial|newStart)\(/.test(fn))return;
+ sfx('tap');
+},true);
+/* Local save library: every society has its own ID and independent snapshot.
+   IndexedDB provides room for large populations and long histories. A latest
+   snapshot recovery record covers abrupt exits; older single-save builds are
+   migrated lazily and only removed after a durable replacement succeeds. */
+const SAVE_DB='societal-evolution-societies-v1',SAVE_PREFIX='societal-evolution-slot:',SAVE_RECOVERY='societal-evolution-recovery-v1',LEGACY_ID='legacy-v01';
+const SAVE_VERSIONS=['0.1','0.2','0.3','0.4'];
+let currentSaveId=null,dbPromise=null,saveQueue=Promise.resolve(),lastSaveStamp=0,saveFailure=false,loadBusy=false;
+function newSaveId(){return 's-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,14)}
+function validPayload(s){return !!(s?.w&&SAVE_VERSIONS.includes(s.w.version)&&Array.isArray(s.w.people)&&typeof s.w.month==='number')}
+function parseSaved(value){try{return JSON.parse(value)}catch{return null}}
+function validRecord(r){return !!(r&&typeof r.id==='string'&&/^[a-z0-9-]{1,64}$/.test(r.id)&&validPayload(r.payload))}
+function getLocal(key){try{return localStorage.getItem(key)}catch{return null}}
+function putLocal(key,text){try{localStorage.setItem(key,text);return true}catch{return false}}
+function removeLocal(key){try{localStorage.removeItem(key);return true}catch{return false}}
+function openSaveDb(){
+ if(dbPromise)return dbPromise;
+ dbPromise=new Promise(resolve=>{
+  try{
+   if(!window.indexedDB){resolve(null);return}
+   let request=window.indexedDB.open(SAVE_DB,1);
+   request.onupgradeneeded=()=>{let db=request.result;if(!db.objectStoreNames.contains('societies'))db.createObjectStore('societies',{keyPath:'id'})};
+   request.onsuccess=()=>{let db=request.result;db.onversionchange=()=>{db.close();dbPromise=null};resolve(db)};
+   request.onerror=request.onblocked=()=>{dbPromise=null;resolve(null)};
+  }catch{resolve(null)}
+ });
+ return dbPromise
+}
+async function dbOp(mode,op){
+ const db=await openSaveDb();if(!db)return {ok:false};
+ return new Promise(resolve=>{
+  try{let tx=db.transaction('societies',mode),req=op(tx.objectStore('societies')),result;
+   req.onsuccess=()=>{result=req.result};tx.oncomplete=()=>resolve({ok:true,result});tx.onerror=tx.onabort=()=>resolve({ok:false});
+  }catch{resolve({ok:false})}
+ })
+}
+function mergeRecord(records,r){if(!validRecord(r))return;let old=records.get(r.id);if(!old||Number(r.updated||0)>Number(old.updated||0))records.set(r.id,r)}
+function localRecords(){
+ let records=[];
+ try{for(let i=0;i<localStorage.length;i++){let key=localStorage.key(i);if(key?.startsWith(SAVE_PREFIX)){let r=parseSaved(localStorage.getItem(key));if(validRecord(r))records.push(r)}}}catch{}
+ let recovery=parseSaved(getLocal(SAVE_RECOVERY));if(validRecord(recovery))records.push(recovery);
+ return records
+}
+async function writeRecord(r){
+ let result=await dbOp('readwrite',store=>store.put(r));
+ if(result.ok){removeLocal(SAVE_PREFIX+r.id)}
+ else if(!putLocal(SAVE_PREFIX+r.id,JSON.stringify(r)))return false;
+ // Only retire the pending snapshot that this exact commit supersedes.
+ let latest=parseSaved(getLocal(SAVE_RECOVERY));if(latest?.id===r.id&&latest.updated<=r.updated)removeLocal(SAVE_RECOVERY);
+ return true
+}
+async function listSocieties(){
+ await saveQueue;let all=new Map,result=await dbOp('readonly',store=>store.getAll());
+ if(result.ok)for(let r of result.result||[])mergeRecord(all,r);
+ for(let r of localRecords())mergeRecord(all,r);
+ let legacy=parseSaved(getLocal(localKey));
+ if(validPayload(legacy)){
+  if(!all.has(LEGACY_ID)){
+   let row={id:LEGACY_ID,updated:0,payload:legacy};mergeRecord(all,row);
+   if(await writeRecord(row))removeLocal(localKey)
+  }else if(await writeRecord(all.get(LEGACY_ID)))removeLocal(localKey)
+ }
+ // Recover a completed snapshot that hadn't reached IndexedDB before an exit.
+ let recovery=parseSaved(getLocal(SAVE_RECOVERY));if(validRecord(recovery)&&all.get(recovery.id)?.updated===recovery.updated)await writeRecord(recovery);
+ return [...all.values()].sort((a,b)=>b.updated-a.updated||String(a.payload.w.name).localeCompare(String(b.payload.w.name)))
+}
+function save(){
+ if(!w||network||!currentSaveId)return;
+ let stamp=Math.max(Date.now(),lastSaveStamp+1);lastSaveStamp=stamp;
+ let payload={w,tutorial,tutorialSchema:3,planActions,turnReport,reportPending,tutorialStimId,tutorialBillId};
+ let record={id:currentSaveId,updated:stamp,payload};let serial;
+ try{serial=JSON.stringify(record);record=JSON.parse(serial)}catch{return}
+ // Synchronous backup is best-effort; IndexedDB is the primary store.
+ putLocal(SAVE_RECOVERY,serial);
+ saveQueue=saveQueue.catch(()=>{}).then(async()=>{
+  let ok=await writeRecord(record);
+  if(ok){saveFailure=false}else if(!saveFailure){saveFailure=true;toast('Unable to save: your browser storage is full or unavailable.')}
+ }).catch(()=>{if(!saveFailure){saveFailure=true;toast('Unable to save this society.')}})
+}
+async function loadGameMenu(){
+ modal('<div class="split"><div><div class="label">Saved societies</div><h2>Load Game</h2></div><button class="ghost" onclick="closeModal()">✕</button></div><div id="saveList"><p class="muted">Loading societies…</p></div>');
+ try{
+  let rows=await listSocieties(),host=$('saveList');if(!host||$('modalback').classList.contains('hidden'))return;
+  host.innerHTML=rows.length?'<div class="save-list">'+rows.map(r=>{
+   let s=r.payload,world=s.w,mode=s.tutorial>=0?'Tutorial':MODES[world.mode]||'Society',name=E(world.name),id=E(r.id);
+   return '<article class="save-row"><div class="save-title"><span class="save-mode">'+E(mode)+'</span><strong>'+name+'</strong><small>'+fmtMonth(world.month)+' · '+(world.stats?.population??world.people.filter(p=>!p.dead).length).toLocaleString()+' residents'+(world.ended?' · Complete':'')+'</small></div><div class="save-actions"><button class="primary" onclick="loadSociety(\''+id+'\')">Load</button><button class="ghost save-delete" aria-label="Delete '+name+'" onclick="confirmDeleteSociety(\''+id+'\')">Delete</button></div></article>'
+  }).join('')+'</div>':'<div class="empty-saves"><h3>No saved societies</h3><p>Create a new society from the title menu. Your progress is saved automatically.</p></div>';
+ }catch{let host=$('saveList');if(host)host.textContent='Unable to read saved societies.'}
+}
+async function loadSociety(id){
+ if(loadBusy)return;loadBusy=true;
+ try{let row=(await listSocieties()).find(r=>r.id===id),s=row?.payload;if(!validPayload(s)){toast('This society could not be loaded.');return}
+  currentSaveId=row.id;lastSaveStamp=Math.max(lastSaveStamp,row.updated||0);network=null;w=s.w;w.version=VERSION;
+  tutorial=[2,3].includes(s.tutorialSchema)?s.tutorial??-1:-1;planActions=s.planActions||[];turnReport=s.turnReport||null;reportPending=!!s.reportPending;tutorialStimId=s.tutorialStimId||0;tutorialBillId=s.tutorialBillId||0;
+  resetGameUI();sfx('commit');openGame();if(tutorial>=0)restoreLesson();save()
+ }catch{toast('This society could not be loaded.')}finally{loadBusy=false}
+}
+async function confirmDeleteSociety(id){
+ let row=(await listSocieties()).find(r=>r.id===id);if(!row)return loadGameMenu();
+ modal('<h2>Delete '+E(row.payload.w.name)+'?</h2><p>This permanently removes this saved society from this browser. Other societies are unaffected.</p><div class="row"><button class="full" onclick="loadGameMenu()">Cancel</button><button class="danger full" onclick="deleteSociety(\''+E(id)+'\')">Delete society</button></div>')
+}
+async function deleteSociety(id){
+ if(loadBusy)return;loadBusy=true;
+ try{
+  await saveQueue;
+  if(currentSaveId===id)currentSaveId=null;
+  let result=await dbOp('readwrite',store=>store.delete(id));
+  if(!result.ok&&await openSaveDb()){toast('Unable to delete this society. Try again.');return}
+  let removed=removeLocal(SAVE_PREFIX+id);
+  let recovery=parseSaved(getLocal(SAVE_RECOVERY));if(recovery?.id===id)removed=removeLocal(SAVE_RECOVERY)&&removed;
+  if(id===LEGACY_ID)removed=removeLocal(localKey)&&removed;
+  if(!removed){toast('Unable to clear all local copies. Try again.');return}
+  toast('Society deleted.');await loadGameMenu()
+ }catch{toast('Unable to delete this society.')}finally{loadBusy=false}
+}
+function resetGameUI(){alertText='';policyDraft={key:'benefit',value:300};draft=null;eventSel=0;chronFilter='all';selected=null;groupSel=null;districtSel=null}
 function toast(s){$('toast').textContent=s;$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),3200)}
-function modal(html){$('modal').innerHTML=html;$('modalback').classList.remove('hidden')}
+function modal(html){$('modal').innerHTML=html;$('modalback').classList.remove('hidden');$('modal').scrollTop=0}
 function closeModal(){$('modalback').classList.add('hidden')}
 function modeButton(glyph,title,desc,act,primary=false){return '<button class="modebtn '+(primary?'primary':'')+'" onclick="'+act+'"><span class="glyph">'+glyph+'</span><span><strong>'+title+'</strong><small>'+desc+'</small></span><span class="arrow">›</span></button>'}
-function menu(){playing=false;save();$('app').classList.add('hidden');$('menu').classList.remove('hidden');let has=false;try{has=!!localStorage.getItem(localKey)}catch{}$('menuActions').innerHTML=(has?modeButton('↻','Continue','Return to your saved society','resume()',true):modeButton('✦','Interactive tutorial','Learn by shaping a real society','startTutorial()',true))+modeButton('◈','Sandbox','Control interventions and the presidency','setupNew(\'sandbox\')')+modeButton('⌂','Survival','Govern an unpredictable society','setupNew(\'survival\')')+modeButton('✳','Omnipotent Deity','Shape reality; society governs itself','setupNew(\'deity\')')+modeButton('◎','Online Play','Create, join, or resume an asynchronous world','onlineMenu()')+(has?'<button class="ghost" onclick="startTutorial()">Interactive tutorial</button>':'')+'<button class="ghost title-stats" onclick="titleStats()">Stats</button>';network=null;closeModal()}
+function menu(){playing=false;save();currentSaveId=null;w=null;network=null;$('app').classList.add('hidden');$('menu').classList.remove('hidden');$('menuActions').innerHTML=modeButton('↻','Load Game','Return to one of your saved societies','loadGameMenu()',true)+modeButton('⌂','Survival','Govern an unpredictable society','setupNew(\'survival\')')+modeButton('✳','Omnipotent Deity','Shape reality; society governs itself','setupNew(\'deity\')')+modeButton('◈','Sandbox','Control interventions and the presidency','setupNew(\'sandbox\')')+modeButton('◎','Online Play','Create, join, or resume an asynchronous world','onlineMenu()')+'<div class="menu-tools"><button class="ghost" onclick="startTutorial()">Interactive tutorial</button><button class="ghost title-stats" onclick="titleStats()">Stats</button></div>';closeModal();syncSoundUI()}
 function setupNew(mode){modeDraft=mode;modal('<div class="split"><div><div class="label">New society</div><h2>'+MODES[mode]+'</h2></div><button class="ghost" onclick="closeModal()">✕</button></div><p>'+({sandbox:'Change reality and propose laws. Parliament and citizens retain their independence.',survival:'Hold office through elections and challenges as unexpected changes emerge.',deity:'Create stimuli without political authority. Pursue optional societal challenges.'}[mode])+'</p><div class="field"><label>Society name (optional)</label><input id="newName" placeholder="Procedurally generated"></div><div class="field"><label>Population</label><select id="newCount"><option value="240">240 · Small town</option><option value="360" selected>360 · Growing society</option><option value="720">720 · Larger society</option><option value="1000">1,000 · Regional society</option></select></div><div class="field"><label>World seed (optional)</label><input id="newSeed" placeholder="Random" inputmode="numeric"></div><button class="primary" onclick="newStart()">Create society</button>')}
 function renameWorld(name){if(w.events[0]?.type==='milestone')w.events[0].detail=w.events[0].detail.replace(w.name,name);w.name=name}
-function newStart(){let seed=+$('newSeed').value||((Date.now()^Math.floor(Math.random()*0xffffffff))>>>0),name=$('newName').value.trim(),count=+$('newCount').value;w=newWorld(seed,modeDraft,count);if(name)renameWorld(name.slice(0,28));resetTurn();tutorial=-1;network=null;openGame();save()}
+function newStart(){let seed=+$('newSeed').value||((Date.now()^Math.floor(Math.random()*0xffffffff))>>>0),name=$('newName').value.trim(),count=+$('newCount').value;sfx('commit');currentSaveId=newSaveId();resetGameUI();w=newWorld(seed,modeDraft,count);if(name)renameWorld(name.slice(0,28));resetTurn();tutorial=-1;network=null;openGame();save()}
 function resetTurn(){planActions=[];turnReport=null;reportPending=false;tutorialStimId=0;tutorialBillId=0}
-function startTutorial(){w=newWorld(876543,'sandbox',240);renameWorld('Haven');resetTurn();tutorial=0;network=null;openGame();save()}
-function openGame(){closeModal();$('menu').classList.add('hidden');$('app').classList.remove('hidden');playing=false;speed=1;tab=reportPending?'report':'society';selected=null;groupSel=null;zoom=defaultZoom('people');panX=0;panY=0;view='people';panelMode='';drawerVisible=reportPending;statsPage='population';if(walkWorld!==w){if(!(network&&walkWorld?.seed===w.seed&&walkWorld?.name===w.name))walkers.clear();walkWorld=w};renderAll();updateZoom()}
+function startTutorial(){currentSaveId=newSaveId();resetGameUI();w=newWorld(876543,'sandbox',240);renameWorld('Haven');resetTurn();tutorial=0;network=null;openGame();save()}
+function openGame(){closeModal();$('menu').classList.add('hidden');$('app').classList.remove('hidden');playing=false;speed=1;tab=reportPending?'report':'society';selected=null;groupSel=null;zoom=defaultZoom('people');panX=0;panY=0;view='people';panelMode='';drawerVisible=reportPending;statsPage='population';if(walkWorld!==w){if(!(network&&walkWorld?.seed===w.seed&&walkWorld?.name===w.name))walkers.clear();walkWorld=w;moodWorld=null};renderAll();updateZoom();syncSoundUI()}
 function setDrawer(show){drawerVisible=show;$('drawer').classList.toggle('closed',!show);$('drawer').setAttribute('aria-hidden',show?'false':'true');$('drawer').inert=!show;renderTabs()}
 function openSection(t){tab=t;panelMode='';selected=null;groupSel=null;drawerVisible=true;renderAll();$('panel').scrollTop=0}
 function showMap(){setDrawer(false)}
@@ -266,7 +460,7 @@ function introLesson(){let n=tutorial,body=[
 ][n];if(!body)return;modal('<div class="lesson-intro stack"><div class="intro-tag">Interactive tutorial · '+(n+1)+' / '+LESSONS.length+'</div><h2>'+body[0]+'</h2><p>'+body[1]+'</p>'+body[2]+'<div class="intro-footer">'+(n>0?'<button class="ghost" onclick="advanceLesson('+(n-1)+')">‹ Back</button>':'<button class="ghost" onclick="finishTutorial()">Skip</button>')+'<button class="primary" onclick="advanceLesson('+(n+1)+')">'+body[3]+'</button></div></div>')}
 function renderTutorial(){let box=$('tutorial');box.classList.toggle('hidden',tutorial<3);document.querySelectorAll('.focus').forEach(x=>x.classList.remove('focus'));if(tutorial<0)return;if(tutorial<3){introLesson();return}let x=LESSONS[tutorial];if(!x)return finishTutorial();box.innerHTML='<div class="tut-main"><div class="tut-progress">TUTORIAL '+(tutorial+1)+' / '+LESSONS.length+' <span class="tut-track"><i style="width:'+((tutorial+1)/LESSONS.length*100)+'%"></i></span></div><h3>'+x[0]+'</h3><p>'+x[1]+'</p></div><div class="tut-actions"><button class="primary" onclick="'+x[3]+'">'+x[2]+'</button><button class="skip" onclick="finishTutorial()">Skip tutorial</button></div>';$(x[4])?.classList.add('focus')}
 function advanceLesson(n){tutorial=n;if(n>=3)closeModal();if(n===3){tab='society';showMap()}if(n===5){tab='society';showMap()}if(n===13){reportPending=false;showMap()}if(n===19)reportPending=false;renderAll();save()}
-function finishTutorial(){if(tutorial<3)closeModal();tutorial=-1;reportPending=false;renderAll();save()}
+function finishTutorial(){if(tutorial===LESSONS.length-1)sfx('goal');if(tutorial<3)closeModal();tutorial=-1;reportPending=false;renderAll();save()}
 function tutorialPreset(){if(tutorial!==7)return;tab='interventions';drawerVisible=true;draftPreset(0)}
 function tutorialTrace(){let stim=w.stimuli.find(x=>x.id===tutorialStimId);if(stim){tutorial=11;openEvent(stim.cause);save()}else{tutorial=11;openSection('chronicle');save()}}
 function tutorialMovements(){tutorial=14;showMap();renderAll();save()}
@@ -304,7 +498,7 @@ function statisticsPanel(){
   body=statGrid([statMetric('Population',n.toLocaleString(),metricDelta('population',n,w.history.at(-2)?.population,0)),statMetric('Working age',adults.length.toLocaleString()),statMetric('Under 18',live.filter(p=>p.age<18).length.toLocaleString()),statMetric('65 & older',live.filter(p=>p.age>=65).length.toLocaleString())])+statSection('Age distribution',[[0,17],[18,34],[35,49],[50,64],[65,Infinity]].map(([a,b])=>statRow(b===Infinity?'65+':a+'–'+b,live.filter(p=>p.age>=a&&p.age<=b).length,n)).join(''))+statSection('Relationships',statGrid([statMetric('Partnered residents',live.filter(p=>p.partner&&getPerson(w,p.partner)&&!getPerson(w,p.partner).dead).length.toLocaleString()),statMetric('Average friends',avg(live.map(p=>p.friends.length)).toFixed(1))]))+statSection('Population trend',statsTrend('population',v=>v.toLocaleString()))+statSection('Inspect citizens','<div class="field"><input id="residentSearch" placeholder="Search by name…" oninput="filterResidents(this.value)" aria-label="Search citizens"></div><div id="residentResults" class="stack">'+live.slice(0,6).map(citizenLine).join('')+'</div>');
  }else if(statsPage==='economy'){
   let employed=adults.filter(p=>p.job),earned=employed.map(p=>p.wage).sort((a,b)=>a-b),wealth=live.map(p=>Math.max(0,p.wealth)).sort((a,b)=>b-a),total=wealth.reduce((a,b)=>a+b,0),top=wealth.slice(0,Math.ceil(n*.1)).reduce((a,b)=>a+b,0);
-  body=statGrid([statMetric('Unemployment',pct(s.unemployment),adults.filter(p=>!p.job).length+' working-age residents'),statMetric('Employed',s.employment.toLocaleString()),statMetric('Median wealth',money(s.wealth)),statMetric('Economic hardship',pct(s.poverty)),statMetric('Median monthly wage',money(earned[Math.floor(earned.length/2)]||0)),statMetric('Public funds',money(s.treasury)),statMetric('Food / month',money(s.food)),statMetric('Housing / month',money(s.housing)),statMetric('Housing insecurity',dist.encampment.length.toLocaleString(),'Encampment indicator'),statMetric('Wealth held by top 10%',pct(total?100*top/total:0))])+statSection('Employment by sector',sectors.map(se=>{let firms=w.firms.filter(f=>f.sector===se),jobs=employed.filter(p=>firms.some(f=>f.id===p.job)).length;return statRow(se,jobs,Math.max(1,employed.length),jobs+' jobs · '+firms.length+' firms')}).join(''))+statSection('Unemployment trend',statsTrend('unemployment',pct))+statSection('Public finances',statsTrend('treasury',money));
+  body=statGrid([statMetric('Unemployment',pct(s.unemployment),adults.filter(p=>!p.job).length+' working-age residents'),statMetric('Employed',s.employment.toLocaleString()),statMetric('Median wealth',money(s.wealth)),statMetric('Economic hardship',pct(s.poverty)),statMetric('Median monthly wage',money(earned[Math.floor(earned.length/2)]||0)),statMetric('Public funds',money(s.treasury)),statMetric('Food / month',money(s.food)),statMetric('Housing / month',money(s.housing)),statMetric('Homeless',dist.encampment.length.toLocaleString()),statMetric('Wealth held by top 10%',pct(total?100*top/total:0))])+statSection('Employment by sector',sectors.map(se=>{let firms=w.firms.filter(f=>f.sector===se),jobs=employed.filter(p=>firms.some(f=>f.id===p.job)).length;return statRow(se,jobs,Math.max(1,employed.length),jobs+' jobs · '+firms.length+' firms')}).join(''))+statSection('Unemployment trend',statsTrend('unemployment',pct))+statSection('Public finances',statsTrend('treasury',money));
  }else if(statsPage==='wellbeing'){
   body=statGrid([statMetric('Happiness',Math.round(s.happiness)+'/100'),statMetric('Health',Math.round(s.health)+'/100'),statMetric('Institutional trust',Math.round(s.trust)+'/100'),statMetric('Economic hardship',pct(s.poverty))])+statSection('Average needs and wellbeing',[['Health','health'],['Hunger (higher = hungrier)','hunger'],['Security','security'],['Belonging','belong'],['Education','education'],['Trust','trust']].map(([label,k])=>{let v=avg(live.map(p=>p[k]));return statRow(label,v,100,Math.round(v)+'/100')}).join(''))+statSection('Happiness trend',statsTrend('happiness',v=>Math.round(v)+'/100'))+statSection('Health trend',statsTrend('health',v=>Math.round(v)+'/100'));
  }else if(statsPage==='politics'){
@@ -327,14 +521,29 @@ function publicStats(){
 let titleBenchmark=null,benchmarkRunning=false;
 function titleStats(){
  let a=publicStats();
- modal('<div class="split"><div><div class="label">Simulation engine · v'+VERSION+'</div><h2>Stats</h2></div><button class="ghost" onclick="closeModal()">✕</button></div><div class="engine-highlight"><strong>'+bigNumber(a.stimuli)+'</strong><span>possible basic stimulus effect combinations</span><small>'+a.effects+' effect dimensions · up to '+MAX_STIMULUS_EFFECTS+' different effects · integer strengths from −'+EFFECT_LIMIT+' to +'+EFFECT_LIMIT+' (excluding zero)</small></div><div class="engine-highlight secondary"><strong>'+bigNumber(a.policies)+'</strong><span>possible policy settings across Parliament</span><small>'+Object.keys(POLICIES).length+' independent policy scales at their configured increments</small></div>'+statGrid([statMetric('Citizen records supported',MAX_CITIZEN_RECORDS.toLocaleString()),statMetric('Fields per starting citizen',a.fields),statMetric('Behavior types',actions.length),statMetric('Movement interests',issues.length),statMetric('Business sectors',sectors.length),statMetric('Stimulus categories',TYPES.length)])+'<p class="muted">Configuration counts describe the available combinations, not a guarantee of distinct outcomes. Price, duration, access, timing and individual responses create further variation.</p><h3>Live engine experiment</h3><div id="benchmarkResults"></div><button class="primary full" onclick="closeModal()">Back to title</button>');
+ modal('<div class="split"><div><div class="label">The simulation engine · v'+VERSION+'</div><h2>Stats</h2></div><button class="ghost" onclick="closeModal()">✕</button></div>'+
+ '<section class="engine-intro"><h3>One society. Countless possible histories.</h3><p>In Societal Evolution, you decide what enters the world. Its citizens decide what happens next. Every month, thousands of decisions interact to create a history that belongs to your society alone.</p></section>'+
+ '<div class="engine-highlight"><strong>'+bigNumber(a.stimuli)+'</strong><span>Possible basic stimulus effect combinations</span><small>'+a.effects+' interacting effect dimensions · up to '+MAX_STIMULUS_EFFECTS+' effects per stimulus · '+(EFFECT_LIMIT*2)+' nonzero strength levels per effect. Price, access, duration and timing add even more possibilities.</small></div>'+
+ '<div class="engine-highlight secondary"><strong>'+bigNumber(a.policies)+'</strong><span>Possible combinations of government policies</span><small>'+Object.keys(POLICIES).length+' adjustable policies. Every one can alter the economy, personal circumstances, politics and future decisions.</small></div>'+
+ '<section class="engine-section"><h3>Why this simulation is special</h3><div class="engine-stories">'+
+ engineStory('Every citizen has a life of their own','A resident has personal finances, needs, health, ambitions, beliefs, relationships, work and memories. Each month, they evaluate '+actions.length+' possible activities according to their own circumstances. The population is not one giant happiness meter.')+
+ engineStory('Create causes, not scripted outcomes','Design an invention, disease, idea or any other change from '+a.effects+' different effects. Residents respond to their own needs, affordability and exposure. Combining even a few effects can set very different processes in motion at once.')+
+ engineStory('An economy made of people','Individuals earn wages, spend money, pay taxes, look for work and sometimes start businesses. Businesses hire and lay off workers as demand and technology change. A change in productivity or prices can reshape the lives and political views of people you never directly touched.')+
+ engineStory('Politics emerges from society','Citizens organize around shared interests, representatives make independent voting decisions, and elections respond to conditions. People can share one cause while disagreeing on others. Your authority has limits — even when you are President.')+
+ engineStory('History has consequences','Friendships, families, businesses and movements evolve. The Chronicle connects developments to their causes so you can follow a simple invention through jobs, living standards, political movements and legislation. The same intervention can take two societies in different directions.')+
+ '</div></section><section class="engine-section"><h3>Inside the engine</h3>'+
+ statGrid([statMetric('Citizen records supported',MAX_CITIZEN_RECORDS.toLocaleString()),statMetric('Fields per starting citizen',a.fields),statMetric('Activities evaluated per person',actions.length),statMetric('Movement interests',issues.length),statMetric('Business sectors',sectors.length),statMetric('Stimulus categories',TYPES.length)])+'</section>'+
+ '<section class="engine-section"><h3>See emergence in action</h3><p>Watch what the current engine generates when one intervention enters a society. These experiments are calculated live when you first open Stats.</p><div id="benchmarkResults"></div></section><button class="primary full" onclick="closeModal()">Back to title</button>');
  if(titleBenchmark)showBenchmark();else{showBenchmark();if(!benchmarkRunning)runBenchmark()}
 }
+function engineStory(title,description){return '<article class="engine-story"><div><h3>'+E(title)+'</h3><p>'+E(description)+'</p></div></article>'}
 function showBenchmark(){
  let box=$('benchmarkResults');if(!box)return;
- if(!titleBenchmark){box.innerHTML='<div class="card"><small>Running two independent, seeded 48-month simulations…</small></div>';return}
+ if(!titleBenchmark){box.innerHTML='<div class="card"><small>Running two independent 48-month simulations…</small></div>';return}
  let b=titleBenchmark;
- box.innerHTML='<div class="card"><div class="label">1,000-person society · 48 turns</div>'+statGrid([statMetric('Person-months processed',bigNumber(b.personMonths)),statMetric('Behavior scores evaluated',bigNumber(b.evaluations)),statMetric('Recorded developments',bigNumber(b.events)),statMetric('Businesses at end',bigNumber(b.firms)),statMetric('Living residents at end',bigNumber(b.pop)),statMetric('Stored friendship links',bigNumber(b.links))])+'</div><div class="card"><div class="label">One automation intervention · 360 starting residents · 48 turns</div>'+statGrid([statMetric('Linked consequences',bigNumber(b.descendants)),statMetric('Longest causal chain',b.depth+' links')])+'<p>Follow changes in employment, costs, public wellbeing, government and movements through the Chronicle.</p></div><small>Calculated by running this exact version of the simulation. Results are deterministic for the benchmark seed; ordinary games may differ.</small>';
+ box.innerHTML='<article class="engine-test"><div class="label">One intervention · 360 starting residents · 48 months</div><h3>Automation Revolution</h3><p>A free technology introduces automation, productivity and lower costs. The engine generates what happens afterward.</p>'+statGrid([statMetric('Linked developments',bigNumber(b.descendants)),statMetric('Longest causal chain',b.depth+' links')])+'<p>One introduction, branching into a connected history of '+bigNumber(b.descendants)+' developments. No separate script was written for this particular sequence.</p>'+
+ (b.chain.length>1?'<details class="disclosure engine-trace"><summary>Follow the longest chain</summary><ol class="engine-chain">'+b.chain.map(e=>'<li><span>'+E(e.title)+'</span><small>'+fmtMonth(e.month)+'</small></li>').join('')+'</ol></details>':'')+'</article>'+
+ '<article class="engine-test"><div class="label">1,000 starting residents · 48 months</div><h3>Four years of independent decisions</h3>'+statGrid([statMetric('Person-months processed',bigNumber(b.personMonths)),statMetric('Behavior scores evaluated',bigNumber(b.evaluations)),statMetric('Developments recorded',bigNumber(b.events)),statMetric('Business records at end',bigNumber(b.firms)),statMetric('Living residents at end',bigNumber(b.pop)),statMetric('Recorded friendship links',bigNumber(b.links))])+'<p>Hundreds of thousands of behavior evaluations in just four simulated years — all contributing to the evolving lives, economy and politics of a single society.</p></article><small>Measured by the v'+VERSION+' simulation itself using reproducible starting seeds.</small>';
 }
 function runBenchmark(){
  benchmarkRunning=true;
@@ -342,9 +551,10 @@ function runBenchmark(){
  function chunk(){
   try{for(let i=0;i<3&&stage<96;i++,stage++){if(stage<48){personMonths+=a.people.filter(p=>!p.dead).length;monthStep(a)}else monthStep(b)}
    if(stage<96){setTimeout(chunk,0);return}
-   let depth=new Map([[root.cause,0]]);
-   for(let e of b.events){let parents=e.parents.filter(id=>depth.has(id));if(parents.length)depth.set(e.id,Math.max(...parents.map(id=>depth.get(id)))+1)}
-   titleBenchmark={personMonths,evaluations:personMonths*actions.length,events:a.events.length,firms:a.firms.length,pop:a.stats.population,links:a.people.filter(p=>!p.dead).reduce((s,p)=>s+p.friends.length,0),descendants:depth.size-1,depth:Math.max(...depth.values())};benchmarkRunning=false;showBenchmark();
+   let depth=new Map([[root.cause,0]]),previous=new Map(),longest=root.cause;
+   for(let e of b.events){let parents=e.parents.filter(id=>depth.has(id));if(parents.length){let best=parents.reduce((x,y)=>depth.get(y)>depth.get(x)?y:x);depth.set(e.id,depth.get(best)+1);previous.set(e.id,best);if(depth.get(e.id)>depth.get(longest))longest=e.id}}
+   let chain=[],byId=new Map(b.events.map(e=>[e.id,e]));for(let id=longest;id!==undefined;id=previous.get(id)){let e=byId.get(id);if(e)chain.unshift({title:e.title,month:e.month})}
+   titleBenchmark={personMonths,evaluations:personMonths*actions.length,events:a.events.length,firms:a.firms.length,pop:a.stats.population,links:a.people.filter(p=>!p.dead).reduce((s,p)=>s+p.friends.length,0),descendants:depth.size-1,depth:Math.max(...depth.values()),chain};benchmarkRunning=false;showBenchmark();
   }catch(e){benchmarkRunning=false;let box=$('benchmarkResults');if(box)box.textContent='The benchmark could not finish. Reopen Stats to retry.';console.error(e)}
  }
  setTimeout(chunk,0)
@@ -365,7 +575,7 @@ return title('Government','Propose policy. Parliament decides whether it becomes
 '<details class="disclosure"><summary>Current policies</summary><div class="card">'+Object.entries(POLICIES).map(([key,x])=>'<div class="split"><small>'+E(x.label)+'</small><strong>'+formatPolicy(key,w.policies[key])+'</strong></div>').join('')+'</div></details>'+
 '<details class="disclosure"><summary>Individual representatives</summary><div class="stack">'+w.parliament.map(id=>getPerson(w,id)).filter(Boolean).map(citizenLine).join('')+'</div></details>'}
 
-function applyCommand(c,record=true){if(record&&network){if(onlineDraft.length>=8){toast('All eight actions for this turn are used.');return false}let limit={stimulus:2,lobby:2,aid:1}[c.type];if(limit&&onlineDraft.filter(x=>x.type===c.type).length>=limit){toast('Action limit reached for this turn.');return false}}if(c.type==='stimulus')addStimulus(w,c.s);else if(c.type==='bill')propose(w,c.key,c.value);else if(c.type==='veto'){let b=w.bills.find(x=>x.id===c.bill&&x.status==='Pending'&&x.author==='Parliament'&&!x.vetoed);if(b){b.vetoed=true;b.vetoCause=log(w,'President vetoes '+POLICIES[b.key].label,'Parliament may override with two-thirds support.','government',[b.cause]);}}else if(c.type==='lobby'){for(let id of w.parliament){let p=getPerson(w,id);if(p&&Math.abs(support(w,p,c.key,c.value))<19)p.lobby=12;}log(w,'President builds support','The administration negotiates with undecided representatives.','government')}else if(c.type==='aid'){if(w.month<w.executiveUntil)return;w.executiveUntil=w.month+6;let recipients=w.people.filter(p=>!p.dead&&p.wealth<5000);for(let p of recipients)p.wealth+=120;w.treasury-=recipients.length*120;w.executiveCause=log(w,'Emergency relief distributed',recipients.length+' low-income residents receive $120 each.','government');compute(w)}if(record){if(network)onlineDraft.push(c);else planActions.push(actionLabel(c));reportPending=false}return true}
+function applyCommand(c,record=true){if(record&&network){if(onlineDraft.length>=8){toast('All eight actions for this turn are used.');return false}let limit={stimulus:2,lobby:2,aid:1}[c.type];if(limit&&onlineDraft.filter(x=>x.type===c.type).length>=limit){toast('Action limit reached for this turn.');return false}}if(c.type==='stimulus')addStimulus(w,c.s);else if(c.type==='bill')propose(w,c.key,c.value);else if(c.type==='veto'){let b=w.bills.find(x=>x.id===c.bill&&x.status==='Pending'&&x.author==='Parliament'&&!x.vetoed);if(b){b.vetoed=true;b.vetoCause=log(w,'President vetoes '+POLICIES[b.key].label,'Parliament may override with two-thirds support.','government',[b.cause]);}}else if(c.type==='lobby'){for(let id of w.parliament){let p=getPerson(w,id);if(p&&Math.abs(support(w,p,c.key,c.value))<19)p.lobby=12;}log(w,'President builds support','The administration negotiates with undecided representatives.','government')}else if(c.type==='aid'){if(w.month<w.executiveUntil)return;w.executiveUntil=w.month+6;let recipients=w.people.filter(p=>!p.dead&&p.wealth<5000);for(let p of recipients)p.wealth+=120;w.treasury-=recipients.length*120;w.executiveCause=log(w,'Emergency relief distributed',recipients.length+' low-income residents receive $120 each.','government');compute(w)}if(record){sfx(c.type==='bill'||c.type==='veto'||c.type==='lobby'?'bill':'commit');if(network)onlineDraft.push(c);else planActions.push(actionLabel(c));reportPending=false}return true}
 function vetoBill(id){if(!canAct()||!canGov())return;if(applyCommand({type:'veto',bill:id})){renderAll();save();toast('Veto submitted. Parliament may override.')}}
 function submitBill(){if(!canAct()||!canGov())return;if(policyDraft.value===w.policies[policyDraft.key]){toast('Choose a different policy level.');return}if(w.bills.some(b=>b.key===policyDraft.key&&b.status==='Pending')){toast('A bill on this policy is already pending.');return}if(!applyCommand({type:'bill',...policyDraft}))return;if(tutorial===16){tutorialBillId=w.bills.at(-1)?.id||0;tutorial=17;drawerVisible=false}toast('Bill pending · Parliament votes next month.');renderAll();save()}
 function lobby(){if(!canAct()||!canGov())return;if(!applyCommand({type:'lobby',...policyDraft}))return;renderAll();toast('Undecided representatives heard your case.');save()}
@@ -398,7 +608,7 @@ function chainSummary(ev){let seen=new Set([ev.id]),queue=[{ev,depth:0}],steps=[
 function chroniclePanel(){let ev=w.events.find(e=>e.id===eventSel);if(panelMode==='event'&&ev){let parents=ev.parents.map(id=>w.events.find(e=>e.id===id)).filter(Boolean),children=w.events.filter(e=>e.parents.includes(ev.id));return '<button class="linkish" onclick="panelMode=\'\';renderPanel()">← Chronicle</button>'+title(E(ev.title),fmtMonth(ev.month)+' · '+E(ev.type))+'<div class="card"><p>'+E(ev.detail)+'</p></div>'+chainSummary(ev)+'<div class="divider"></div><h3>Contributing events</h3><div class="stack" style="margin-top:10px">'+(parents.length?parents.map(eventCard).join(''):'<p class="muted">This was an originating event or independent development.</p>')+'</div><div class="divider"></div><h3>Consequences</h3><div class="stack" style="margin-top:10px">'+(children.length?children.map(eventCard).join(''):'<small>No linked consequences recorded yet. Advance time.</small>')+'</div><div class="divider"></div><small>Links record contributing conditions in the simulation; they do not imply a single exclusive cause.</small>'}return title('Chronicle','Discover the consequences of a changing world.')+'<div class="row"><button class="mini '+(chronFilter==='all'?'selected':'')+'" onclick="filterChron(\'all\')">All</button><button class="mini '+(chronFilter==='intervention'?'selected':'')+'" onclick="filterChron(\'intervention\')">Interventions</button><button class="mini '+(chronFilter==='government'?'selected':'')+'" onclick="filterChron(\'government\')">Government</button><button class="mini '+(chronFilter==='human'?'selected':'')+'" onclick="filterChron(\'human\')">Lives</button></div><div class="divider"></div>'+w.events.filter(e=>chronFilter==='all'||e.type===chronFilter).slice(-70).reverse().map(eventCard).join('')}
 function filterChron(f){chronFilter=f;panelMode='';renderPanel()}
 function objectivePanel(){let s=w.stats;return title('Objectives','Optional challenges generated by your society.')+(w.ended?'<div class="alert">Your administration has ended. You can still investigate its history.</div>':'')+'<div class="stack">'+w.objectives.slice().reverse().map(o=>'<div class="card"><div class="split"><h3>'+E(o.title)+'</h3><span class="tag">'+o.status+'</span></div><p>'+E(o.description)+'</p><div class="split"><small>Current '+Math.round(s[o.metric])+'</small><strong>'+o.op+' '+Math.round(o.target)+'</strong></div><div class="meter"><i style="width:'+clamp(o.op==='>='?s[o.metric]/Math.max(1,o.target)*100:o.target/Math.max(1,s[o.metric])*100)+'%"></i></div><small>Deadline: '+fmtMonth(o.deadline)+'</small></div>').join('')+'</div><div class="divider"></div><h3>Administration</h3><div class="grid2" style="margin-top:8px"><div class="card"><div class="label">Terms</div><h3>'+w.president.terms+'</h3></div><div class="card"><div class="label">Completed</div><h3>'+w.objectives.filter(o=>o.status==='Complete').length+'</h3></div></div>'}
-function step(){if(!w||w.ended||!canAct()||networkBusy)return;if(tutorial>=0&&![9,17].includes(tutorial))return;if(reportPending){beginPlan();return}if(network){endOnlineTurn();return}let before={...w.stats},startId=w.eventId,actions=planActions.slice();let stage=tutorial;monthStep(w);turnReport=makeReport(before,startId,actions);planActions=[];reportPending=true;if(stage===9)tutorial=10;else if(stage===17)tutorial=18;openSection('report');save()}
+function step(){if(!w||w.ended||!canAct()||networkBusy)return;if(tutorial>=0&&![9,17].includes(tutorial))return;if(reportPending){sfx('tap');beginPlan();return}sfx('turn');if(network){endOnlineTurn();return}let before={...w.stats},startId=w.eventId,actions=planActions.slice(),goalsBefore=w.objectives.filter(o=>o.status==='Complete').length;let stage=tutorial;monthStep(w);if(w.objectives.filter(o=>o.status==='Complete').length>goalsBefore)setTimeout(()=>sfx('goal'),420);else setTimeout(()=>sfx('report'),420);turnReport=makeReport(before,startId,actions);planActions=[];reportPending=true;if(stage===9)tutorial=10;else if(stage===17)tutorial=18;openSection('report');save()}
 function defaultZoom(){return matchMedia('(max-width:800px) and (orientation:portrait)').matches?1.4:1}
 $('menuBtn').onclick=()=>{if(network&&onlineDraft.length){modal('<h2>Leave this world?</h2><p>Unsubmitted actions will be discarded. Submitted turns are saved online.</p><div class="row"><button onclick="closeModal()">Stay</button><button class="primary" onclick="menu()">Leave</button></div>')}else menu()};$('stepBtn').onclick=step;
 $('newsflash').onclick=()=>{if(w.events.length)openEvent(w.events.at(-1).id)};$('newsflash').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('newsflash').click()}});window.addEventListener('pagehide',save);
@@ -413,12 +623,12 @@ $('zoomBtn').onclick=()=>zoomCenter(1.25);$('zoomOut').onclick=()=>zoomCenter(.8
    camera position so dragging, pinching and zooming never regenerate the world. */
 const artist={cache:new Map,hits:[]};
 const DISTRICTS={
- university:{name:'University',short:'University',box:[1.5,2.5,4.85,6.4],label:[2.9,7.1],description:'Education, study and research.'},
- industry:{name:'Industry',short:'Industry',box:[6.2,2.5,9.95,6.5],label:[8.0,7.1],description:'Production, food, construction and job seeking.'},
- government:{name:'Government',short:'Government',box:[11.3,2.5,14.65,6.45],label:[13,7.1],description:'Parliament, civic activity and organization.'},
+ university:{name:'University',short:'University',box:[1.5,2.5,4.85,6.4],label:[2.9,2.28],description:'Education, study and research.'},
+ industry:{name:'Industry',short:'Industry',box:[6.2,2.5,9.95,6.5],label:[8.0,2.30],description:'Production, food, construction and job seeking.'},
+ government:{name:'Government',short:'Government',box:[11.3,2.5,14.65,6.45],label:[12.55,2.35],description:'Parliament, civic activity and organization.'},
  homes:{name:'Residential',short:'Homes',box:[1.7,8.9,4.9,14.2],label:[3.2,14.8],description:'Households, rest, family and moving home.'},
  commerce:{name:'Commerce & services',short:'Commerce',box:[6.2,8.8,9.95,13.8],label:[8.1,14.5],description:'Shopping, services, business and healthcare.'},
- encampment:{name:'Homeless encampment',short:'Encampment',box:[11.3,8.9,14.0,14.1],label:[13.0,14.8],description:'A visual indicator for severe housing insecurity: working-age residents without a job, with savings below a month of housing costs and security below 55. This is not a separate simulated housing status.'}
+ encampment:{name:'Homeless Encampment',short:'Homeless Encampment',box:[11.3,8.9,14.0,14.1],label:[13.0,14.8],description:'Working-age residents counted as homeless when unemployed, with savings below one month of housing costs and security below 55.'}
 };
 const districtKeys=Object.keys(DISTRICTS);
 function housingInsecure(world,p){return p.age>=18&&p.age<65&&!p.job&&p.wealth<world.price.housing&&p.security<55}
@@ -449,33 +659,98 @@ function walk(map,id,k,t,seed,pace=1,group=false){
  const b=DISTRICTS[k].box;
  function target(salt){return [b[0]+.10+hash(seed+id*19.31+salt*12.7)*(b[2]-b[0]-.2),b[1]+.10+hash(seed+id*71.9+salt*27.13)*(b[3]-b[1]-.2)]}
  let r=map.get(id);
- if(!r){let pt=target(0);r={x:pt[0],y:pt[1],k,seq:1,target:target(1),time:t,dir:2,phase:hash(id*13)*4};map.set(id,r)}
+ if(!r){let pt=target(0);r={x:pt[0],y:pt[1],k,seq:1,target:target(1),time:t,dir:0,phase:hash(id*13)*SPRITE_FRAMES};map.set(id,r)}
  if(r.k!==k){r.k=k;r.target=target(++r.seq);r.transit=true}
  let dt=Math.min(.12,Math.max(0,(t-r.time)/1000));r.time=t;
  let dx=r.target[0]-r.x,dy=r.target[1]-r.y,d=Math.hypot(dx,dy);
  if(d<.07){r.transit=false;r.target=target(++r.seq);dx=r.target[0]-r.x;dy=r.target[1]-r.y;d=Math.hypot(dx,dy)}
- let step=Math.min(d,dt*(r.transit?Math.max(1.4,pace*3):pace));if(d>0){r.x+=dx/d*step;r.y+=dy/d*step;let px=dx-dy,py=dx+dy;r.dir=px>=0?(py>=0?0:1):(py>=0?2:3);r.phase=(r.phase+dt*(group?4:7))%4}
+ let step=Math.min(d,dt*(r.transit?Math.max(1.4,pace*3):pace));if(d>0){r.x+=dx/d*step;r.y+=dy/d*step;let px=dx-dy,py=dx+dy;r.dir=(Math.round(Math.atan2(px,py)*4/Math.PI)+8)%8;r.phase=(r.phase+dt*(group?5.5:8.5))%SPRITE_FRAMES}
  return r;
 }
 const activityColors={Working:'#e1bd7e','Seeking work':'#8fa9c1',Shopping:'#8db6c6',Socializing:'#9fcca2',Studying:'#cfb8e2',Organizing:'#e08c79','Creating a business':'#ebcd89',Resting:'#b2b7ab',Volunteering:'#85cda8','Seeking treatment':'#ce9daf','Moving home':'#bdd09f','Caring for family':'#bca1cf'};
 function tint(hex,f){let v=parseInt(hex.slice(1),16);return '#'+[v>>16,(v>>8)&255,v&255].map(n=>Math.min(255,Math.round(n*f)).toString(16).padStart(2,'0')).join('')}
+/* Original pre-rendered miniature sprites. A small orthographic software renderer
+   builds smooth, lit human silhouettes from rounded 3D meshes. Geometry is
+   rasterized once per angle/pose/body shape; palettes are applied independently.
+   The resulting 28×38 sprites retain authentic low-resolution edges without
+   relying on outlines or assembled 2D rectangles. */
+const SPRITE_W=28,SPRITE_H=38,SPRITE_FRAMES=6;
+const spriteGeometry=new Map;
+const normalized=(x,y,z)=>{let d=Math.hypot(x,y,z)||1;return [x/d,y/d,z/d]};
+const cross3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const VADD=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+function spriteMask(dir,frame,style){
+ const key=[dir,frame,style].join('|');if(spriteGeometry.has(key))return spriteGeometry.get(key);
+ const W=SPRITE_W,H=SPRITE_H,mat=new Uint8Array(W*H),light=new Uint8Array(W*H),zbuf=new Float32Array(W*H);zbuf.fill(-Infinity);
+ const theta=dir*Math.PI/4,co=Math.cos(theta),si=Math.sin(theta),zoom=19.0;
+ const phase=frame/SPRITE_FRAMES*Math.PI*2,stride=Math.sin(phase),bob=Math.sin(phase*2)*.024;
+ const ray=normalized(-.48,-.34,.81);
+ function vertex(p,n){
+  let X=p[0]*co+p[1]*si,Y=p[1]*co-p[0]*si,Z=p[2];
+  let nx=n[0]*co+n[1]*si,ny=n[1]*co-n[0]*si,nz=n[2];
+  const l=.52+.55*Math.max(0,nx*ray[0]+ny*ray[1]+nz*ray[2])+.10*Math.max(0,nz);
+  return [W/2+X*zoom,H-2+(.50*Y-.866*Z)*zoom,.866*Y+.50*Z,l];
+ }
+ function triangle(a,b,c,m){
+  let ax=a[0],ay=a[1],bx=b[0],by=b[1],cx=c[0],cy=c[1],den=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);if(Math.abs(den)<.001)return;
+  let xmin=Math.max(0,Math.floor(Math.min(ax,bx,cx))),xmax=Math.min(W-1,Math.ceil(Math.max(ax,bx,cx))),ymin=Math.max(0,Math.floor(Math.min(ay,by,cy))),ymax=Math.min(H-1,Math.ceil(Math.max(ay,by,cy)));
+  for(let j=ymin;j<=ymax;j++)for(let i=xmin;i<=xmax;i++){let x=i+.5,y=j+.5,u=((by-cy)*(x-cx)+(cx-bx)*(y-cy))/den,v=((cy-ay)*(x-cx)+(ax-cx)*(y-cy))/den,t=1-u-v;
+   if(u<-.0001||v<-.0001||t<-.0001)continue;let d=u*a[2]+v*b[2]+t*c[2],idx=j*W+i;if(d<=zbuf[idx])continue;zbuf[idx]=d;mat[idx]=m;light[idx]=Math.round(Math.min(1.18,u*a[3]+v*b[3]+t*c[3])*200)}
+ }
+ function ellipsoid(center,radii,material,rings=7,sides=10,axis=null,materialAt=null){
+  const [rx,ry,rz]=radii;let uz=axis||[0,0,1],ux=axis?normalized(...cross3(Math.abs(uz[2])>.92?[0,1,0]:[0,0,1],uz)):[1,0,0],uy=axis?cross3(uz,ux):[0,1,0];
+  const transform=(x,y,z)=>[ux[0]*x+uy[0]*y+uz[0]*z,ux[1]*x+uy[1]*y+uz[1]*z,ux[2]*x+uy[2]*y+uz[2]*z];
+  let v=[],unit=[];
+  for(let r=0;r<=rings;r++){let phi=Math.PI*r/rings;for(let s=0;s<sides;s++){let a=s*Math.PI*2/sides,n=[Math.sin(phi)*Math.cos(a),Math.sin(phi)*Math.sin(a),Math.cos(phi)];unit.push(n);v.push(vertex(VADD(center,transform(n[0]*rx,n[1]*ry,n[2]*rz)),normalized(...transform(n[0]/rx,n[1]/ry,n[2]/rz))))}}
+  for(let r=0;r<rings;r++)for(let s=0;s<sides;s++){let a=r*sides+s,b=r*sides+(s+1)%sides,c=(r+1)*sides+s,d=(r+1)*sides+(s+1)%sides,m=material;
+   if(materialAt){let n=unit[a],n2=unit[b],n3=unit[c],n4=unit[d];m=materialAt((n[0]+n2[0]+n3[0]+n4[0])/4,(n[1]+n2[1]+n3[1]+n4[1])/4,(n[2]+n2[2]+n3[2]+n4[2])/4)}
+   triangle(v[a],v[b],v[c],m);triangle(v[b],v[d],v[c],m)}
+ }
+ function limb(a,b,radius,material,wide=1){
+  let d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],len=Math.hypot(...d),c=a.map((n,i)=>(n+b[i])*.5);
+  ellipsoid(c,[radius,radius*wide,len*.54+radius*.22],material,5,8,normalized(...d));
+ }
+ // Materials: 1 skin, 2 hair, 3 shirt, 4 trousers, 5 shoes, 6 detail,
+ // 7 hat, 8 bag. Slightly unique silhouettes, not just color substitutions.
+ let build=style===1?1.11:style===2?.91:1,hipZ=.86+bob,shoulderZ=1.38+bob;
+ ellipsoid([0,-.01,hipZ],[.195*build,.13,.17],4);
+ // Hips, bent knees and independently grounded shoes.
+ for(const side of [-1,1]){
+  let swing=side*stride,footY=.245*swing,footZ=Math.max(0,-swing)*.083,hip=[side*.104*build,0,hipZ],knee=[side*.112*build,footY*.56+.035,.46+footZ*.43+bob*.3],ankle=[side*.125*build,footY,.13+footZ];
+  limb(hip,knee,.096*build,4,.92);limb(knee,ankle,.079*build,4,1);
+  ellipsoid([side*.125*build,footY+.077,.083+footZ],[.087*build,.157,.071],5,5,10);
+ }
+ // Tapered waist and rounded shoulders; clothing shading follows the mesh.
+ ellipsoid([0,0,1.13+bob],[.222*build,.147,.32],3,9,12);
+ ellipsoid([0,0,shoulderZ-.045],[.249*build,.144,.146],3,7,12);
+ ellipsoid([0,.005,1.465+bob],[.083,.080,.12],1,6,10);
+ if(style===1)ellipsoid([0,.129,1.28+bob],[.027,.027,.118],6,4,6);
+ if(style===2){ellipsoid([0,-.125,1.18+bob],[.176,.086,.213],8,6,10);for(let side of [-1,1])limb([side*.165,.075,shoulderZ],[side*.123,.127,1.09+bob],.026,8)}
+ for(const side of [-1,1]){
+  let swing=-side*stride,shoulder=[side*.222*build,0,shoulderZ],elbow=[side*.259*build,.113*swing,1.13+bob],wrist=[side*.244*build,.226*swing+.032,.92+bob+.035*Math.abs(swing)];
+  limb(shoulder,elbow,.080,3,.96);limb(elbow,wrist,.063,1);ellipsoid([wrist[0],wrist[1]+.014,wrist[2]-.028],[.065,.063,.074],1,5,8);
+ }
+ // Face, hairline, ears and nose are modeled, not square face tiles.
+ let headZ=1.73+bob,head=[0,.012,headZ],headRadius=[.151,.144,.186];
+ ellipsoid(head,headRadius,1,12,16,null,(x,y,z)=>z>.48||y<-.22&&z>-.58||Math.abs(x)>.68&&z>-.18?2:1);
+ ellipsoid([0,.155,headZ-.012],[.038,.052,.049],1,5,8);
+ for(let side of [-1,1]){ellipsoid([side*.146,.004,headZ-.03],[.043,.049,.068],1,5,7);ellipsoid([side*.053,.144,headZ+.025],[.016,.011,.012],5,4,6)}
+ if(style===3){
+  ellipsoid([0,.005,headZ+.131],[.164,.156,.077],7,6,12);
+  ellipsoid([0,.118,headZ+.108],[.139,.124,.019],7,5,12);
+ }else if(style===2)ellipsoid([0,-.105,headZ-.102],[.143,.077,.137],2,6,9);
+ let mask={mat,light};spriteGeometry.set(key,mask);return mask;
+}
+const skinTones=['#ebbc88','#af7853','#c59a70','#f0d1a4','#835136','#d8a677'];
+const hairTones=['#483326','#49392c','#292925','#8f6d40','#26201c','#594536'];
+function parseRGB(hex){let n=parseInt(hex.slice(1),16);return [n>>16,(n>>8)&255,n&255]}
 function pixelSprite(dir,frame,shade,color,style){
- let key=[dir,frame,shade,color,style].join('|');if(spriteCache.has(key))return spriteCache.get(key);
- let c=document.createElement('canvas');c.width=16;c.height=24;let x=c.getContext('2d'),f=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a,b,w,h)};
- let skin=['#e6c19b','#b68869','#c39c75','#f0d4af','#94634b','#d4aa83'][shade%6],skinD=tint(skin,.69),skinL=tint(skin,1.14),hair=['#49382e','#45372c','#302e2b','#866346','#241f1d','#57453a'][style%6],pants=['#394e5c','#465b55','#514c43','#435065'][style%4],dark=tint(color,.67),light=tint(color,1.14),boot='#283431';
- const flip=dir>=2,back=dir===1||dir===3;
- if(flip){x.translate(16,0);x.scale(-1,1)}
- let stride=[-1,0,1,0][frame],a=frame===0||frame===2?1:0;
- // Narrow, individually shaded pixel clusters rather than vector limbs.
- f(5+stride,17-a,3,5,pants);f(9-stride,17,3,5-a,tint(pants,.77));
- f(4+stride,21-a,4,2,boot);f(9-stride,21,4,2-a,boot);f(5+stride,21-a,2,1,'#708079');
- f(4,10,8,8,dark);f(5,10,6,7,color);f(5,11,2,5,light);f(6,17,5,1,tint(color,.52));
- f(3,11+a,2,5,dark);f(3,15+a,2,2,skinD);f(11,11-a,2,5,color);f(12,15-a,2,2,skin);
- f(6,8,4,3,skinD);f(5,3,7,5,skinD);f(6,3,6,5,skin);f(7,2,4,2,skinL);f(6,8,5,1,skin);
- f(5,2,7,2,hair);f(6,1,5,1,hair);f(5,3,2,3,hair);if(back){f(6,3,6,4,hair);f(6,7,4,1,tint(hair,1.2));f(5,11,6,1,dark)}else{f(11,5,2,2,skin);f(10,4,1,1,'#413630');f(10,7,2,1,skinL);f(7,3,3,1,tint(hair,1.4))}
- if(style%7===0){f(4,1,8,2,dark);f(5,0,6,2,color);f(11,2,3,1,light)}
- if(style%5===0){f(6,11,1,6,'#d2c8a0');f(9,11,1,6,'#d2c8a0')}
- if(spriteCache.size>5000)spriteCache.clear();spriteCache.set(key,c);return c;
+ let model=style%4,hair=style%6,key=[dir,frame,shade,color,model,hair].join('|');if(spriteCache.has(key))return spriteCache.get(key);
+ let {mat,light}=spriteMask(dir,frame,model),canvas=document.createElement('canvas');canvas.width=SPRITE_W;canvas.height=SPRITE_H;
+ const ctx=canvas.getContext('2d'),img=ctx.createImageData(SPRITE_W,SPRITE_H),pixels=img.data;
+ let clothes=tint(color,.89),palette=['#000000',skinTones[shade%6],hairTones[hair],clothes,['#394c61','#595547','#40564c','#4f4b57'][model],'#292e30','#d7c69f',tint(color,.75),'#78634b'].map(parseRGB);
+ for(let i=0;i<mat.length;i++){let m=mat[i];if(!m)continue;let c=palette[m],l=light[i]/200,o=i*4;pixels[o]=Math.min(255,Math.round(c[0]*l+3));pixels[o+1]=Math.min(255,Math.round(c[1]*l+3));pixels[o+2]=Math.min(255,Math.round(c[2]*l+4));pixels[o+3]=255}
+ ctx.putImageData(img,0,0);if(spriteCache.size>=6500)spriteCache.delete(spriteCache.keys().next().value);spriteCache.set(key,canvas);return canvas;
 }
 function hash(n){let x=Math.sin(n*127.1+311.7)*43758.5453123;return x-Math.floor(x)}
 function cityAtlas(seed){
@@ -566,6 +841,57 @@ function cityAtlas(seed){
  for(let i=1;i<15;i+=3){g(16.08,i,.86,.54,'#9e8965',-.04,'#6c6855');g(16.8,i+.04,.46,.46,'#7d6d52',-.04);for(let t=0;t<3;t++)line(P(16.16+t*.23,i,-.015),P(16.16+t*.23,i+.54,-.015),'#505a48',1.5)}
  const atlas={canvas:a,s,cx,cy,occlusionGrid};artist.cache.set(seed,atlas);if(artist.cache.size>3)artist.cache.delete(artist.cache.keys().next().value);return atlas;
 }
+/* A small sample of real sentiments is shown every ~15 seconds. No simulation
+   state or random-number stream is altered by these presentation-only cues. */
+let moodWorld=null,nextMoodAt=0,moodPulses=[];
+const MOOD_INTERVAL=15000,MOOD_LIFE=2400;
+function feelingFor(p){
+ if(p.health<47)return '🤒';
+ if(p.hunger>68)return '😣';
+ if(p.trust<40&&p.security<53&&p.happiness<57)return '😠';
+ if(p.happiness<43||p.security<33)return '😟';
+ if(p.happiness>=76)return '😄';
+ if(p.happiness>=64)return '🙂';
+ if(p.happiness>=54)return '😌';
+ return '😐';
+}
+function feelingOf(world,o){
+ if(!o.g)return feelingFor(o.p);
+ let members=new Set(o.g.members),list=world.people.filter(p=>!p.dead&&members.has(p.id)),a={};
+ if(!list.length)return '😐';
+ for(let k of ['health','hunger','trust','security','happiness'])a[k]=avg(list.map(p=>p[k]));
+ return feelingFor(a);
+}
+function moodBatch(world,candidates,time){
+ if(moodWorld!==world){moodWorld=world;nextMoodAt=time+6500;moodPulses=[]}
+ if(time>=nextMoodAt){
+  // Favor a movement when one is visible, then draw from distinct residents.
+  // Choose across the visible screen, not just the densest plaza.
+  nextMoodAt=time+MOOD_INTERVAL;
+  let groups=candidates.filter(o=>o.g),citizens=candidates.filter(o=>!o.g),chosen=[],count=Math.min(candidates.length,1+Math.floor(hash(world.seed+time*.018)*3));
+  function select(pool){
+   let list=pool.filter(o=>!chosen.some(q=>q.p.id===o.p.id||Math.hypot(q.x-o.x,q.y-o.y)<40));
+   if(!list.length)return;
+   let representative=list[Math.floor(hash(world.seed+Math.floor(time)+chosen.length*517)*list.length)];
+   chosen.push(representative);
+  }
+  if(groups.length&&count>0)select(groups);
+  while(chosen.length<count){let n=chosen.length;select(citizens.length?citizens:groups);if(chosen.length===n)break}
+  moodPulses=chosen.map((o,i)=>({id:o.p.id,emoji:feelingOf(world,o),start:time+i*240,end:time+i*240+MOOD_LIFE}));
+ }
+ moodPulses=moodPulses.filter(q=>time<q.end);
+ return moodPulses;
+}
+function drawMoodBubbles(ctx,world,candidates,time){
+ if(document.hidden||drawerVisible&&matchMedia('(max-width:800px)').matches||!$('modalback').classList.contains('hidden')){if(moodWorld===world){nextMoodAt=Math.max(nextMoodAt,time+1200);moodPulses=[]}return}
+ let pulses=moodBatch(world,candidates,time),byId=new Map(candidates.map(o=>[o.p.id,o]));
+ for(let q of pulses){if(time<q.start)continue;let o=byId.get(q.id);if(!o)continue;let progress=(time-q.start)/MOOD_LIFE,alpha=Math.min(1,progress*9,(1-progress)*4),x=o.x,y=o.y-o.ht*.92-13-progress*9,sz=o.g?20:17;
+  ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='#102c2b60';ctx.beginPath();ctx.ellipse(x+1,y+2,sz*.58,sz*.58,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff2d9f5';ctx.strokeStyle='#766a4ba5';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,sz*.59,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x-3,y+sz*.52);ctx.lineTo(x,y+sz*.73);ctx.lineTo(x+3,y+sz*.52);ctx.fill();
+  ctx.font=sz+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(q.emoji,x,y+.5);ctx.restore()
+ }
+}
 function drawCity(canvas,time,world,menuMode=false){
  const rect=canvas.getBoundingClientRect(),W=Math.round(rect.width),H=Math.round(rect.height);if(W<2||H<2)return;let dpr=Math.min(2,devicePixelRatio||1);
  if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr)}
@@ -580,13 +906,13 @@ function drawCity(canvas,time,world,menuMode=false){
  for(const k of districtKeys)for(const p of distribution[k]){let r=walk(map,p.id,k,time,seed,.27+hash(p.id*81)*.24),pt=proj(r.x,r.y);sprites.push({p,r,x:pt[0],y:pt[1],color:activityColors[p.activity]||'#a5c6b3',scale:p.age<18?.81:1})}
  for(const g of groups){let id=10000+issues.findIndex(i=>i[0]===g.key),k=movementDistrict[g.key]||'government',r=walk(map,id,k,time,seed,.20,true),pt=proj(r.x,r.y);sprites.push({g,r,p:{shade:Math.abs(id)%6,id},x:pt[0],y:pt[1],color:g.color,scale:movementScale(g.members.length)})}
  sprites.sort((a,b)=>a.y-b.y);
- const base=Math.max(12,s*.60),visibleGroups=[];
+ const base=Math.max(14,s*.72),visibleGroups=[],moodCandidates=[];
  function drawSprite(o){
-  let {x,y,p,r,color,scale,g}=o,ht=Math.round(base*scale),ww=Math.round(ht*16/24);if(x<-ww||x>W+ww||y<-ht||y>H+ht)return;
+  let {x,y,p,r,color,scale,g}=o,ht=Math.round(base*scale),ww=Math.round(ht*SPRITE_W/SPRITE_H);if(x<-ww||x>W+ww||y<-ht||y>H+ht)return;
   ctx.imageSmoothingEnabled=true;ctx.fillStyle='#122a2569';ctx.beginPath();ctx.ellipse(x,y+1,ww*.49,Math.max(1.7,ht*.105),0,0,Math.PI*2);ctx.fill();
   if(!menuMode&&(p.id===selected||g&&g.key===groupSel)){ctx.strokeStyle='#ffe3ab';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+1,ww*.62,Math.max(3,ht*.17),0,0,Math.PI*2);ctx.stroke()}
-  ctx.imageSmoothingEnabled=false;ctx.drawImage(pixelSprite(r.dir,Math.floor(r.phase),p.shade||0,color,p.id%12),Math.round(x-ww/2),Math.round(y-ht),ww,ht);
-  if(!menuMode){hits.push({x,y:y-ht*.48,r:Math.max(6,ht*.46),id:g?undefined:p.id,key:g?.key});if(g)visibleGroups.push({x,y,ht,g})}
+  ctx.imageSmoothingEnabled=false;ctx.drawImage(pixelSprite(r.dir,Math.floor(r.phase),p.shade||0,color,p.id%12),Math.round(x-ww/2),Math.round(y-ht+ht*2/SPRITE_H),ww,ht);
+  if(!menuMode){if(x>28&&x<W-30&&y-ht>38&&y<H-32)moodCandidates.push({...o,ht});hits.push({x,y:y-ht*.48,r:Math.max(6,ht*.46),id:g?undefined:p.id,key:g?.key});if(g)visibleGroups.push({x,y,ht,g})}
  }
  // Movements are drawn last: their sprites, not extra simulated citizens,
  // remain legible at city scale even when individual citizens overlap.
@@ -608,12 +934,24 @@ function drawCity(canvas,time,world,menuMode=false){
    ctx.font='750 '+fs+'px system-ui';let labelWidth=Math.max(23, ctx.measureText(label).width+13);
    if(showName){ctx.font='600 10px system-ui';labelWidth=Math.max(labelWidth,Math.min(145,ctx.measureText(groupName).width+13))}
    let labelHeight=showName?29:17;
-   ctx.fillStyle='#182b24f5';ctx.strokeStyle=g.color;ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(x-labelWidth/2,y+3,labelWidth,labelHeight,5);ctx.fill();ctx.stroke();
-   ctx.font='750 '+fs+'px system-ui';ctx.fillStyle=g.color;ctx.fillText(label,x,y+15);
-   if(showName){ctx.font='600 10px system-ui';ctx.fillStyle='#e0e6d9';ctx.fillText(groupName,x,y+27,labelWidth-9)}
-   hits.push({x,y:y+3+labelHeight/2,r:Math.max(11,labelWidth/2),key:g.key,rect:[x-labelWidth/2,y+3,labelWidth,labelHeight]})
+   // Keep district names and other movement labels legible at compact map scales.
+   let lx=clamp(x,labelWidth/2+3,W-labelWidth/2-3),ly=y+3;
+   let occupied=hits.filter(h=>h.rect).map(h=>h.rect);
+   const overlaps=(a,b)=>a[0]<b[0]+b[2]+3&&a[0]+a[2]+3>b[0]&&a[1]<b[1]+b[3]+3&&a[1]+a[3]+3>b[1];
+   let best=null;
+   for(let [dx,dy] of [[0,0],[0,labelHeight+5],[-labelWidth*.65,2],[labelWidth*.65,2],[-labelWidth*.7,labelHeight+3],[labelWidth*.7,labelHeight+3],[0,-ht-labelHeight-4],[-labelWidth*.8,-ht*.5],[labelWidth*.8,-ht*.5],[0,labelHeight*2+9]]){
+    let px=clamp(x+dx,labelWidth/2+3,W-labelWidth/2-3),py=clamp(y+3+dy,3,H-labelHeight-3),r=[px-labelWidth/2,py,labelWidth,labelHeight],score=occupied.filter(t=>overlaps(r,t)).length*1000+Math.hypot(px-x,py-y-3);
+    if(!best||score<best.score)best={px,py,score};
+   }
+   if(best){lx=best.px;ly=best.py}
+   if(Math.hypot(lx-x,ly-y-3)>8){ctx.strokeStyle=g.color;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(lx,ly<y?ly+labelHeight:ly);ctx.stroke()}
+   ctx.fillStyle='#182b24f5';ctx.strokeStyle=g.color;ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(lx-labelWidth/2,ly,labelWidth,labelHeight,5);ctx.fill();ctx.stroke();
+   ctx.font='750 '+fs+'px system-ui';ctx.fillStyle=g.color;ctx.fillText(label,lx,ly+12);
+   if(showName){ctx.font='600 10px system-ui';ctx.fillStyle='#e0e6d9';ctx.fillText(groupName,lx,ly+24,labelWidth-9)}
+   hits.push({x:lx,y:ly+labelHeight/2,r:Math.max(11,labelWidth/2),key:g.key,rect:[lx-labelWidth/2,ly,labelWidth,labelHeight]})
   }
   if(selected){let h=hits.find(h=>h.id===selected);if(h){let p=getPerson(world,selected),label=p?.name||'';ctx.font='600 12px system-ui';let tw=ctx.measureText(label).width;ctx.fillStyle='#173026ed';ctx.beginPath();ctx.roundRect(h.x-tw/2-7,h.y-base*.8-12,tw+14,21,5);ctx.fill();ctx.strokeStyle='#d2c299';ctx.stroke();ctx.fillStyle='#f7dfac';ctx.fillText(label,h.x,h.y-base*.8+3)}}
+  drawMoodBubbles(ctx,world,moodCandidates,time);
   artist.hits=hits;
  }
 }
@@ -622,7 +960,7 @@ const pointOf=e=>{let r=mapCanvas.getBoundingClientRect();return{x:e.clientX-r.l
 function pair(){let a=[...pointers.values()];if(a.length<2)return null;let [p,q]=a;return{x:(p.x+q.x)/2,y:(p.y+q.y)/2,dist:Math.hypot(p.x-q.x,p.y-q.y)}}
 mapCanvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();let p=pointOf(e);if(!pointers.size){gestureMoved=false;initialPoint=p}pointers.set(e.pointerId,p);if(pointers.size>1)gestureMoved=true;try{mapCanvas.setPointerCapture(e.pointerId)}catch{}});
 mapCanvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;e.preventDefault();let p=pointOf(e),prev=pointers.get(e.pointerId),oldPair=pair();pointers.set(e.pointerId,p);let nextPair=pair();if(oldPair&&nextPair&&oldPair.dist>1){gestureMoved=true;zoomAt(oldPair.x,oldPair.y,zoom*nextPair.dist/oldPair.dist);panX+=nextPair.x-oldPair.x;panY+=nextPair.y-oldPair.y;clampPan()}else{if(initialPoint&&Math.hypot(p.x-initialPoint.x,p.y-initialPoint.y)>5)gestureMoved=true;if(gestureMoved){panX+=p.x-prev.x;panY+=p.y-prev.y;clampPan()}}if(gestureMoved)mapCanvas.classList.add('dragging')});
-function endPointer(e,cancel=false){if(!pointers.has(e.pointerId))return;let tap=!cancel&&!gestureMoved&&pointers.size===1,p=pointOf(e);pointers.delete(e.pointerId);try{mapCanvas.releasePointerCapture(e.pointerId)}catch{}if(!pointers.size){mapCanvas.classList.remove('dragging');initialPoint=null}else{gestureMoved=true;initialPoint=[...pointers.values()][0]}if(tap){let labels=artist.hits.filter(h=>h.rect&&p.x>=h.rect[0]&&p.x<=h.rect[0]+h.rect[2]&&p.y>=h.rect[1]&&p.y<=h.rect[1]+h.rect[3]);let best=labels.at(-1)||artist.hits.filter(h=>!h.rect).map(h=>({...h,d:Math.hypot(h.x-p.x,h.y-p.y)})).filter(h=>h.d<h.r+5).sort((a,b)=>a.d-b.d)[0];if(best){if(best.key)inspectGroup(best.key);else if(best.district)inspectDistrict(best.district);else if(best.id)inspectCitizen(best.id)}}}
+function endPointer(e,cancel=false){if(!pointers.has(e.pointerId))return;let tap=!cancel&&!gestureMoved&&pointers.size===1,p=pointOf(e);pointers.delete(e.pointerId);try{mapCanvas.releasePointerCapture(e.pointerId)}catch{}if(!pointers.size){mapCanvas.classList.remove('dragging');initialPoint=null}else{gestureMoved=true;initialPoint=[...pointers.values()][0]}if(tap){let labels=artist.hits.filter(h=>h.rect&&p.x>=h.rect[0]&&p.x<=h.rect[0]+h.rect[2]&&p.y>=h.rect[1]&&p.y<=h.rect[1]+h.rect[3]);let best=labels.at(-1)||artist.hits.filter(h=>!h.rect).map(h=>({...h,d:Math.hypot(h.x-p.x,h.y-p.y)})).filter(h=>h.d<h.r+5).sort((a,b)=>a.d-b.d)[0];if(best){sfx('inspect');if(best.key)inspectGroup(best.key);else if(best.district)inspectDistrict(best.district);else if(best.id)inspectCitizen(best.id)}}}
 mapCanvas.addEventListener('pointerup',e=>endPointer(e));mapCanvas.addEventListener('pointercancel',e=>endPointer(e,true));
 mapCanvas.addEventListener('wheel',e=>{e.preventDefault();let p=pointOf(e);let dy=clamp(e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?120:1),-160,160);zoomAt(p.x,p.y,zoom*Math.exp(-dy*.002))},{passive:false});
 mapCanvas.addEventListener('dblclick',e=>{let p=pointOf(e);zoomAt(p.x,p.y,zoom*1.45)});
@@ -641,14 +979,15 @@ async function createOnline(variant){if(networkBusy)return;networkBusy=true;let 
 async function joinOnline(){if(networkBusy)return;let code=$('roomCode').value.trim().toUpperCase();if(!/^[A-Z2-9]{6}$/.test(code))return toast('Enter the six-character invitation code.');networkBusy=true;let t=token();try{let v=await api({action:'join',code,token:t});saveRoom(v,t);loadOnline(v,t)}catch(e){toast(e.message)}finally{networkBusy=false}}
 async function resumeOnline(code){if(networkBusy)return;let x=savedRooms().find(r=>r.code===code);if(!x)return;networkBusy=true;try{let v=await api({action:'get',code,token:x.token});saveRoom(v,x.token);loadOnline(v,x.token)}catch(e){toast(e.message)}finally{networkBusy=false}}
 function onlineWorld(v,player){let mode=v.variant==='pantheon'?'deity':'sandbox',ww=newWorld(v.seed,mode,240),temp=w;w=ww;for(let turn of v.turns){if(v.variant==='parallel'&&turn.player!==player)continue;for(let c of turn.commands)applyCommand(c,false);for(let i=0;i<turn.months;i++)monthStep(w)}w=temp;return ww}
-function loadOnline(v,t){let same=network?.code===v.code,old=same?w:null,oldActions=onlineDraft.map(actionLabel),cam={zoom,panX,panY,view};network={...v,token:t};onlineDraft=[];w=onlineWorld(v,v.player);tutorial=-1;planActions=[];turnReport=null;reportPending=false;if(old&&w.month>old.month){turnReport=makeReport(old.stats,old.eventId,oldActions);reportPending=canAct()}else if(w.month>0){let before=w.history.find(x=>x.month===w.month-1)||w.history[0]||w.stats;let last=w.events.filter(e=>e.month===w.month);turnReport=makeReport(before,last.length?last[0].id-1:w.eventId,[])}openGame();if(same){zoom=cam.zoom;panX=cam.panX;panY=cam.panY;view=cam.view;updateZoom();renderAll()}if(turnReport&&(old&&w.month>old.month)){openSection('report')}if(v.status==='waiting')modal('<div class="split"><h2>Invite a player</h2><button onclick="closeModal()" class="ghost">✕</button></div><p>'+E(MP[v.variant][0])+' · Share this code with another player.</p><h2 style="font-size:44px;letter-spacing:.18em;text-align:center;color:var(--accent)">'+E(v.code)+'</h2><button class="primary" onclick="copyRoom()">Copy Match Code</button><button onclick="generateInviteURL()">Generate Invite URL</button><div id="inviteUrl"></div><button onclick="refreshOnline()">Check for player</button>');if(v.status==='finished'){let result='The society has completed its allotted turns.';if(v.variant==='parallel'){let other=onlineWorld(v,1-v.player),score=x=>Math.round(x.stats.happiness+(100-x.stats.unemployment)+(100-x.stats.poverty)),a=score(w),b=score(other);result='Your score: '+a+' · Opponent: '+b+' · '+(a===b?'Draw':a>b?'You win':'Opponent wins')}if(v.variant==='duel'){let win=w.stats.happiness>=65&&w.stats.unemployment<=20;result=win?'President wins: wellbeing and employment remained stable.':'Deity wins: the stability target was not maintained.'}modal('<h2>Society complete</h2><p>'+E(result)+'</p><button class="primary" onclick="closeModal()">Review society</button>')}}
+function loadOnline(v,t){let same=network?.code===v.code,old=same?w:null,oldActions=onlineDraft.map(actionLabel),cam={zoom,panX,panY,view};network={...v,token:t};currentSaveId=null;onlineDraft=[];w=onlineWorld(v,v.player);tutorial=-1;planActions=[];turnReport=null;reportPending=false;if(old&&w.month>old.month){turnReport=makeReport(old.stats,old.eventId,oldActions);reportPending=canAct()}else if(w.month>0){let before=w.history.find(x=>x.month===w.month-1)||w.history[0]||w.stats;let last=w.events.filter(e=>e.month===w.month);turnReport=makeReport(before,last.length?last[0].id-1:w.eventId,[])}openGame();if(same){zoom=cam.zoom;panX=cam.panX;panY=cam.panY;view=cam.view;updateZoom();renderAll()}if(turnReport&&(old&&w.month>old.month)){openSection('report')}if(v.status==='waiting')modal('<div class="split"><h2>Invite a player</h2><button onclick="closeModal()" class="ghost">✕</button></div><p>'+E(MP[v.variant][0])+' · Share this code with another player.</p><h2 style="font-size:44px;letter-spacing:.18em;text-align:center;color:var(--accent)">'+E(v.code)+'</h2><button class="primary" onclick="copyRoom()">Copy Match Code</button><button onclick="generateInviteURL()">Generate Invite URL</button><div id="inviteUrl"></div><button onclick="refreshOnline()">Check for player</button>');if(v.status==='finished'){let result='The society has completed its allotted turns.';if(v.variant==='parallel'){let other=onlineWorld(v,1-v.player),score=x=>Math.round(x.stats.happiness+(100-x.stats.unemployment)+(100-x.stats.poverty)),a=score(w),b=score(other);result='Your score: '+a+' · Opponent: '+b+' · '+(a===b?'Draw':a>b?'You win':'Opponent wins')}if(v.variant==='duel'){let win=w.stats.happiness>=65&&w.stats.unemployment<=20;result=win?'President wins: wellbeing and employment remained stable.':'Deity wins: the stability target was not maintained.'}modal('<h2>Society complete</h2><p>'+E(result)+'</p><button class="primary" onclick="closeModal()">Review society</button>')}}
 async function copyRoom(){if(!network)return;try{await navigator.clipboard.writeText(network.code);toast('Invitation copied.')}catch{toast('Invitation: '+network.code)}}
 function generateInviteURL(){if(!network)return;let url=new URL('https://mooninyagames.com/society.html');url.searchParams.set('invite',network.code);$('inviteUrl').innerHTML='<div class="field"><label>Invite link</label><input id="inviteLink" readonly value="'+E(url.href)+'"><button onclick="copyInviteURL()">Copy Invite URL</button></div>'}
 async function copyInviteURL(){let x=$('inviteLink');if(!x)return;try{await navigator.clipboard.writeText(x.value);toast('Invite URL copied.')}catch{x.select();toast('Select and copy the invite URL.')}}
 async function refreshOnline(quiet=false){if(!network||networkBusy)return;networkBusy=true;let t=network.token;try{let v=await api({action:'get',code:network.code,token:t});saveRoom(v,t);if(v.revision!==network.revision||v.status!==network.status){if(onlineDraft.length){toast('Submit your draft or leave before refreshing.');return}loadOnline(v,t);toast(v.status==='active'?(canAct()?'Your turn.':'The other player’s turn.'):'Society updated.')}else if(!quiet){if(network.status!=='waiting')closeModal();toast('No new turn yet.')}}catch(e){if(!quiet)toast(e.message)}finally{networkBusy=false}}
-async function endOnlineTurn(){if(!network||!canAct()||networkBusy)return;networkBusy=true;let t=network.token;try{let v=await api({action:'turn',code:network.code,token:t,revision:network.revision,commands:onlineDraft});saveRoom(v,t);loadOnline(v,t);toast('Turn submitted.')}catch(e){toast(e.message)}finally{networkBusy=false}}
+async function endOnlineTurn(){if(!network||!canAct()||networkBusy)return;networkBusy=true;let t=network.token;try{let v=await api({action:'turn',code:network.code,token:t,revision:network.revision,commands:onlineDraft});saveRoom(v,t);loadOnline(v,t);sfx('report');toast('Turn submitted.')}catch(e){toast(e.message)}finally{networkBusy=false}}
 $('turnstatus').onclick=()=>{if(network)modal('<h2>'+E(MP[network.variant][0])+'</h2><p>Invitation code: '+E(network.code)+'</p><p>'+E(network.variant==='parallel'?'After six turns each, highest combined happiness, employment and economic security wins.':network.variant==='duel'?'President wins if final happiness is at least 65 and unemployment at most 20%; the Deity tries to challenge that outcome.':'Work together as the society evolves over a shared timeline.')+'</p><p>'+network.turns.length+' turns submitted · '+(canAct()?'Your turn':'Waiting')+'</p><button onclick="copyRoom()">Copy Match Code</button><button onclick="generateInviteURL()">Generate Invite URL</button><div id="inviteUrl"></div><button class="primary" onclick="refreshOnline()">Refresh society</button><button onclick="closeModal()">Close</button>')};
 setInterval(()=>{if(network&&!networkBusy&&!canAct()&&!document.hidden&&network.status!=='finished')refreshOnline(true)},25000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 menu();let invitation=new URLSearchParams(location.search).get('invite');if(invitation&&/^[A-Z2-9]{6}$/.test(invitation)){onlineMenu();$('roomCode').value=invitation}requestAnimationFrame(frame);
 
 </script></body></html>
