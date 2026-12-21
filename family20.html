@@ -150,13 +150,6 @@ body.home-screen .hero-inner{justify-content:center}
 .queued-question strong{overflow-wrap:anywhere}.queue-area .composer{margin-top:2px}
 .computer-answer-note{font-size:.78rem;color:#b9e9df;font-weight:700}
 @media(prefers-reduced-motion:reduce){.recap-animation .turn-flash{box-shadow:none}}
-
-/* Title-screen fact: a small, non-interactive speech bubble, not a menu control. */
-.hero-heading{display:flex;flex-direction:column;align-items:center;width:100%}
-.hero .title-fact{position:relative;align-self:flex-end;margin:12px 0 0 10px;padding:7px 11px;background:#f5e7bc;color:#304449;border-radius:12px 12px 12px 3px;font-size:.76rem;font-weight:550;line-height:1.32;letter-spacing:-.01em;text-align:center;max-width:100%;cursor:default;pointer-events:none}
-.hero .title-fact strong{font-weight:850;color:#173c40}
-.hero .title-fact:before{content:"";position:absolute;left:-7px;bottom:0;width:12px;height:12px;background:#f5e7bc;clip-path:polygon(100% 0,100% 100%,0 100%)}
-@media(max-height:650px){.hero .title-fact{margin-top:7px;padding:5px 9px;font-size:.7rem}}
 </style></head><body><div class="wrap"><header class="top"><div class="brand"><span>Family 20 Questions</span></div><div class="top-right"><a class="footer-link" href="https://mooninyagames.com">Moonin Ya Games</a><button class="button ghost small" data-action="home">Main Menu</button></div></header><main id="app" aria-live="polite"></main></div><div id="modal"></div><div id="toast" class="toast hide" role="status"></div>
 <script type="module">
 // Curated nouns and typical attributes. Size = longest usual physical dimension (m).
@@ -3313,7 +3306,7 @@ function publicGame(g,actor=null,clientRules=9){
  return {...rest,queuedQuestion:queuedQuestions?.[actor]||null,hasCustomTarget:!!(g.customEntry||wordFor(g,target)?.tags.includes('custom')),...(gameRuleset(g)>=10&&g.phase==='finished'?{answerContributor:poolAuthors?.[target]||null}:{}),...(p&&gameRuleset(g)>=10?{nextOffers:p.nextOffers||[]}:{}),poolCount:pool.length,events:g.events.map(e=>{if(e.kind!=='contribution')return e;const {word,...safe}=e;return safe}),offer:g.phase==='pool'?(poolPlan?p?.offer||[]:current(g)===actor?oldOffer:[]):[],...(poolPlan?{deadline:p?.deadline??null,myRemaining:p?.remaining??0,myTotal:p?.total??0,myDone:p?.done??0,poolPlayers:g.players.map(id=>{let {remaining,total,done,deadline,votes}=poolPlan[id];return {id,remaining,total,done,deadline,votes}})}:{}),...(g.phase==='finished'?{answer:target}:g.phase==='questions'&&g.answerGiver===actor?{secret:target}:{})};
 }
 
-const VERSION='0.14';
+const VERSION='0.13';
 const API='https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/family';
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3377,7 +3370,7 @@ function readName(){let n=$('#online-name').value.trim();if(!n||n.length>24)thro
 function avatarField(){return '<fieldset class="animal-picker"><legend>Choose your animal</legend><div class="animal-options">'+AVATARS.map(a=>'<label class="animal-choice" title="'+attr(a.name)+'"><input type="radio" name="animal-avatar" value="'+attr(a.id)+'" '+(avatarChoice===a.id?'checked':'')+' required>'+animalArt(a)+'<span class="animal-name">'+esc(a.name)+'</span></label>').join('')+'</div></fieldset>'}
 function readAvatar(){let choice=document.querySelector('input[name="animal-avatar"]:checked')?.value||avatarChoice;if(!validAvatar(choice))throw Error('Choose your animal icon.');avatarChoice=choice;storage.set(AK,choice);return choice}
 function nameField(label='Online Name'){return '<div class="field"><label class="input-label" for="online-name">'+esc(label)+'</label><input id="online-name" required maxlength="24" autocomplete="nickname" placeholder="Enter your name" value="'+attr(nameDefault())+'"></div>'+avatarField()}
-function home(){return '<section class="hero"><div class="hero-inner"><div class="hero-heading"><h1>Family<br><span>20 Questions</span></h1><p class="title-fact">Over <strong>3,000,000</strong><br>noun/question combinations!</p></div><div class="menu">'+btn('Start a Game','start','primary block')+btn('Join a Game','join','secondary block')+btn('<span>Current Games</span><span class="menu-count">'+currentCount()+'</span>','current','secondary block current-button')+btn('Play with Bots','bots','secondary block')+btn('Tutorial','tutorial','ghost block')+'</div><div class="version">v'+VERSION+'</div></div></section>'}
+function home(){return '<section class="hero"><div class="hero-inner"><h1>Family<br><span>20 Questions</span></h1><div class="menu">'+btn('Start a Game','start','primary block')+btn('Join a Game','join','secondary block')+btn('<span>Current Games</span><span class="menu-count">'+currentCount()+'</span>','current','secondary block current-button')+btn('Play with Bots','bots','secondary block')+btn('Tutorial','tutorial','ghost block')+'</div><div class="version">v'+VERSION+'</div></div></section>'}
 function familyNameField(value=''){return '<div class="field"><label class="input-label" for="family-name">Family Name</label><input id="family-name" required maxlength="36" autocomplete="off" placeholder="e.g. The Smith Family" value="'+attr(value)+'"></div>'}
 function readFamilyName(){let n=$('#family-name').value.trim();if(!n||n.length>36)throw Error('Enter a family name (1–36 characters).');return n}
 function startForm(){return '<div class="form">'+title('Start a Game')+errorHTML()+'<form class="panel stack" data-form="start">'+familyNameField()+nameField()+settingsFields()+answererFields(true)+'<button class="button primary block" type="submit">Create Family Lobby</button></form></div>'}
