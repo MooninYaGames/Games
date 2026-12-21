@@ -59,7 +59,7 @@ button.primary:hover:not(:disabled){background:linear-gradient(110deg,#f9e4ae,#e
 .engine-intro{padding:7px 0 3px}.engine-intro h3{font:600 25px Georgia,serif;letter-spacing:-.035em;color:#f7e3bb;margin:0 0 10px}.engine-intro p,.engine-section>p{color:#b9c9be;font-size:13px;line-height:1.65;margin:0}.engine-section{display:grid;gap:12px;padding-top:13px;border-top:1px solid #566e5c70;margin-top:5px}.engine-section>h3{font-size:18px;color:#e6e8d7;margin:0}.engine-stories{display:grid;gap:8px}.engine-story{border:1px solid #4e665a;border-left:3px solid #c5aa73;border-radius:8px;background:#263b32;padding:13px 15px}.engine-story h3{font-size:14px;color:#f2dfb6;margin:0 0 5px}.engine-story p,.engine-test p{margin:0;color:#bbccbf;font-size:12px;line-height:1.65}.engine-test{display:grid;gap:11px;background:linear-gradient(135deg,#273e38,#22322e);border:1px solid #557467;border-radius:10px;padding:13px}.engine-test h3{margin:0;color:#e5d6b3;font-size:17px}.engine-test+.engine-test{margin-top:10px}#benchmarkResults>small{display:block;margin-top:10px;color:#b7c6b9}.engine-trace{margin-top:0}.engine-chain{list-style:none;margin:0;padding:0 13px 14px 21px}.engine-chain li{position:relative;padding:0 0 13px 15px;border-left:1px solid #799884;display:grid;gap:3px;color:#e6e8d7;font-size:11px;font-weight:600}.engine-chain li:last-child{border-color:transparent;padding-bottom:2px}.engine-chain li:before{content:"";position:absolute;width:7px;height:7px;background:#edcc91;border:2px solid #344e41;border-radius:50%;left:-5px;top:2px}.engine-chain small{font-weight:400;color:#a7b9ad}.engine-highlight strong{font-size:clamp(21px,5.4vw,32px)}
 @media(max-width:460px){.save-row{padding:12px;align-items:flex-start;flex-direction:column;gap:9px}.save-actions{width:100%}.save-actions button{flex:1}.engine-intro h3{font-size:22px}.engine-story{padding:11px 12px}.engine-highlight{padding:12px}.engine-highlight strong{font-size:clamp(18px,5.5vw,26px)}}
 </style></head><body>
-<div id="menu" class="menu"><canvas id="menuCanvas" aria-hidden="true"></canvas><div class="menu-inner"><div><div class="brand">Moonin Ya Games</div><h1>Societal<br><em>Evolution</em></h1><p class="menu-desc">Shape a world. Govern its people. Discover what happens next.</p></div><div class="menu-actions" id="menuActions"></div></div><div class="ver">VERSION 0.4</div></div>
+<div id="menu" class="menu"><canvas id="menuCanvas" aria-hidden="true"></canvas><div class="menu-inner"><div><div class="brand">Moonin Ya Games</div><h1>Societal<br><em>Evolution</em></h1><p class="menu-desc">Shape a world. Govern its people. Discover what happens next.</p></div><div class="menu-actions" id="menuActions"></div></div><div class="ver">VERSION 0.5</div></div>
 <div id="app" class="app hidden">
 <header class="top">
   <div class="worldtitle"><button class="icon ghost" id="menuBtn" aria-label="Main menu">‹</button><div style="min-width:0"><div class="label" id="modeLabel"></div><h1 id="worldTitle"></h1></div></div>
@@ -85,7 +85,7 @@ button.primary:hover:not(:disabled){background:linear-gradient(110deg,#f9e4ae,#e
 <div id="modalback" class="modalback hidden"><div class="modal" id="modal"></div></div><div id="toast" class="toast hidden"></div>
 <script>
 /* Societal Evolution — deterministic, dependency-free agent simulation */
-const VERSION='0.4', MAX_CITIZEN_RECORDS=1200, MAX_STIMULUS_EFFECTS=5, EFFECT_LIMIT=100;
+const VERSION='0.5', MAX_CITIZEN_RECORDS=1200, MAX_STIMULUS_EFFECTS=5, EFFECT_LIMIT=100;
 const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v)), avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0;
 const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n), pct=n=>Math.round(n)+'%';
 const pick=(w,a)=>a[Math.floor(rnd(w)*a.length)];
@@ -273,7 +273,7 @@ document.addEventListener('click',e=>{
    snapshot recovery record covers abrupt exits; older single-save builds are
    migrated lazily and only removed after a durable replacement succeeds. */
 const SAVE_DB='societal-evolution-societies-v1',SAVE_PREFIX='societal-evolution-slot:',SAVE_RECOVERY='societal-evolution-recovery-v1',LEGACY_ID='legacy-v01';
-const SAVE_VERSIONS=['0.1','0.2','0.3','0.4'];
+const SAVE_VERSIONS=['0.1','0.2','0.3','0.4','0.5'];
 let currentSaveId=null,dbPromise=null,saveQueue=Promise.resolve(),lastSaveStamp=0,saveFailure=false,loadBusy=false;
 function newSaveId(){return 's-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,14)}
 function validPayload(s){return !!(s?.w&&SAVE_VERSIONS.includes(s.w.version)&&Array.isArray(s.w.people)&&typeof s.w.month==='number')}
@@ -623,9 +623,9 @@ $('zoomBtn').onclick=()=>zoomCenter(1.25);$('zoomOut').onclick=()=>zoomCenter(.8
    camera position so dragging, pinching and zooming never regenerate the world. */
 const artist={cache:new Map,hits:[]};
 const DISTRICTS={
- university:{name:'University',short:'University',box:[1.5,2.5,4.85,6.4],label:[2.9,2.28],description:'Education, study and research.'},
- industry:{name:'Industry',short:'Industry',box:[6.2,2.5,9.95,6.5],label:[8.0,2.30],description:'Production, food, construction and job seeking.'},
- government:{name:'Government',short:'Government',box:[11.3,2.5,14.65,6.45],label:[12.55,2.35],description:'Parliament, civic activity and organization.'},
+ university:{name:'University',short:'University',box:[1.5,2.5,4.85,6.4],label:[4.48,.4,.85],rearLabel:true,description:'Education, study and research.'},
+ industry:{name:'Industry',short:'Industry',box:[6.2,2.5,9.95,6.5],label:[9.83,.35,.82],rearLabel:true,description:'Production, food, construction and job seeking.'},
+ government:{name:'Government',short:'Government',box:[11.3,2.5,14.65,6.45],label:[14.60,.25,1.52],rearLabel:true,description:'Parliament, civic activity and organization.'},
  homes:{name:'Residential',short:'Homes',box:[1.7,8.9,4.9,14.2],label:[3.2,14.8],description:'Households, rest, family and moving home.'},
  commerce:{name:'Commerce & services',short:'Commerce',box:[6.2,8.8,9.95,13.8],label:[8.1,14.5],description:'Shopping, services, business and healthcare.'},
  encampment:{name:'Homeless Encampment',short:'Homeless Encampment',box:[11.3,8.9,14.0,14.1],label:[13.0,14.8],description:'Working-age residents counted as homeless when unemployed, with savings below one month of housing costs and security below 55.'}
@@ -921,10 +921,17 @@ function drawCity(canvas,time,world,menuMode=false){
  ctx.imageSmoothingEnabled=true;
  if(!menuMode){
   ctx.textAlign='center';
-  for(const k of districtKeys){let d=DISTRICTS[k],[x,y]=proj(...d.label);if(x<-18||x>W+18||y<4||y>H-34)continue;
+  const rearRects=[];
+  for(const k of [...districtKeys.filter(k=>DISTRICTS[k].rearLabel).reverse(),...districtKeys.filter(k=>!DISTRICTS[k].rearLabel)]){let d=DISTRICTS[k],[x,y]=proj(...d.label);if(x<-18||x>W+18||y<4||y>H-34)continue;
    let label=d.short,count=distribution[k].length,fs=W<550?10:11;
    ctx.font='650 '+fs+'px system-ui';let width=Math.max(48,ctx.measureText(label).width+14,ctx.measureText(String(count)).width+14);
-   let labelY=y+5;x=clamp(x,width/2+3,W-width/2-3);
+   // The three back-row labels sit in the water/sky just above the rear-right
+   // corner of their own building, not over the lawn or the next district.
+   let labelY=y+5;
+   if(d.rearLabel){x+=6;let clampedX=clamp(x,width/2+3,W-width/2-3);labelY=y-39-Math.max(0,x-clampedX)*.51;x=clampedX;
+    for(let pass=0;pass<rearRects.length+1;pass++){let hit=rearRects.find(r=>x-width/2<r[0]+r[2]+3&&x+width/2+3>r[0]&&labelY<r[1]+32&&labelY+32>r[1]);if(!hit)break;labelY=hit[1]-33}
+    if(labelY+29<0||labelY>H-29)continue;rearRects.push([x-width/2,labelY,width,29]);}
+   else x=clamp(x,width/2+3,W-width/2-3);
    ctx.fillStyle='#18332de8';ctx.strokeStyle='#a4b5a088';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x-width/2,labelY,width,29,5);ctx.fill();ctx.stroke();
    ctx.fillStyle='#e1e7d6';ctx.fillText(label,x,labelY+12);ctx.font='700 '+fs+'px system-ui';ctx.fillStyle='#f1cf94';ctx.fillText(count.toLocaleString(),x,labelY+24);
    hits.push({x,y:labelY+14,r:Math.max(width/2,15),district:k,rect:[x-width/2,labelY,width,29]});
