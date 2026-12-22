@@ -178,8 +178,57 @@ button.primary:hover:not(:disabled){background:linear-gradient(110deg,#f9e4ae,#e
 }
 
 .resolve-check{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;color:#c8d7c4;font-size:13px;background:#14271f;border:1px solid #536c58;border-radius:7px}.resolve-check i{height:20px;width:20px;border:2px solid #9eae8c44;border-top-color:#e0c98d;border-radius:50%;animation:resolve-check-spin .75s linear infinite}@keyframes resolve-check-spin{to{transform:rotate(360deg)}}
+/* v0.10: main play modes remain primary; reference screens are secondary. */
+.menu-reference{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:9px;border-top:1px solid #90aa9350;padding-top:11px}
+.menu-reference button{background:#182b2499;border:1px solid #8c9d8d44;border-radius:7px;min-height:42px;padding:7px 5px;font-size:12px;line-height:1.2;font-weight:650;color:#d2ddd0;white-space:normal;box-shadow:none}
+.menu-reference button:hover{background:#2a4034;border-color:#99aa91}
+.sim-intro{border-bottom:1px solid #80937c66;padding:0 0 16px}
+.sim-intro h3{font-size:19px;margin:0 0 8px;letter-spacing:-.025em;color:#f2ead8}
+.sim-intro p,.sim-facts p{font-size:15px;line-height:1.55;color:#d0d9d1;margin:0}
+.sim-facts{display:grid;gap:0}
+.sim-facts section{padding:17px 0;border-bottom:1px solid #80937c4d}
+.sim-facts section:last-child{border-bottom:0;padding-bottom:4px}
+.sim-facts strong{font-size:clamp(27px,5vw,35px);font-weight:800;letter-spacing:-.035em;line-height:1.15;color:#f1d59d;display:block;margin-bottom:6px}
+.sim-facts h3{font-size:16px;line-height:1.3;margin:0 0 6px;color:#f1ede2}
+.sim-method{font-size:11px;color:#a8b8ad;line-height:1.5;margin:0}
+@media(max-width:800px){
+ /* A half-width, left-hand sheet leaves the map controls unobstructed on
+    the right. Desktop's original docked right drawer remains unchanged. */
+ .side{position:absolute;left:0;right:auto;top:0;bottom:0;width:50%;max-width:50%;height:100%;max-height:100%;min-height:0;border:1px solid #8195858a;border-left:0;border-radius:0 11px 11px 0;box-shadow:8px 0 25px #081b1599;transform:translateX(0);transition:transform .2s;overflow:hidden}
+ .side.closed{width:50%;max-width:50%;transform:translateX(-105%);visibility:hidden;pointer-events:none}
+ .side .drawerbar{padding:8px 7px;gap:4px;min-width:0}
+ .side .drawerbar strong{font-size:13px;min-width:0;overflow-wrap:anywhere}
+ .side .drawerbar button{flex:none;min-width:32px;min-height:32px;padding:4px}
+ .side .panel{padding:9px 8px 18px;min-width:0;overflow-x:hidden}
+ .side .panel h2{font-size:19px;line-height:1.14;overflow-wrap:anywhere}
+ .side .panel h3,.side .card h3{font-size:14px;overflow-wrap:anywhere}
+ .side .card,.side .policy-editor{padding:9px 7px;gap:7px;min-width:0}
+ .side .split,.side .row{flex-wrap:wrap;gap:5px;min-width:0}
+ .side .split>*,.side .row>*{min-width:0;max-width:100%}
+ .side .grid2,.side .formgrid,.side .reportgrid,.side .statsgrid{grid-template-columns:minmax(0,1fr)}
+ .side .seatgrid{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+ .side .stat-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ .side .stat-nav button{min-width:0;overflow-wrap:anywhere;font-size:10px;white-space:normal}
+ .side select,.side input,.side button:not(.seat){max-width:100%;min-width:0;white-space:normal}
+ .side .panel button:not(.seat){font-size:12px;padding:7px 5px}
+ .side .card p,.side .panel-title p,.side .panel p{font-size:12px;line-height:1.42;overflow-wrap:anywhere}
+ .side .panel strong,.side .panel small{overflow-wrap:anywhere}
+ .side .reportline{grid-template-columns:minmax(0,1fr);gap:4px;text-align:left}
+ .side .vote-result{flex-wrap:wrap;gap:6px}
+ .modalback.in-game{padding:0;place-items:center start;justify-content:start;align-items:center;background:transparent;backdrop-filter:none;pointer-events:none}
+ .modalback.in-game .modal{width:50vw;max-width:50vw;max-height:82dvh;margin:0;pointer-events:auto;border-radius:0 11px 11px 0;padding:11px 8px;gap:10px;overflow-x:hidden;animation:left-dialog-in .2s ease both}
+ .modalback.in-game .modal .split,.modalback.in-game .modal .row{flex-wrap:wrap;gap:6px;min-width:0}
+ .modalback.in-game .modal h2{font-size:18px;max-width:100%;overflow-wrap:anywhere}
+ .modalback.in-game .modal button,.modalback.in-game .modal input,.modalback.in-game .modal select{max-width:100%;min-width:0;white-space:normal}
+ .modalback.in-game .modal p{font-size:12px;overflow-wrap:anywhere}
+ .modalback.tutorial-intro{pointer-events:auto}
+ .menu-reference{margin-top:6px;padding-top:8px}
+ .menu-reference button{font-size:11px;min-height:40px}
+}
+@keyframes left-dialog-in{from{transform:translateX(-100%)}to{transform:none}}
+
 </style></head><body>
-<div id="menu" class="menu"><canvas id="menuCanvas" aria-hidden="true"></canvas><div class="menu-inner"><div><h1>Societal<br><em>Evolution</em></h1></div><div class="menu-actions" id="menuActions"></div></div><div class="ver">VERSION 0.9</div></div>
+<div id="menu" class="menu"><canvas id="menuCanvas" aria-hidden="true"></canvas><div class="menu-inner"><div><h1>Societal<br><em>Evolution</em></h1></div><div class="menu-actions" id="menuActions"></div></div><div class="ver">VERSION 0.10</div></div>
 <div id="app" class="app hidden">
 <header class="top">
   <div class="worldtitle"><button class="icon ghost" id="menuBtn" aria-label="Main menu">‹</button><div style="min-width:0"><div class="label" id="modeLabel"></div><h1 id="worldTitle"></h1></div></div>
@@ -205,7 +254,7 @@ button.primary:hover:not(:disabled){background:linear-gradient(110deg,#f9e4ae,#e
 <div id="modalback" class="modalback hidden"><div class="modal" id="modal"></div></div><div id="toast" class="toast hidden"></div>
 <script>
 /* Societal Evolution — deterministic, dependency-free agent simulation */
-const VERSION='0.9', SIMULATION_VERSION='0.8', MAX_CITIZEN_RECORDS=1200, MAX_STIMULUS_EFFECTS=5, EFFECT_LIMIT=100;
+const VERSION='0.10', SIMULATION_VERSION='0.10', MAX_CITIZEN_RECORDS=1200, MAX_STIMULUS_EFFECTS=5, EFFECT_LIMIT=100;
 const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v)), avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0;
 const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n), pct=n=>Math.round(n)+'%';
 const pick=(w,a)=>a[Math.floor(rnd(w)*a.length)];
@@ -276,10 +325,10 @@ const ANIMALS={
  chicken:['Chickens',18,3,0,1,.001,4,'homes','#ecd9bc','#b86941'],
  duck:['Ducks',25,2,0,2,.001,5,'resort','#d4cfc3','#587d5d']
 };
-function animalIntro(w,key,count,actor){
+function animalIntro(w,key,count,actor,parent=0){
  initializeWorld(w);let a=ANIMALS[key];if(!a||!Number.isInteger(count)||count<1||count>100)return null;let existing=w.animals.find(h=>h.key===key),n=Math.min(count,500-(existing?.count||0));if(n<=0)return null;
  let cost=actor==='President'?a[1]*n:0;if(cost&&(w.system===3||w.treasury<cost))return null;w.treasury-=cost;
- let id=log(w,a[0]+' introduced',n+' animals enter '+w.name+(cost?' for '+money(cost)+' from Government Funds.':'.'),'intervention');
+ let id=log(w,a[0]+' introduced',n+' animals enter '+w.name+(cost?' for '+money(cost)+' from Government Funds.':'.'),'intervention',[parent]);
  if(!existing){existing={key,count:0,cause:id,origins:[],introduced:w.month,actor,injuries:0,publicCount:0};w.animals.push(existing)}
  existing.publicCount=(existing.publicCount??(existing.actor==='President'?existing.count:0))+(actor==='President'?n:0);existing.count+=n;existing.actor=actor;existing.cause=id;existing.origins.push(id);existing.origins=existing.origins.slice(-4);compute(w);return id
 }
@@ -427,7 +476,57 @@ function support(w,p,key,value){const old=policyValue(w,key),d=Math.sign(value-o
 function forecast(w,key,value){let votes=w.parliament.map(id=>getPerson(w,id)).filter(p=>p&&liveResident(p)&&!confined(w,p)).map(p=>({p,score:support(w,p,key,value)}));return {votes,yes:votes.filter(x=>x.score>8).length,no:votes.filter(x=>x.score<-8).length,undecided:votes.filter(x=>x.score>=-8&&x.score<=8).length}}
 function propose(w,key,value,author='President'){if(key==='system'&&+value===3&&w.economy!==0||key==='economy'&&w.system===3&&+value!==0)return null;if(!POLICIES[key]||w.system===3&&!['system','economy'].includes(key))return null;value=clamp(+value,POLICIES[key].min,POLICIES[key].max);let b={id:w.nextBill++,key,value,author,month:w.month,voteMonth:w.month+1,status:'Pending',cause:log(w,POLICIES[key].label+' bill introduced',author+' proposes '+formatPolicy(key,value)+'. Parliament will vote next month.','government')};w.bills.push(b);return b}
 function formatPolicy(key,value){return key==='system'?SYSTEMS[value]:key==='economy'?ECONOMIES[value]:POLICIES[key].unit==='$'?money(value):pct(value)}
-function processBills(w){for(let b of w.bills.filter(x=>x.status==='Pending'&&x.voteMonth<=w.month)){if(w.system===3&&(!['system','economy'].includes(b.key)||b.key==='economy'&&b.value!==0)||b.key==='system'&&b.value===3&&w.economy!==0){b.status='Rejected';b.resolvedMonth=w.month;b.result={yes:0,total:0};log(w,POLICIES[b.key].label+' bill rejected','Central policy is unavailable under the current government system.','government',[b.cause]);continue}let f=forecast(w,b.key,b.value),swing=(rnd(w)-.5)*32,yes=f.votes.filter(x=>x.score+swing+(rnd(w)-.5)*32>0).length,total=f.votes.length;b.result={yes,total,forecastYes:f.yes,forecastNo:f.no,swing:Math.round(swing)};b.resolvedMonth=w.month;w.metrics.votes+=total;let passed=total>0&&(b.vetoed||b.key==='system'?yes>=Math.ceil(total*2/3):yes>total/2);if(passed){b.status=b.vetoed?'Override passed':'Passed';w.policies[b.key]=b.value;w.policyCause[b.key]=log(w,POLICIES[b.key].label+(b.vetoed?' veto overridden':' approved'),yes+' of '+total+' representatives voted in favor.'+(Math.abs(swing)>10?' A last-minute swing shifted the vote.':'')+' New setting: '+formatPolicy(b.key,b.value)+'.','government',[b.cause,b.vetoCause]);if(b.key==='system')setSystem(w,b.value,w.policyCause[b.key]);if(b.key==='economy')setEconomy(w,b.value,w.policyCause[b.key]);}else{b.status=b.vetoed?'Veto upheld':'Rejected';log(w,POLICIES[b.key].label+(b.vetoed?' veto upheld':' rejected'),yes+' of '+total+' representatives voted in favor.'+(Math.abs(swing)>10?' A last-minute swing shifted the vote.':'')+' Existing policy remains.','government',[b.cause,b.vetoCause]);}}for(let p of w.people)p.lobby=(p.lobby||0)*.25;}
+/* Animal introductions are spending bills, not executive orders. */
+function animalBillReason(w,species,count){
+ const a=ANIMALS[species];
+ if(!a||!Number.isInteger(count)||count<1||count>100)return 'Choose a valid species and quantity.';
+ if(w.system===3)return 'Central legislation is unavailable under this government.';
+ if(count>500-(w.animals.find(h=>h.key===species)?.count||0))return 'The society cannot accommodate that many animals.';
+ return '';
+}
+function animalSupport(w,p,species,count){
+ const a=ANIMALS[species],n=Math.max(1,w.stats.population),scale=count/n;
+ const district=w.people.filter(q=>liveResident(q)&&q.home===p.home&&q.age>=18);
+ const hunger=avg(district.map(q=>q.hunger)),jobless=avg(district.map(q=>q.job==null?100:0));
+ const food=a[2]*(1+hunger/35+(p.sector==='Food'?.8:0));
+ const labor=a[3]*(.7+p.ambition/100+jobless/100+(p.sector==='Industry'?.65:0));
+ const recreation=a[4]*(.5+p.empathy/80+p.eco/160);
+ const risk=a[5]*48*(.65+(100-p.security)/100+p.eco/200);
+ const purchase=a[1]*count,upkeep=a[6]*count,available=Math.max(1,w.treasury);
+ const budget=Math.min(65,purchase/available*32+upkeep/n*.3)+(w.treasury<0?28:0);
+ return (food+labor+recreation-risk)*(.7+Math.min(1.4,scale*3)) +(p.eco-50)*.12+(p.trust-50)*.13-budget-5;
+}
+function animalForecast(w,species,count){
+ const votes=w.parliament.map(id=>getPerson(w,id)).filter(p=>p&&liveResident(p)&&!confined(w,p)).map(p=>({p,score:animalSupport(w,p,species,count)}));
+ return {votes,yes:votes.filter(x=>x.score>8).length,no:votes.filter(x=>x.score<-8).length,undecided:votes.filter(x=>x.score>=-8&&x.score<=8).length};
+}
+function billLabel(b){return b.key==='animal'?'Introduce '+ANIMALS[b.species][0].toLowerCase():POLICIES[b.key].label}
+function billValue(b){return b.key==='animal'?b.value+' animals · '+money(ANIMALS[b.species][1]*b.value):formatPolicy(b.key,b.value)}
+function proposeAnimalBill(w,species,count){
+ if(animalBillReason(w,species,count))return null;
+ let a=ANIMALS[species],b={id:w.nextBill++,key:'animal',species,value:count,author:'President',month:w.month,voteMonth:w.month+1,status:'Pending'};
+ b.cause=log(w,billLabel(b)+' bill introduced','President proposes buying '+count+' '+a[0].toLowerCase()+' for '+money(a[1]*count)+'. Parliament will vote during Resolve.','government');
+ w.bills.push(b);return b;
+}
+function processAnimalBill(w,b){
+ const a=ANIMALS[b.species];
+ if(!a||w.system===3){b.status='Rejected';b.resolvedMonth=w.month;b.result={yes:0,total:0};log(w,billLabel(b)+' bill rejected','Central legislation is unavailable.','government',[b.cause]);return}
+ let f=animalForecast(w,b.species,b.value),swing=(rnd(w)-.5)*32,yes=f.votes.filter(x=>x.score+swing+(rnd(w)-.5)*32>0).length,total=f.votes.length;
+ b.result={yes,total,forecastYes:f.yes,forecastNo:f.no,swing:Math.round(swing)};b.resolvedMonth=w.month;w.metrics.votes+=total;
+ const tally=yes+' of '+total+' representatives voted in favor.'+(Math.abs(swing)>10?' A last-minute swing shifted the vote.':'');
+ if(total>0&&yes>total/2){
+  b.status='Passed';
+  let reason=animalBillReason(w,b.species,b.value)||(w.treasury<a[1]*b.value?'Government Funds are insufficient.':'');
+  b.voteCause=log(w,billLabel(b)+' approved',tally+(reason?' Purchase not implemented: '+reason:' The purchase of '+b.value+' animals is authorized.'),'government',[b.cause]);
+  if(!reason){
+   b.introductionCause=animalIntro(w,b.species,b.value,'President',b.voteCause);
+   b.fulfilled=!!b.introductionCause;
+  }else b.fulfilled=false;
+ }else{
+  b.status='Rejected';b.fulfilled=false;b.voteCause=log(w,billLabel(b)+' rejected',tally+' No animals are purchased.','government',[b.cause]);
+ }
+}
+function processBills(w){for(let b of w.bills.filter(x=>x.status==='Pending'&&x.voteMonth<=w.month)){if(b.key==='animal'){processAnimalBill(w,b);continue}if(w.system===3&&(!['system','economy'].includes(b.key)||b.key==='economy'&&b.value!==0)||b.key==='system'&&b.value===3&&w.economy!==0){b.status='Rejected';b.resolvedMonth=w.month;b.result={yes:0,total:0};log(w,POLICIES[b.key].label+' bill rejected','Central policy is unavailable under the current government system.','government',[b.cause]);continue}let f=forecast(w,b.key,b.value),swing=(rnd(w)-.5)*32,yes=f.votes.filter(x=>x.score+swing+(rnd(w)-.5)*32>0).length,total=f.votes.length;b.result={yes,total,forecastYes:f.yes,forecastNo:f.no,swing:Math.round(swing)};b.resolvedMonth=w.month;w.metrics.votes+=total;let passed=total>0&&(b.vetoed||b.key==='system'?yes>=Math.ceil(total*2/3):yes>total/2);if(passed){b.status=b.vetoed?'Override passed':'Passed';w.policies[b.key]=b.value;w.policyCause[b.key]=log(w,POLICIES[b.key].label+(b.vetoed?' veto overridden':' approved'),yes+' of '+total+' representatives voted in favor.'+(Math.abs(swing)>10?' A last-minute swing shifted the vote.':'')+' New setting: '+formatPolicy(b.key,b.value)+'.','government',[b.cause,b.vetoCause]);if(b.key==='system')setSystem(w,b.value,w.policyCause[b.key]);if(b.key==='economy')setEconomy(w,b.value,w.policyCause[b.key]);}else{b.status=b.vetoed?'Veto upheld':'Rejected';log(w,POLICIES[b.key].label+(b.vetoed?' veto upheld':' rejected'),yes+' of '+total+' representatives voted in favor.'+(Math.abs(swing)>10?' A last-minute swing shifted the vote.':'')+' Existing policy remains.','government',[b.cause,b.vetoCause]);}}for(let p of w.people)p.lobby=(p.lobby||0)*.25;}
 function issueScore(p,key){return {workers:p.egalitarian*.5+(p.job==null?38:15)+(100-p.security)*.25,enterprise:p.ambition*.6+p.risk*.25+(p.wealth>15000?20:0),equality:p.egalitarian*.65+p.empathy*.35,tradition:p.tradition,freedom:p.liberty,faith:p.faith,green:p.eco,arts:p.creativity,affluent:p.wealth>18000?95:20,hardship:p.wealth<1800?90:20,communist:p.egalitarian*.78+(100-p.liberty)*.22,anarcho:p.liberty*.55+(100-p.egalitarian)*.45}[key]}
 function organize(w,live,causeMap){for(let [key,label,interest,color] of issues){let causes=[...(causeMap[key]||[]),...(w.leaderImpacts||[]),...w.philosophies.filter(r=>r.members.length>3).slice(0,2).map(r=>r.cause)];let members=live.filter(p=>liveResident(p)&&!confined(w,p)&&p.age>=16&&issueScore(p,key)>67&&(key==='affluent'||key==='hardship'||p.activity==='Organizing'||p.members.includes(key)||p.friends.some(id=>getPerson(w,id)?.members.includes(key))||rnd(w)<.03));let grp=w.movements.find(m=>m.key===key);if(!grp&&members.length>=Math.max(5,live.length*.035)){let leader=members.reduce((a,b)=>a.ambition>b.ambition?a:b);let e=log(w,'Movement emerges: '+label,members.length+' residents organize around '+interest.toLowerCase()+'. '+leader.name+' becomes a prominent voice.','movement',causes);grp={key,label,interest,color,leader:leader.id,members:[],cause:e,peak:members.length,last:members.length};w.movements.push(grp)}if(grp){if(members.length>=Math.max(grp.last*1.35,grp.last+8)||members.length<=grp.last*.65){grp.cause=log(w,label+(members.length>grp.last?' membership rises':' membership falls'),members.length+' members, previously '+grp.last+'.','movement',[grp.cause,...causes]);grp.last=members.length}grp.members=members.map(p=>p.id);grp.peak=Math.max(grp.peak,members.length);for(let p of live){p.members=p.members.filter(k=>k!==key);if(grp.members.includes(p.id))p.members.push(key)}}}}
 const GOAL_KINDS=['wellbeing','jobs','trust','health','poverty','wealth','affordability','approval','housing','freedom','education','population'];
@@ -559,7 +658,7 @@ document.addEventListener('click',e=>{
    snapshot recovery record covers abrupt exits; older single-save builds are
    migrated lazily and only removed after a durable replacement succeeds. */
 const SAVE_DB='societal-evolution-societies-v1',SAVE_PREFIX='societal-evolution-slot:',SAVE_RECOVERY='societal-evolution-recovery-v1',LEGACY_ID='legacy-v01';
-const SAVE_VERSIONS=['0.1','0.2','0.3','0.4','0.5','0.6','0.7','0.8','0.9'];
+const SAVE_VERSIONS=['0.1','0.2','0.3','0.4','0.5','0.6','0.7','0.8','0.9','0.10'];
 let currentSaveId=null,dbPromise=null,saveQueue=Promise.resolve(),lastSaveStamp=0,saveFailure=false,loadBusy=false;
 function newSaveId(){return 's-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,14)}
 function validPayload(s){return !!(s?.w&&SAVE_VERSIONS.includes(s.w.version)&&Array.isArray(s.w.people)&&typeof s.w.month==='number')}
@@ -646,7 +745,7 @@ async function loadSociety(id){
  if(loadBusy)return;loadBusy=true;
  try{let row=(await listSocieties()).find(r=>r.id===id),s=row?.payload;if(!validPayload(s)){toast('This society could not be loaded.');return}
   currentSaveId=row.id;lastSaveStamp=Math.max(lastSaveStamp,row.updated||0);network=null;w=s.w;initializeWorld(w);w.version=VERSION;compute(w);
-  tutorial=[2,3,4].includes(s.tutorialSchema)?s.tutorial??-1:-1;planActions=s.planActions||[];pendingCommands=s.pendingCommands||[];turnReport=s.turnReport||null;reportPending=!!s.reportPending;tutorialStimId=s.tutorialStimId||0;tutorialBillId=s.tutorialBillId||0;
+  tutorial=[2,3,4].includes(s.tutorialSchema)?s.tutorial??-1:-1;planActions=s.planActions||[];pendingCommands=(s.pendingCommands||[]).map(c=>c.type==='animal'&&c.actor==='President'?{type:'animalBill',key:c.key,count:c.count}:c);turnReport=s.turnReport||null;reportPending=!!s.reportPending;tutorialStimId=s.tutorialStimId||0;tutorialBillId=s.tutorialBillId||0;
   if(reportPending&&tutorial===9)tutorial=10;else if(reportPending&&tutorial===17)tutorial=18;resetGameUI();sfx('commit');openGame();if(tutorial>=0)restoreLesson();save()
  }catch{toast('This society could not be loaded.')}finally{loadBusy=false}
 }
@@ -674,7 +773,7 @@ function modal(html,{intro=false}={}){$('modalback').classList.toggle('in-game',
 function closeModal(){$('modalback').classList.add('hidden');$('modalback').classList.remove('tutorial-intro')}
 function modeButton(glyph,title,desc,act,primary=false){return '<button class="modebtn '+(primary?'primary':'')+'" onclick="'+act+'"><span class="glyph">'+glyph+'</span><span><strong>'+title+'</strong><small>'+desc+'</small></span><span class="arrow">›</span></button>'}
 function titleMenuButton(glyph,title,desc,act,primary=false){return '<button class="modebtn '+(primary?'primary':'')+'" onclick="'+act+'"><span><strong>'+title+'</strong><small>'+desc+'</small></span></button>'}
-function menu(){playing=false;resolving=false;clearTimeout(resolutionTimer);$('resolveOverlay').classList.add('hidden');save();currentSaveId=null;w=null;network=null;$('app').classList.add('hidden');$('menu').classList.remove('hidden');$('menuActions').innerHTML=titleMenuButton('↻','Load Game','Return to a saved society','loadGameMenu()')+titleMenuButton('⌂','Survival','Govern an unpredictable society','setupNew(\'survival\')')+titleMenuButton('✳','Omnipotent Deity','Shape reality; society governs itself','setupNew(\'deity\')')+titleMenuButton('◈','Sandbox','Control stimuli and the presidency','setupNew(\'sandbox\')')+titleMenuButton('◎','Online Play','Create, join, or resume an asynchronous world','onlineMenu()')+titleMenuButton('▸','Interactive Tutorial','Learn by playing','startTutorial()')+titleMenuButton('▤','Interesting Facts','Explore the simulation','titleStats()')+titleMenuButton('▥','Compendium','Learn the concepts of the simulation','openCompendium()');closeModal();syncSoundUI()}
+function menu(){playing=false;resolving=false;clearTimeout(resolutionTimer);$('resolveOverlay').classList.add('hidden');save();currentSaveId=null;w=null;network=null;$('app').classList.add('hidden');$('menu').classList.remove('hidden');$('menuActions').innerHTML=titleMenuButton('↻','Load Game','Return to a saved society','loadGameMenu()')+titleMenuButton('⌂','Survival','Govern an unpredictable society','setupNew(\'survival\')')+titleMenuButton('✳','Omnipotent Deity','Shape reality; society governs itself','setupNew(\'deity\')')+titleMenuButton('◈','Sandbox','Control stimuli and the presidency','setupNew(\'sandbox\')')+titleMenuButton('◎','Online Play','Create, join, or resume an asynchronous world','onlineMenu()')+'<div class="menu-reference"><button onclick="startTutorial()">Interactive Tutorial</button><button onclick="titleStats()">Interesting Facts</button><button onclick="openCompendium()">Compendium</button></div>';closeModal();syncSoundUI()}
 function setupNew(mode){modeDraft=mode;modal('<div class="split"><div><div class="label">New society</div><h2>'+MODES[mode]+'</h2></div><button class="ghost" onclick="closeModal()">✕</button></div><p>'+({sandbox:'Change reality and propose laws. Parliament and citizens retain their independence.',survival:'Hold office through elections and challenges as unexpected stimuli emerge.',deity:'Create stimuli without political authority. Pursue societal goals.'}[mode])+'</p><div class="field"><label>Society name (optional)</label><input id="newName" placeholder="Procedurally generated"></div><div class="field"><label>Population</label><select id="newCount"><option value="240">240 · Small town</option><option value="360" selected>360 · Growing society</option><option value="720">720 · Larger society</option><option value="1000">1,000 · Regional society</option></select></div><div class="field"><label>Government system</label><select id="newSystem">'+SYSTEMS.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select></div><div class="field"><label>Economic system</label><select id="newEconomy">'+ECONOMIES.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select></div><div class="field"><label>Goal difficulty</label><select id="newDifficulty"><option value="easy">Easy</option><option value="standard" selected>Standard</option><option value="hard">Hard</option></select></div><div class="field"><label>World seed (optional)</label><input id="newSeed" placeholder="Random" inputmode="numeric"></div><button class="primary" onclick="newStart()">Create society</button>')}
 function renameWorld(name){if(w.events[0]?.type==='milestone')w.events[0].detail=w.events[0].detail.replace(w.name,name);w.name=name}
 let creatingSociety=false;
@@ -722,11 +821,11 @@ if(tutorial>=0&&![9,17].includes(tutorial))disabled=true;
 $('turnHeadline').textContent=heading;$('turnHint').textContent=hint;$('stepBtn').textContent=btn;$('stepBtn').disabled=disabled;
 }
 function beginPlan(){reportPending=false;tab='society';panelMode='';selected=null;groupSel=null;drawerVisible=false;renderAll();save()}
-function actionLabel(c){if(c.type==='animal')return 'Introduce '+ANIMALS[c.key][0].toLowerCase();if(c.type==='exec')return EXECUTIVE[c.key][0];return c.type==='stimulus'?'Introduced '+c.s.name:c.type==='bill'?'Proposed '+POLICIES[c.key].label:c.type==='veto'?'Vetoed a bill':c.type==='aid'?'Distributed emergency aid':'Action'}
+function actionLabel(c){if(c.type==='animalBill')return 'Proposed introducing '+ANIMALS[c.key][0].toLowerCase();if(c.type==='animal')return 'Introduce '+ANIMALS[c.key][0].toLowerCase();if(c.type==='exec')return EXECUTIVE[c.key][0];return c.type==='stimulus'?'Introduced '+c.s.name:c.type==='bill'?'Proposed '+POLICIES[c.key].label:c.type==='veto'?'Vetoed a bill':c.type==='aid'?'Distributed emergency aid':'Action'}
 function showReport(){if(turnReport)openSection('report')}
 function makeReport(before,startId,actions){let events=w.events.filter(e=>e.id>startId),priority=e=>e.type==='government'?5:e.type==='economy'?4:e.type==='intervention'?4:e.type==='movement'?3:e.type==='society'?3:e.type==='milestone'?2:1;let top=events.slice().sort((a,b)=>priority(b)-priority(a)||a.id-b.id).slice(0,6).map(e=>e.id);return {month:w.month,before:{...before},after:{...w.stats},events:events.map(e=>e.id),top,actions:actions.slice()}}
 function reportPanel(){let r=turnReport;if(!r)return title('Turn Results','Advance one month to see what changes.');let events=r.top.map(id=>w.events.find(e=>e.id===id)).filter(Boolean),s=r.after,b=r.before;
-let resolved=w.bills.filter(b=>b.status!=='Pending'&&(b.resolvedMonth===r.month||b.voteMonth===r.month||r.actions.some(a=>a?.billId===b.id)));let votes=resolved.length?'<div class="subheading">Parliament decisions</div><div class="stack">'+resolved.map(b=>'<div class="vote-result '+(['Passed','Override passed'].includes(b.status)?'approved':'rejected')+'"><div><small>'+E(b.author)+' proposal</small><h3>'+E(POLICIES[b.key].label)+'</h3><small>'+formatPolicy(b.key,b.value)+' · '+(b.result?.yes??0)+' / '+(b.result?.total??0)+' votes</small></div><strong>'+E(b.status)+'</strong></div>').join('')+'</div>':'';
+let resolved=w.bills.filter(b=>b.status!=='Pending'&&(b.resolvedMonth===r.month||b.voteMonth===r.month||r.actions.some(a=>a?.billId===b.id)));let votes=resolved.length?'<div class="subheading">Parliament decisions</div><div class="stack">'+resolved.map(b=>'<div class="vote-result '+(['Passed','Override passed'].includes(b.status)?'approved':'rejected')+'"><div><small>'+E(b.author)+' proposal</small><h3>'+E(billLabel(b))+'</h3><small>'+billValue(b)+' · '+(b.result?.yes??0)+' / '+(b.result?.total??0)+' votes</small></div><strong>'+E(billStatus(b))+'</strong></div>').join('')+'</div>':'';
 return title('Turn Results',fmtMonth(r.month))+(network?.status==='finished'?'<div class="report-banner"><strong>'+E(finalOnlineResult())+'</strong></div>':'')+votes+(r.resolution?.length?'<div class="subheading">Immediate outcomes</div>'+r.resolution.map(q=>'<button class="reportline" '+(q.id?'onclick="openEvent('+q.id+')"':'disabled')+'><span><strong>'+E(q.label)+' · '+E(q.status)+'</strong><small>'+E(q.detail)+'</small></span><span>›</span></button>').join(''):'')+'<div class="report-banner"><strong>'+ (r.events.length?r.events.length+' new developments':'A quiet month')+'</strong><p>'+ (r.events.length?'Society reacted to its conditions and your decisions. Explore the most important developments below.':'People continued living their lives. Not every month brings a major historical event.')+'</p></div><div class="reportgrid">'+METRICS.map(([k,label,format,dir])=>'<div class="reportmetric"><small>'+label+'</small><strong>'+format(s[k])+'</strong><div class="change">'+metricDelta(k,s[k],b[k],dir)+'</div></div>').join('')+'</div>'+(r.actions.length?'<div class="subheading">Your actions · Chain Reactions</div><div class="card">'+r.actions.map(a=>typeof a==='string'?'<p>'+E(a)+'</p>':'<button class="reportline" onclick="openEvent('+a.id+')"><span>'+E(a.label)+'</span><span>Chain Reaction ›</span></button>').join('')+'</div>':'')+'<div class="subheading">Chain reactions & developments</div><div class="stack">'+(events.length?events.map(e=>'<button class="reportline" onclick="openEvent('+e.id+')"><i></i><span><strong>'+E(e.title)+'</strong><small>'+E(e.detail)+'</small></span><span>›</span></button>').join(''):'<div class="card"><p>No major events were recorded.</p></div>')+'</div>'+(r.events.length>events.length?'<details class="disclosure"><summary>All developments this month · '+r.events.length+'</summary><div class="stack">'+r.events.map(id=>w.events.find(e=>e.id===id)).filter(Boolean).map(eventCard).join('')+'</div></details>':'')+'<button class="full" style="margin-top:10px" onclick="changeTab(\'chronicle\')">Read full history ›</button>'+(tutorial<0&&reportPending&&canAct()&&!w.ended?'<button class="primary full" style="margin-top:10px" onclick="beginPlan()">I understand the outcome</button>':'')
 }
 
@@ -812,12 +911,12 @@ function statisticsPanel(){
  if(statsPage==='economy')body+=statSection('Business ownership',statGrid([statMetric('Private firms',w.firms.filter(f=>!f.public).length),statMetric('Public firms',w.firms.filter(f=>f.public).length)]));return title('Statistics',w.name+' · '+fmtMonth(w.month))+'<div class="stat-nav">'+STAT_SECTIONS.map(([k,l])=>'<button class="'+(statsPage===k?'selected':'')+'" onclick="setStatsPage(\''+k+'\')">'+l+'</button>').join('')+'</div>'+body+(turnReport?'<button class="full" style="margin-top:14px" onclick="showReport()">Turn Results ›</button>':'');
 }
 let animalDraft={key:'cow',count:12,actor:'Deity'},animalSelected=null;
-function animalPicker(actor){animalDraft={key:'cow',count:12,actor};panelMode='animals';renderPanel();$('panel').scrollTop=0}
+function animalPicker(actor){animalDraft={key:'cow',count:12,actor};if(actor==='President'){tab='government';panelMode='';policyDraft={key:'animal',value:0};drawerVisible=true;renderAll();return}panelMode='animals';renderPanel();$('panel').scrollTop=0}
 function animalEffectsText(a){let effects=[];if(a[2])effects.push(a[2]>0?'Food supply ↑':'Food supply ↓');if(a[3])effects.push('Work capacity ↑');if(a[4])effects.push(a[4]>0?'Companionship & recreation ↑':'Wellbeing ↓');if(a[5]>.2)effects.push('High risk of trampling');else if(a[5]>.02)effects.push('Accident risk');effects.push('Upkeep costs');return effects.join(' · ')}
 function animalPanel(){let a=ANIMALS[animalDraft.key],gov=animalDraft.actor==='President',cost=gov?a[1]*animalDraft.count:0;
  return '<button class="linkish" onclick="panelMode=\'\';renderPanel()">← '+(gov?'Policy':'Stimulus')+'</button>'+title('Introduce animals')+'<div class="card"><div class="field"><label>Species</label><select onchange="animalDraft.key=this.value;renderPanel()">'+Object.entries(ANIMALS).map(([k,a])=>'<option value="'+k+'" '+(k===animalDraft.key?'selected':'')+'>'+a[0]+'</option>').join('')+'</select></div><div class="field"><label>Number of animals</label><select onchange="animalDraft.count=+this.value;renderPanel()">'+[1,5,12,25,50,100].map(n=>'<option value="'+n+'" '+(animalDraft.count===n?'selected':'')+'>'+n+'</option>').join('')+'</select></div><p>'+E(animalEffectsText(a))+'</p>'+(gov?'<div class="split"><small>Government Funds required</small><strong>'+money(cost)+'</strong></div><small>Monthly upkeep: '+money(a[6]*animalDraft.count)+'</small>':'')+'<button class="primary full" onclick="planAnimals()" '+(!canQueue()||gov&&(w.treasury<cost||w.system===3)?'disabled':'')+'>Plan introduction</button></div>'
 }
-function planAnimals(){if(applyCommand({type:'animal',...animalDraft})){panelMode='';renderAll();save();toast('Animal introduction planned.');showMap()}}
+function planAnimals(){if(animalDraft.actor==='President'){submitAnimalBill();return}if(applyCommand({type:'animal',...animalDraft})){panelMode='';renderAll();save();toast('Animal introduction planned.');showMap()}}
 function inspectAnimal(k){let h=w.animals.find(h=>h.key===k);if(!h)return;animalSelected=k;selected=null;groupSel=null;tab='society';panelMode='animal';drawerVisible=true;renderAll()}
 function animalDetail(){let h=w.animals.find(h=>h.key===animalSelected),a=h&&ANIMALS[h.key];if(!a)return statisticsPanel();return '<button class="linkish" onclick="backSociety()">← Statistics</button>'+title(a[0])+statGrid([statMetric('Population',h.count),statMetric('Recorded injuries',h.injuries)])+'<div class="card"><h3>Effects on society</h3><p>'+animalEffectsText(a)+'</p><button class="full" onclick="openEvent('+h.cause+')">View Chain Reaction</button></div>'}
 function religionStatistics(){let n=w.stats.population,rs=w.religions.filter(r=>r.members.length),total=rs.reduce((sum,r)=>sum+r.members.length,0);return statGrid([statMetric('Religions',rs.length),statMetric('Affiliated residents',total),statMetric('Unaffiliated',Math.max(0,n-total))])+rs.map(r=>{religiousProfile(r);return '<div class="card belief-card"><div class="split"><h3>'+E(r.name)+'</h3><strong>'+r.members.length+'</strong></div><small>'+E(r.type)+'</small>'+statRow('Followers',r.members.length,n,pct(r.members.length/Math.max(n,1)*100))+'<h4>Tenets</h4>'+r.tenets.map(i=>'<div class="tenet"><strong>'+E(RELIGIOUS_TENETS[i][0])+'</strong><p>'+E(RELIGIOUS_TENETS[i][1])+'</p></div>').join('')+'<button class="linkish" onclick="openEvent('+r.cause+')">View Chain Reaction</button></div>'}).join('')+(rs.length?'':'<div class="card"><p>No organized religions have emerged yet.</p></div>')}
@@ -844,14 +943,15 @@ function publicStats(){let effects=Object.keys(EFFECTS).length,stimuli=0n;for(le
 function numberName(n,decimals=0){let value=BigInt(n),units=[[1000000000000000000n,'quintillion'],[1000000000000000n,'quadrillion'],[1000000000000n,'trillion'],[1000000000n,'billion'],[1000000n,'million'],[1000n,'thousand']];for(let [unit,label] of units){if(value>=unit){let precision=10n**BigInt(decimals),whole=value*precision/unit,d=String(whole%precision).padStart(decimals,'0').replace(/0+$/,'');return bigNumber(whole/precision)+(decimals&&d?'.'+d:'')+' '+label}}return bigNumber(value)}
 const titleBenchmark={"evaluations":1373184,"votes":1131,"links":6291,"descendants":105,"depth":13,"residents":908,"events":601,"people":1142,"firms":100,"movements":10},benchmarkRunning=false;
 function titleStats(){
- const {stimuli}=publicStats(),ratio=stimuli**4n/(133n*10n**48n),b=titleBenchmark,citizens=1000;
- modal('<div class="split"><h2>Interesting Facts</h2><button class="ghost" onclick="closeModal()" aria-label="Close">×</button></div><div class="facts-list">'+
- '<section class="fact-main"><strong>Over '+numberName(stimuli,2)+'</strong><h3>Different stimuli you can create</h3><p>Invent a new technology, resource or idea. Combine effects instead of choosing from a fixed list of events.</p></section>'+
- '<section class="fact-item"><strong>'+numberName(ratio)+' Earths</strong><p>There are more ways to choose and order just four stimuli than there are atoms on '+numberName(ratio)+' Earths.</p></section>'+
- '<section class="fact-item"><strong>'+bigNumber(b.descendants)+' linked consequences</strong><p>In one simulation, a single automation invention produced '+b.descendants+' connected developments over four years. The longest Chain Reaction stretched '+b.depth+' links deep.</p></section>'+
- '<section class="fact-item"><strong>'+numberName(b.evaluations,2)+' individual choices considered</strong><p>In a ten-year simulation starting with 1,000 residents, people individually weighed choices such as working, studying, socializing or seeking healthcare. Every person acts according to their own circumstances.</p></section>'+
- '<section class="fact-item"><strong>'+bigNumber(b.events)+' events in 10 years</strong><p>In the same test, society generated its own history. Political movements, religions, philosophies, businesses and families emerge from the decisions of individual residents.</p></section>'+
- '</div><details class="facts-method"><summary>About these figures</summary><p>Stimulus counts use the actual effect combinations available in this version. The four-stimulus comparison counts sequences, not guaranteed distinct final outcomes. Simulation figures come from seeded engine runs. <a href="https://stem-tools.jlab.org/qa/mathatom_05" target="_blank" rel="noopener">Earth atom estimate</a>.</p></details>');
+ const {stimuli}=publicStats(),b=titleBenchmark,years=stimuli/31557600n;
+ modal('<div class="split"><h2>Interesting Facts</h2><button class="ghost" onclick="closeModal()" aria-label="Close">×</button></div>'+
+ '<div class="sim-intro"><h3>A society simulated person by person</h3><p>Societal Evolution runs a simulation of individual citizens. Every resident has their own needs, wealth, beliefs, relationships and personality. They make decisions independently, and their decisions shape the economy, politics and daily life.</p></div>'+
+ '<div class="sim-facts">'+
+ '<section><strong>'+numberName(b.evaluations,2)+'</strong><h3>Individual activity choices evaluated</h3><p>In one ten-year simulation starting with 1,000 residents, the engine evaluated more than a million possibilities: whether each person should work, study, seek treatment, start a business or do something else.</p></section>'+
+ '<section><strong>'+bigNumber(b.descendants)+'</strong><h3>Consequences from one invention</h3><p>In a separate four-year simulation, introducing automation produced '+b.descendants+' linked developments. Its longest Chain Reaction extended '+b.depth+' links. An invention can alter jobs, household finances, movements and laws.</p></section>'+
+ '<section><strong>'+numberName(stimuli,2)+'</strong><h3>Possible custom stimuli</h3><p>The simulation responds to combinations of effects you create, rather than a fixed list of events. At one new combination every second, trying them all would take over '+numberName(years)+' years.</p></section>'+
+ '<section><strong>'+bigNumber(b.events)+'</strong><h3>Events generated in one society</h3><p>Over ten simulated years, citizens formed relationships, created businesses, organized movements and changed laws. History records their decisions and the consequences, so each society develops its own story.</p></section>'+
+ '</div><p class="sim-method">Figures are calculated from this version’s simulation and tested with fixed world seeds. The stimulus count describes possible combinations, not guaranteed unique outcomes.</p>');
 }
 
 function movementDisplay(g){return issues.find(q=>q[0]===g?.key)?.[1]||g?.label||'Movement'}
@@ -872,17 +972,31 @@ function historicalPicker(){panelMode='leaders';leaderDraft={id:'smith',strength
 function historicalPanel(){let l=LEADERS.find(x=>x[0]===leaderDraft.id),exists=w.people.some(p=>liveResident(p)&&p.historical===l[0])||actionQueue().some(c=>c.type==='stimulus'&&c.s.leader===l[0]);return '<button class="linkish" onclick="panelMode=\'\';renderPanel()">← Stimulus</button>'+title('Historical Leader')+'<div class="card leader-card"><div class="field"><label>Leader</label><select onchange="leaderDraft.id=this.value;renderPanel()">'+LEADERS.map(q=>'<option value="'+q[0]+'" '+(q[0]===l[0]?'selected':'')+'>'+E(q[1])+'</option>').join('')+'</select></div><h3>'+E(l[1])+'</h3><p>'+E(l[2])+'</p><button class="primary" onclick="introduceLeader()" '+(exists||!canQueue()||w.people.length>=MAX_CITIZEN_RECORDS?'disabled':'')+'>'+(exists?'Already selected or present':'Plan introduction')+'</button></div>'}
 function introduceLeader(){if(!canAct()||!canDeity())return;let l=LEADERS.find(x=>x[0]===leaderDraft.id);if(applyCommand({type:'stimulus',s:{name:l[1],type:'Historical Leader',leader:l[0],strength:100,duration:0,effects:[]}})){panelMode='';renderAll();save();toast(l[1]+' introduction planned.');showMap()}}
 function govPreview(){let k=policyDraft.key,v=policyDraft.value;if(v===policyValue(w,k))return '<div class="alert">Choose a different policy to see Parliament’s expected vote.</div>';let f=forecast(w,k,v),n=f.votes.length;return '<div class="split"><small>Current '+formatPolicy(k,policyValue(w,k))+'</small><strong>Proposed '+formatPolicy(k,v)+'</strong></div><div class="split"><small>Parliament forecast</small><small>'+ (k==='system'?Math.ceil(n*2/3):Math.floor(n/2)+1)+' votes needed</small></div><div class="seatgrid">'+f.votes.map(x=>'<button class="seat '+(x.score>8?'yes':x.score<-8?'no':'maybe')+'" title="'+E(x.p.name)+'" style="border:0;padding:0" onclick="inspectCitizen('+x.p.id+')"></button>').join('')+'</div><div class="split"><small class="green">'+f.yes+' support</small><small class="gold">'+f.undecided+' undecided</small><small class="red">'+f.no+' oppose</small></div>'}
-function govKey(k){policyDraft.key=k;policyDraft.value=policyValue(w,k);renderPanel()}
+function govKey(k){if(k==='animal'&&w.system!==3){policyDraft={key:'animal',value:0};animalDraft={key:'cow',count:12,actor:'President'}}else{policyDraft.key=k;policyDraft.value=policyValue(w,k)}renderPanel()}
 function govVal(v){policyDraft.value=+v;$('govPreview').innerHTML=govPreview();$('govRangeVal').textContent=formatPolicy(policyDraft.key,+v);$('estimate').innerHTML=policyEstimate();if($('proposeBtn'))$('proposeBtn').disabled=!canQueue()||+v===policyValue(w,policyDraft.key);}
-function billCard(b){let status=b.status==='Pending'?'Awaiting vote':b.status,cls=b.status==='Passed'||b.status==='Override passed'?'green':b.status==='Rejected'||b.status==='Veto upheld'?'red':'gold';return '<div class="card bill"><div class="split"><strong>'+E(POLICIES[b.key].label)+'</strong><span class="tag '+cls+'">'+E(status)+'</span></div><p>'+E(b.author)+' · '+formatPolicy(b.key,b.value)+(b.result?' · '+b.result.yes+'/'+b.result.total+' votes in favor':' · Parliament votes next month')+(b.vetoed?' · Presidential veto':'')+'</p>'+(b.status==='Pending'&&b.author==='Parliament'&&!b.vetoed&&canAct()?'<button class="danger" onclick="vetoBill('+b.id+')">Veto bill · two-thirds can override</button>':'')+'<button class="linkish" onclick="openEvent('+b.cause+')">Bill history ›</button></div>'}
+function billCard(b){let status=b.status==='Pending'?'Awaiting vote':billStatus(b),cls=b.status==='Passed'||b.status==='Override passed'?'green':b.status==='Rejected'||b.status==='Veto upheld'?'red':'gold';return '<div class="card bill"><div class="split"><strong>'+E(billLabel(b))+'</strong><span class="tag '+cls+'">'+E(status)+'</span></div><p>'+E(b.author)+' · '+billValue(b)+(b.result?' · '+b.result.yes+'/'+b.result.total+' votes in favor':' · Parliament votes next month')+(b.vetoed?' · Presidential veto':'')+'</p>'+(b.status==='Pending'&&b.author==='Parliament'&&!b.vetoed&&canAct()?'<button class="danger" onclick="vetoBill('+b.id+')">Veto bill · two-thirds can override</button>':'')+'<button class="linkish" onclick="openEvent('+b.cause+')">Bill history ›</button></div>'}
 function policyEstimate(){let k=policyDraft.key,v=policyDraft.value,old=policyValue(w,k),n=k==='benefit'?w.people.filter(p=>liveResident(p)&&p.age>=18).length:w.stats.population;if(['benefit','health','education','housing','environment','police'].includes(k)&&v!==old){let delta=(v-old)*n;return '<p class="policy-estimate">Estimated direct public spending '+(delta>0?'increase':'decrease')+': <strong>'+money(Math.abs(delta))+'/month</strong></p>'}return ''}
-function governmentPanel(){let k=policyDraft.key;if(!availablePolicies().some(([key])=>key===k)){k=availablePolicies()[0][0];policyDraft={key:k,value:policyValue(w,k)}}let pol=POLICIES[k],pending=w.bills.filter(b=>b.status==='Pending'),recent=w.bills.filter(b=>b.status!=='Pending').slice(-8).reverse(),disabled=!canQueue()?'disabled':'',noChange=policyDraft.value===policyValue(w,k)?'disabled':'';
+function billStatus(b){return b.key==='animal'&&b.status==='Passed'&&b.fulfilled===false?'Passed · not implemented':b.status}
+function animalLawEditor(){
+ let a=ANIMALS[animalDraft.key],count=animalDraft.count,cost=a[1]*count,f=animalForecast(w,animalDraft.key,count),needed=Math.floor(f.votes.length/2)+1,reason=animalBillReason(w,animalDraft.key,count)||(cost>w.treasury?'Insufficient Government Funds.':''),pending=w.bills.some(b=>b.key==='animal'&&b.species===animalDraft.key&&b.status==='Pending')||hasAction('animalBill',animalDraft.key);
+ return '<div class="field"><label for="animalSpecies">Species</label><select id="animalSpecies" onchange="animalDraft.key=this.value;renderPanel()">'+Object.entries(ANIMALS).map(([key,a])=>'<option value="'+key+'" '+(key===animalDraft.key?'selected':'')+'>'+a[0]+'</option>').join('')+'</select></div><div class="field"><label for="animalCount">Number of animals</label><select id="animalCount" onchange="animalDraft.count=+this.value;renderPanel()">'+[1,5,12,25,50,100].map(n=>'<option value="'+n+'" '+(n===count?'selected':'')+'>'+n+'</option>').join('')+'</select></div>'+
+ '<p>'+E(animalEffectsText(a))+'</p><div class="split"><small>Purchase cost</small><strong>'+money(cost)+'</strong></div><div class="split"><small>Monthly upkeep</small><strong>'+money(a[6]*count)+'</strong></div>'+
+ '<div class="split"><small>Parliament forecast</small><small>'+needed+' votes needed</small></div><div class="seatgrid">'+f.votes.map(x=>'<button class="seat '+(x.score>8?'yes':x.score<-8?'no':'maybe')+'" title="'+E(x.p.name)+'" style="border:0;padding:0" onclick="inspectCitizen('+x.p.id+')"></button>').join('')+'</div><div class="split"><small class="green">'+f.yes+' support</small><small class="gold">'+f.undecided+' undecided</small><small class="red">'+f.no+' oppose</small></div>'+
+ (reason?'<p class="red">'+E(reason)+'</p>':'')+(pending?'<p>A bill for this species is already planned.</p>':'')+'<button id="proposeBtn" class="primary full" onclick="submitAnimalBill()" '+(!canQueue()||reason||pending?'disabled':'')+'>Propose to Parliament</button><small>Parliament must approve the purchase during Resolve.</small>';
+}
+function submitAnimalBill(){
+ if(!canGov()||!canQueue())return;
+ let {key,count}=animalDraft,reason=animalBillReason(w,key,count);if(reason)return toast(reason);
+ if(w.treasury<ANIMALS[key][1]*count)return toast('Insufficient Government Funds.');
+ if(w.bills.some(b=>b.key==='animal'&&b.species===key&&b.status==='Pending')||hasAction('animalBill',key))return toast('A bill for this species is already planned.');
+ if(applyCommand({type:'animalBill',key,count})){renderAll();save();toast('Animal purchase bill planned. Parliament votes during Resolve.');showMap()}
+}
+function governmentPanel(){let k=policyDraft.key;if(!(k==='animal'&&w.system!==3)&&!availablePolicies().some(([key])=>key===k)){k=availablePolicies()[0][0];policyDraft={key:k,value:policyValue(w,k)}}let pol=POLICIES[k],pending=w.bills.filter(b=>b.status==='Pending'),recent=w.bills.filter(b=>b.status!=='Pending').slice(-8).reverse(),disabled=!canQueue()?'disabled':'',noChange=policyDraft.value===policyValue(w,k)?'disabled':'';
 return title('Government','Propose a law or issue an executive order.')+queuedPanel()+'<div class="card"><small>Government system</small><h3>'+SYSTEMS[w.system]+'</h3><p>'+SYSTEM_INFO[w.system]+'</p><small>Economic system</small><h3>'+ECONOMIES[w.economy]+'</h3><p>'+ECON_INFO[w.economy]+'</p></div>'+
 '<div class="grid2"><div class="card"><small>Government Funds</small><h3 class="'+(w.treasury<0?'red':'green')+'">'+money(w.treasury)+'</h3></div><div class="card"><small>Next election</small><h3>'+(48-w.month%48)+' months</h3></div></div>'+
 (pending.length?'<div class="subheading">Pending legislation · '+pending.length+'</div><div class="stack">'+pending.map(billCard).join('')+'</div>':'')+
-'<div class="subheading">Policy</div>'+
-(w.system!==3?'<div class="card policy-animal"><div><h3>Introduce animals</h3><p>Purchase animals using Government Funds.</p></div><button onclick="animalPicker(\'President\')" '+disabled+'>Select animals</button></div>':'')+
-'<div class="card policy-editor"><h3>Propose a law</h3><div class="field"><label for="policyKey">Policy</label><select id="policyKey" onchange="govKey(this.value)">'+availablePolicies().map(([key,x])=>'<option value="'+key+'" '+(k===key?'selected':'')+'>'+E(x.label)+'</option>').join('')+'</select><small>'+E(pol.why)+'</small></div><div class="split"><label class="label" for="policyLevel">Proposed policy level</label><strong id="govRangeVal">'+formatPolicy(k,policyDraft.value)+'</strong></div>'+policyControl(k,pol)+'<div id="estimate">'+policyEstimate()+'</div><div id="govPreview" class="stack">'+govPreview()+'</div><div class="row"><button id="proposeBtn" class="primary fill" onclick="submitBill()" '+disabled+' '+noChange+'>Propose to Parliament</button></div><small>Each representative votes independently next month. The final vote may differ from the forecast.</small></div>'+
+'<div class="subheading">Policy</div><div class="card policy-editor"><h3>Propose a law</h3><div class="field"><label for="policyKey">Policy</label><select id="policyKey" onchange="govKey(this.value)">'+availablePolicies().map(([key,x])=>'<option value="'+key+'" '+(k===key?'selected':'')+'>'+E(x.label)+'</option>').join('')+(w.system!==3?'<option value="animal" '+(k==='animal'?'selected':'')+'>Introduce animals</option>':'')+'</select></div>'+
+(k==='animal'?animalLawEditor():'<small>'+E(pol.why)+'</small><div class="split"><label class="label" for="policyLevel">Proposed policy level</label><strong id="govRangeVal">'+formatPolicy(k,policyDraft.value)+'</strong></div>'+policyControl(k,pol)+'<div id="estimate">'+policyEstimate()+'</div><div id="govPreview" class="stack">'+govPreview()+'</div><div class="row"><button id="proposeBtn" class="primary fill" onclick="submitBill()" '+disabled+' '+noChange+'>Propose to Parliament</button></div><small>The final vote may differ from the forecast.</small>')+'</div>'+
 (w.system!==3?'<div class="subheading">Executive authority</div><div class="card"><h3>Emergency relief</h3><p>Give $120 to low-income residents directly from Government Funds. Once every six months, without a new law.</p><button onclick="executiveAid()" '+(w.month<w.executiveUntil||!canQueue()||hasAction('aid')?'disabled':'')+'>Release '+money(w.people.filter(p=>liveResident(p)&&p.wealth<5000).length*120)+'</button></div>'+executivePanel():'<div class="card"><h3>Private governance</h3><p>Central executive orders are unavailable under this system.</p></div>')+
 '<details class="disclosure"><summary>Parliament composition · '+w.parliament.length+' seats</summary><div class="card">'+(w.parties||[]).map(q=>{let seats=w.parliament.filter(id=>getPerson(w,id)?.party===q.key).length;return '<div class="split"><small style="color:'+q.color+'">● '+E(partyDisplay(q))+'</small><small>'+seats+' seats · '+q.members.length+' supporters</small></div>'}).join('')+'</div></details>'+
 '<details class="disclosure"><summary>Previous legislation · '+recent.length+'</summary><div class="stack">'+(recent.length?recent.map(billCard).join(''):'<p class="muted">No resolved bills yet.</p>')+'</div></details>'+
@@ -899,19 +1013,21 @@ function applyCommand(c,record=true){
  if(!canQueue()){toast(reportPending?'Review the turn results first.':'Two actions maximum per turn.');return false}
  if(c.type==='exec'&&(!canGov()||w.system===3||w.month<(w.cooldowns[c.key]||0)||!eligibleExecutive(w,c.key,c.target).length||hasAction('exec',c.key)))return false;
  if(c.type==='stimulus'&&(!canDeity()||c.s.type==='Historical Leader'&&(w.people.some(p=>liveResident(p)&&p.historical===c.s.leader)||actionQueue().some(a=>a.type==='stimulus'&&a.s.leader===c.s.leader))))return false;
- if(c.type==='animal'&&(!ANIMALS[c.key]||!(canGov()||canDeity())||c.actor==='President'&&(w.system===3||w.treasury<ANIMALS[c.key][1]*c.count)))return false;
+ if(c.type==='animal'&&(!ANIMALS[c.key]||!canDeity()||c.actor!=='Deity'||!Number.isInteger(c.count)||c.count<1||c.count>100))return false;
+ if(c.type==='animalBill'&&(!canGov()||animalBillReason(w,c.key,c.count)||hasAction('animalBill',c.key)||w.treasury<ANIMALS[c.key][1]*c.count))return false;
  if(c.type==='bill'&&(!canGov()||hasAction('bill',c.key)))return false;
  if(c.type==='aid'&&(!canGov()||w.system===3||w.month<w.executiveUntil||hasAction('aid')))return false;
  if(c.type==='veto'&&(!canGov()||actionQueue().some(a=>a.type==='veto'&&a.bill===c.bill)))return false;
- let cmd=JSON.parse(JSON.stringify(c));actionQueue().push(cmd);if(!network)planActions.push(actionLabel(cmd));sfx(c.type==='bill'||c.type==='veto'?'bill':'commit');return true
+ let cmd=JSON.parse(JSON.stringify(c));actionQueue().push(cmd);if(!network)planActions.push(actionLabel(cmd));sfx(c.type==='bill'||c.type==='animalBill'||c.type==='veto'?'bill':'commit');return true
 }
 function commitCommand(c){
  let before=w.eventId,id=0,billId=0,detail='',label=actionLabel(c);
  if(c.type==='exec'){if(!executeOrder(w,c.key,c.target,c.limit))return null;id=before+1}
  else if(c.type==='stimulus'){let s=addStimulus(w,{...c.s,strength:100,duration:c.s.type==='Disease'?6:0});if(!s)return null;id=s.cause;detail=s.type==='Historical Leader'?'Arrived in society.':'Now available to residents.';if(tutorial===9)tutorialStimId=s.id}
- else if(c.type==='animal'){id=animalIntro(w,c.key,c.count,c.actor);if(!id)return null;detail=c.count+' animals introduced.'}
+ else if(c.type==='animalBill'){let b=proposeAnimalBill(w,c.key,c.count);if(!b)return null;id=b.cause;billId=b.id}
+ else if(c.type==='animal'){if(c.actor==='President')return null;id=animalIntro(w,c.key,c.count,'Deity');if(!id)return null;detail=c.count+' animals introduced.'}
  else if(c.type==='bill'){let b=propose(w,c.key,c.value);if(!b)return null;id=b.cause;billId=b.id;if(tutorial===17)tutorialBillId=b.id}
- else if(c.type==='veto'){let b=w.bills.find(x=>x.id===c.bill&&x.status==='Pending'&&x.author==='Parliament'&&!x.vetoed);if(!b)return null;b.vetoed=true;b.vetoCause=log(w,'President vetoes '+POLICIES[b.key].label,'Parliament may override with two-thirds support.','government',[b.cause]);id=b.vetoCause;billId=b.id}
+ else if(c.type==='veto'){let b=w.bills.find(x=>x.id===c.bill&&x.status==='Pending'&&x.author==='Parliament'&&!x.vetoed);if(!b)return null;b.vetoed=true;b.vetoCause=log(w,'President vetoes '+billLabel(b),'Parliament may override with two-thirds support.','government',[b.cause]);id=b.vetoCause;billId=b.id}
  else if(c.type==='aid'){if(w.system===3||w.month<w.executiveUntil)return null;w.executiveUntil=w.month+6;let recipients=w.people.filter(p=>liveResident(p)&&p.wealth<5000);for(let p of recipients)p.wealth+=120;w.treasury-=recipients.length*120;id=w.executiveCause=log(w,'Emergency relief distributed',recipients.length+' low-income residents receive $120 each.','government');w.operations.push({id,key:'taxbreak',ids:recipients.slice(0,8).map(p=>p.id),month:w.month});compute(w)}
  else return null;
  return {label,id,billId,type:c.type,detail}
@@ -927,7 +1043,7 @@ function resolveCommands(commands,months=1,oldActions=[]){
  for(let {a,c} of planned){
   let event=w.events.find(e=>e.id===a.id),b=a.billId?w.bills.find(b=>b.id===a.billId):null,children=w.events.filter(e=>e.parents.includes(a.id)&&e.type==='government'),outcome=children.find(e=>/thwarted|suppressed/i.test(e.title)),op=w.operations.find(o=>o.id===outcome?.id)||w.operations.find(o=>o.id===a.id);
   if(a.unavailable){stages.push({id:a.id,label:a.label,status:'Unavailable',detail:'Conditions changed before this action could be completed.',kind:c.type,command:c});continue}
-  if(b){let vote=w.events.find(e=>e.parents.includes(b.cause)&&e.type==='government'&&/approved|rejected|overridden|upheld/.test(e.title));stages.push({id:vote?.id||a.id,label:POLICIES[b.key].label,status:b.status,detail:vote?.detail||'Parliament votes independently.',bill:b.result,kind:'vote',proposed:formatPolicy(b.key,b.value),command:c});}
+  if(b){let vote=w.events.find(e=>e.parents.includes(b.cause)&&e.type==='government'&&/approved|rejected|overridden|upheld/.test(e.title));stages.push({id:vote?.id||a.id,label:billLabel(b),status:billStatus(b),detail:vote?.detail||'Parliament votes independently.',bill:b.result,kind:'vote',proposed:billValue(b),command:c});if(b.key==='animal'&&b.introductionCause){let e=w.events.find(e=>e.id===b.introductionCause);stages.push({id:b.introductionCause,label:ANIMALS[b.species][0]+' introduced',status:'Introduced',detail:e?.detail||'The animals arrive.',kind:'animal',command:{type:'animal',key:b.species,count:b.value,actor:'President'}});}}
   else{
    let detail=outcome?.detail||event?.detail||a.detail||'Action completed.';
    let status=outcome?/thwarted/.test(outcome.title)?'Thwarted':'Succeeded':a.type==='stimulus'||a.type==='animal'?'Introduced':'Completed';
@@ -936,7 +1052,7 @@ function resolveCommands(commands,months=1,oldActions=[]){
  }
  let recorded=new Set(stages.map(s=>s.id));
  for(let b of w.bills.filter(b=>b.resolvedMonth>w.month-months&&b.resolvedMonth<=w.month&&!actions.some(a=>a.billId===b.id))){
-  let vote=w.events.find(e=>e.parents.includes(b.cause)&&e.type==='government'&&/approved|rejected|overridden|upheld/.test(e.title));if(vote&&!recorded.has(vote.id))stages.push({id:vote.id,label:POLICIES[b.key].label,status:b.status,detail:vote.detail,bill:b.result,kind:'vote',proposed:formatPolicy(b.key,b.value)});
+  let vote=w.events.find(e=>e.parents.includes(b.cause)&&e.type==='government'&&/approved|rejected|overridden|upheld/.test(e.title));if(vote&&!recorded.has(vote.id))stages.push({id:vote.id,label:billLabel(b),status:billStatus(b),detail:vote.detail,bill:b.result,kind:'vote',proposed:billValue(b)});
  }
  // Walk through each immediate incident; multi-month multiplayer turns group
  // recurring animal incidents by species, with all events retained in History.
@@ -1033,7 +1149,7 @@ function finishResolution(){
 }
 
 function vetoBill(id){if(!canAct()||!canGov())return;if(applyCommand({type:'veto',bill:id})){renderAll();save();toast('Veto submitted. Parliament may override.')}}
-function submitBill(){if(!canAct()||!canGov())return;if((policyDraft.key==='system'&&policyDraft.value===3&&w.economy!==0||policyDraft.key==='economy'&&w.system===3&&policyDraft.value!==0))return toast('Anarcho-Capitalist government requires a Market Economy.');if(policyDraft.value===policyValue(w,policyDraft.key)){toast('Choose a different policy level.');return}if(w.bills.some(b=>b.key===policyDraft.key&&b.status==='Pending')||hasAction('bill',policyDraft.key)){toast('A bill on this policy is already pending.');return}if(!applyCommand({type:'bill',...policyDraft}))return;if(tutorial===16){tutorialBillId=w.bills.at(-1)?.id||0;tutorial=17;drawerVisible=false}toast('Bill planned · Parliament votes during Resolve.');renderAll();save()}
+function submitBill(){if(!canAct()||!canGov())return;if(policyDraft.key==='animal'){submitAnimalBill();return}if((policyDraft.key==='system'&&policyDraft.value===3&&w.economy!==0||policyDraft.key==='economy'&&w.system===3&&policyDraft.value!==0))return toast('Anarcho-Capitalist government requires a Market Economy.');if(policyDraft.value===policyValue(w,policyDraft.key)){toast('Choose a different policy level.');return}if(w.bills.some(b=>b.key===policyDraft.key&&b.status==='Pending')||hasAction('bill',policyDraft.key)){toast('A bill on this policy is already pending.');return}if(!applyCommand({type:'bill',...policyDraft}))return;if(tutorial===16){tutorialBillId=w.bills.at(-1)?.id||0;tutorial=17;drawerVisible=false}toast('Bill planned · Parliament votes during Resolve.');renderAll();save()}
 function executiveAid(){if(!canAct()||!canGov()||w.system===3||w.month<w.executiveUntil)return;if(!applyCommand({type:'aid'}))return;renderAll();save();toast('Emergency relief planned.')}
 const presets=[['Personal Fabricator','Technology',299,'Market',[['productivity',65],['automation',80]]],['Learning Network','Technology',30,'Everyone',[['communication',85],['education',65]]],['Community gardens','Resource',0,'Everyone',[['food',65],['environment',35],['empathy',15]]],['Housing breakthrough','Technology',200,'Market',[['housing',70],['cost',-25]]],['Cultural festival','Cultural trend',50,'Market',[['entertainment',75],['empathy',35]]],['Economic disruption','Environmental change',0,'Everyone',[['productivity',-55],['cost',45]]],['Public health crisis','Disease',0,'Everyone',[['health',-60],['communication',-15]]]];
 function draftPreset(i){let p=presets[i];draft={name:p[0],type:p[1],price:p[2],access:p[3],strength:100,duration:p[1]==='Disease'?6:0,effects:p[4].map(([key,amount])=>({key,amount}))};if(tutorial===7){tutorial=8;if(i===0){draft.price=0;draft.access='Everyone';draft.strength=100;draft.effects.push({key:'cost',amount:-30})}save()}panelMode='create';renderPanel();renderTutorial();$('panel').scrollTop=0}
