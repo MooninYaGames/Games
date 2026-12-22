@@ -129,7 +129,7 @@ body.home-screen .hero-inner{width:100%;max-width:490px;display:flex;flex-direct
 .shame .meta,.shame .meta time{color:#ffbec5}.shame .react button{background:#4b222b;border-color:#ac5860}
 .feed-people,.stage-reactions{display:flex;flex-wrap:wrap;gap:5px}.stage-reaction{display:flex;align-items:center;gap:5px;background:#0b2a2f;border:1px solid #35605e;padding:4px 7px;border-radius:99px;font-size:.76rem}.stage-reaction .avatar{width:22px;height:22px;flex-basis:22px}.reaction-icons{white-space:nowrap}.reaction-fresh{animation:reactionPop .65s cubic-bezier(.22,1.7,.35,1) both}@keyframes reactionPop{0%{transform:scale(.78);opacity:.35}100%{transform:scale(1);opacity:1}}
 .question-search{margin-top:4px;border-top:1px solid #36585e;padding-top:8px}.search-toggle{display:flex;width:100%;align-items:center;gap:9px;background:transparent;border:0;color:#acd8d0;text-align:left;padding:10px 4px;font-weight:700;min-height:44px}.search-chevron{margin-left:auto;font-size:1.2rem;color:#82b3ad}.search-symbol{width:14px;height:14px;border:2px solid currentColor;border-radius:50%;position:relative;margin-right:3px}.search-symbol::after{content:'';position:absolute;width:7px;height:2px;background:currentColor;transform:rotate(45deg);right:-6px;bottom:-3px}.question-search-body{display:grid;gap:8px}.question-search-results{display:grid;gap:5px;max-height:300px;overflow:auto;overscroll-behavior:contain}.search-result{display:flex;text-align:left;justify-content:space-between;gap:8px;min-height:42px;font-size:.85rem}.search-result.selected{border-color:#dfc675;background:#3b3e2e}.search-result small{font-size:.69rem;white-space:nowrap}.search-hint{font-size:.78rem}.search-confirmation{display:grid;gap:8px;background:#0b292f;border:1px solid #537e76;border-radius:10px;padding:12px}
-.free-clue{font-size:.77rem;color:#e9d69b;margin-top:-4px}.free-answer{color:#f6dc9c;font-size:.75rem;white-space:nowrap}.answer-note{font-size:.9rem;color:#d3e5e0;flex-basis:100%;overflow-wrap:anywhere}.fact-context{display:block;color:#b7d2cd}.answer-context{display:grid;gap:6px;width:100%;text-align:left;font-size:.83rem;color:#c4d9d5}.answer-context textarea{font:inherit;min-height:66px;resize:vertical;color:var(--ink);background:#0b2b31;border:1px solid #3e686a;border-radius:10px;padding:10px}.indeterminate-action small{display:block;font-size:.7rem;color:inherit}
+.free-answer-explanation{white-space:normal!important;text-align:center}.free-clue{font-size:.77rem;color:#e9d69b;margin-top:-4px}.free-answer{color:#f6dc9c;font-size:.75rem;white-space:nowrap}.answer-note{font-size:.9rem;color:#d3e5e0;flex-basis:100%;overflow-wrap:anywhere}.fact-context{display:block;color:#b7d2cd}.answer-context{display:grid;gap:6px;width:100%;text-align:left;font-size:.83rem;color:#c4d9d5}.answer-context textarea{font:inherit;min-height:66px;resize:vertical;color:var(--ink);background:#0b2b31;border:1px solid #3e686a;border-radius:10px;padding:10px}.indeterminate-action small{display:block;font-size:.7rem;color:inherit}
 .recap-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.recap-progress{height:5px;background:#24464c;border-radius:8px;overflow:hidden}.recap-progress>span{display:block;background:#e9c471;height:100%;transition:width .4s}
 .word-author{display:flex;align-items:center;justify-content:center;gap:8px;font-size:.95rem;color:#d7e7e1}.replay-ballot{border-top:1px solid #355b60;padding-top:16px}.replay-ballot .voter-names{color:#b9d5cc}
 .your-turn-animation{position:fixed;inset:0;display:grid;place-items:center;z-index:9999;pointer-events:none;animation:turnFade 2.15s ease both;background:#041a20a3}.turn-flash{position:relative;display:grid;place-items:center;width:min(82vw,410px);padding:34px 14px;color:#ffe8a5;text-align:center;font-size:clamp(29px,8vw,49px);letter-spacing:.04em;background:#163f40;border:1px solid #e1be72;border-radius:22px;box-shadow:0 0 72px #e7bd5166}.turn-flash strong{position:relative;z-index:2}.turn-ring{position:absolute;inset:0;border:2px solid #ffe8a5;border-radius:22px;animation:turnRing 1.35s ease-out infinite}@keyframes turnRing{0%{transform:scale(.99);opacity:.9}100%{transform:scale(1.32);opacity:0}}@keyframes turnFade{0%{opacity:0;transform:scale(.98)}12%,75%{opacity:1;transform:scale(1)}100%{opacity:0}}
@@ -2246,6 +2246,434 @@ const V12_WORDS=Object.freeze([...facts12Map.values()].map(w=>Object.freeze({...
 const V12_WORD_BY_ID=Object.fromEntries(V12_WORDS.map(w=>[w.id,w]));
 Object.assign(WORD_BY_ID,V12_WORD_BY_ID);
 
+// Geographic facts: ordinary mainland/territory spans, approximate city centres,
+// UN-style regions, locally widespread languages and physical features.
+const geoCountriesText14=`
+#North America|Northern America
+usa|the United States|19|72|w|kds|English,Spanish
+canada|Canada|42|83|w|ks|English,French
+#North America|Central America
+mexico|Mexico|14|33|w|ds|Spanish
+panama|Panama|7|10|w|s|Spanish
+costarica|Costa Rica|8|11|w|s|Spanish
+guatemala|Guatemala|13|18|w|s|Spanish
+honduras|Honduras|13|17|w|s|Spanish
+elsalvador|El Salvador|13|15|w|s|Spanish
+nicaragua|Nicaragua|10|16|w|s|Spanish
+#North America|Caribbean
+cuba|Cuba|19|24|w|si|Spanish
+jamaica|Jamaica|17|19|w|si|English
+haiti|Haiti|18|20|w|si|Haitian Creole,French
+dominicanrepublic|the Dominican Republic|17|20|w|si|Spanish
+bahamas|the Bahamas|20|28|w|si|English
+#South America|South America
+brazil|Brazil|-34|5|w|s|Portuguese
+argentina|Argentina|-55|-21|w|ks|Spanish
+chile|Chile|-56|-17|w|kds|Spanish
+peru|Peru|-19|0|w|ds|Spanish
+colombia|Colombia|-4|13|w|s|Spanish
+ecuador|Ecuador|-5|2|w|s|Spanish
+bolivia|Bolivia|-23|-9|w|l|Spanish,Quechua,Aymara
+uruguay|Uruguay|-35|-30|w|s|Spanish
+paraguay|Paraguay|-28|-19|w|l|Spanish,Guarani
+venezuela|Venezuela|0|13|w|s|Spanish
+#Europe|Northern Europe
+uk|the United Kingdom|49|60|b|si|English
+ireland|Ireland|51|56|w|si|English,Irish
+norway|Norway|58|81|e|ks|Norwegian
+sweden|Sweden|55|69|e|ksu|Swedish,English
+finland|Finland|59|70|e|ksu|Finnish,Swedish,English
+denmark|Denmark|54|58|e|su|Danish,English
+iceland|Iceland|63|67|w|ksi|Icelandic,English
+#Europe|Western Europe
+france|France|41|51|b|su|French
+germany|Germany|47|55|e|su|German
+netherlands|the Netherlands|50|54|e|su|Dutch,English
+belgium|Belgium|49|52|e|su|Dutch,French,German
+switzerland|Switzerland|45|48|e|l|German,French,Italian
+austria|Austria|46|49|e|lu|German
+#Europe|Southern Europe
+italy|Italy|35|48|e|su|Italian
+spain|Spain|36|44|b|su|Spanish,Catalan
+portugal|Portugal|36|42|w|su|Portuguese
+greece|Greece|34|42|e|su|Greek
+croatia|Croatia|42|47|e|su|Croatian
+serbia|Serbia|42|47|e|l|Serbian
+slovenia|Slovenia|45|47|e|su|Slovene
+malta|Malta|35|37|e|siu|Maltese,English
+#Europe|Eastern Europe
+russia|Russia|41|82|b|ks|Russian
+poland|Poland|49|55|e|su|Polish
+ukraine|Ukraine|44|53|e|s|Ukrainian,Russian
+czechia|the Czech Republic|48|52|e|lu|Czech
+hungary|Hungary|45|49|e|lu|Hungarian
+romania|Romania|43|49|e|su|Romanian
+slovakia|Slovakia|47|50|e|lu|Slovak
+bulgaria|Bulgaria|41|45|e|su|Bulgarian
+#Asia|East Asia
+japan|Japan|24|46|e|ksi|Japanese
+china|China|18|54|e|kds|Chinese,Mandarin
+korea|South Korea|33|39|e|s|Korean
+northkorea|North Korea|37|44|e|ks|Korean
+taiwan|Taiwan|21|26|e|si|Chinese,Mandarin
+mongolia|Mongolia|41|53|e|kdl|Mongolian
+#Asia|Southeast Asia
+thailand|Thailand|5|21|e|s|Thai
+vietnam|Vietnam|8|24|e|s|Vietnamese
+indonesia|Indonesia|-11|6|e|si|Indonesian
+philippines|the Philippines|4|21|e|si|Filipino,English
+singapore|Singapore|1|2|e|si|English,Chinese,Mandarin,Malay,Tamil
+malaysia|Malaysia|0|8|e|s|Malay,English,Chinese
+cambodia|Cambodia|10|15|e|s|Khmer
+laos|Laos|13|23|e|l|Lao
+myanmar|Myanmar|9|29|e|s|Burmese
+#Asia|South Asia
+india|India|8|37|e|kds|Hindi,English,Bengali,Tamil,Telugu
+pakistan|Pakistan|23|38|e|kds|Urdu,Punjabi,English
+afghanistan|Afghanistan|29|39|e|dl|Dari,Pashto
+nepal|Nepal|26|31|e|kl|Nepali
+bhutan|Bhutan|26|29|e|kl|Dzongkha
+bangladesh|Bangladesh|20|27|e|s|Bengali
+srilanka|Sri Lanka|5|10|e|si|Sinhala,Tamil
+maldives|the Maldives|-1|8|e|si|Dhivehi
+iran|Iran|25|40|e|ds|Persian
+#Asia|Central Asia
+kazakhstan|Kazakhstan|40|56|e|kdl|Kazakh,Russian
+#Asia|Western Asia
+turkey|Turkey|35|43|e|s|Turkish
+cyprus|Cyprus|34|36|e|siu|Greek,Turkish
+israel|Israel|29|34|e|ds|Hebrew,Arabic
+iraq|Iraq|29|38|e|ds|Arabic,Kurdish
+saudiarabia|Saudi Arabia|16|33|e|ds|Arabic
+uae|the United Arab Emirates|22|27|e|ds|Arabic,English
+qatar|Qatar|24|27|e|ds|Arabic,English
+kuwait|Kuwait|28|31|e|ds|Arabic
+jordan|Jordan|29|34|e|ds|Arabic
+lebanon|Lebanon|33|35|e|s|Arabic
+oman|Oman|16|27|e|ds|Arabic
+yemen|Yemen|12|20|e|ds|Arabic
+syria|Syria|32|38|e|ds|Arabic
+#Africa|Northern Africa
+egypt|Egypt|22|32|e|ds|Arabic
+morocco|Morocco|27|36|w|ds|Arabic,Berber
+algeria|Algeria|18|38|b|ds|Arabic,Berber
+tunisia|Tunisia|30|38|e|ds|Arabic
+libya|Libya|19|34|e|ds|Arabic
+sudan|Sudan|8|23|e|ds|Arabic
+#Africa|Western Africa
+nigeria|Nigeria|4|14|e|s|English,Hausa,Yoruba,Igbo
+ghana|Ghana|4|12|b|s|English,Akan
+senegal|Senegal|12|17|w|s|French,Wolof
+#Africa|Eastern Africa
+kenya|Kenya|-5|5|e|s|Swahili,English
+ethiopia|Ethiopia|3|15|e|l|Amharic,Oromo
+tanzania|Tanzania|-12|-1|e|s|Swahili,English
+madagascar|Madagascar|-26|-11|e|si|Malagasy,French
+zimbabwe|Zimbabwe|-23|-15|e|l|English,Shona,Ndebele
+uganda|Uganda|-2|5|e|l|English,Swahili
+somalia|Somalia|-2|12|e|ds|Somali,Arabic
+#Africa|Southern Africa
+southafrica|South Africa|-35|-22|e|ds|English,Zulu,Xhosa,Afrikaans
+#Oceania|Australia and New Zealand
+australia|Australia|-44|-10|e|dsi|English
+newzealand|New Zealand|-48|-34|e|si|English,Maori
+#Oceania|Melanesia
+fiji|Fiji|-21|-12|b|si|English,Fijian,Hindi
+papuanewguinea|Papua New Guinea|-12|0|e|si|Tok Pisin,English
+#Oceania|Polynesia
+samoa|Samoa|-15|-13|w|si|Samoan,English
+`;
+const geoKey14=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+const geoCountryMap14=new Map(),geoNameMap14=new Map();
+let geoCont14,geoRegion14;
+for(const line of geoCountriesText14.trim().split('\n')){
+ if(line.startsWith('#')){[geoCont14,geoRegion14]=line.slice(1).split('|');continue}
+ const [code,name,min,max,ew,flags,langs]=line.split('|');
+ const continents=[geoCont14],regions=[geoRegion14];
+ if(code==='russia'){continents.push('Asia');regions.push('North Asia')}
+ if(code==='turkey'||code==='kazakhstan')continents.push('Europe');
+ if(code==='egypt')continents.push('Asia');
+ const d={countries:[code],continents,regions,min:+min,max:+max,ew,flags,languages:langs.split(','),country:true};
+ geoCountryMap14.set(code,{...d,name});geoNameMap14.set(geoKey14(name.replace(/^the /,'')),code);
+}
+const geoCityText14=`
+tokyo|japan|35.7|139.7|s|a
+osaka|japan|34.7|135.5|s
+kyoto|japan|35|135.8|
+seoul|korea|37.6|127||a
+beijing|china|39.9|116.4||a
+shanghai|china|31.2|121.5|s
+bangkok|thailand|13.8|100.5|s|a
+dubai|uae|25.2|55.3|ds
+istanbul|turkey|41|29|s
+jerusalem|israel|31.8|35.2||a
+cairo|egypt|30|31.2|d|a
+london|uk|51.5|-0.1||a
+paris|france|48.9|2.4||a
+rome|italy|41.9|12.5||a
+venice|italy|45.4|12.3|s
+berlin|germany|52.5|13.4||a
+madrid|spain|40.4|-3.7||a
+barcelona|spain|41.4|2.2|s
+amsterdam|netherlands|52.4|4.9|s|a
+moscow|russia|55.8|37.6|k|a
+athens|greece|38|23.7|s|a
+chicago|usa|41.9|-87.6|k
+miami|usa|25.8|-80.2|s
+boston|usa|42.4|-71.1|s
+toronto|canada|43.7|-79.4|k
+vancouver|canada|49.3|-123.1|s
+sydney|australia|-33.9|151.2|s
+melbourne|australia|-37.8|145|s
+honolulu|usa|21.3|-157.9|s
+seattle|usa|47.6|-122.3|s
+hong-kong|china|22.3|114.2|s||Chinese,Cantonese,English
+new-york|usa|40.7|-74|s
+los-angeles|usa|34.1|-118.2|s
+san-francisco|usa|37.8|-122.4|s
+las-vegas|usa|36.2|-115.1|d
+washington-dc|usa|38.9|-77||a
+mexico-city|mexico|19.4|-99.1||a
+rio-de-janeiro|brazil|-22.9|-43.2|s
+buenos-aires|argentina|-34.6|-58.4|s|a
+new-orleans|usa|30|-90.1|s
+yokohama|japan|35.4|139.6|s
+sapporo|japan|43.1|141.3|k
+nagoya|japan|35.2|136.9|s
+hiroshima|japan|34.4|132.5|s
+fukuoka|japan|33.6|130.4|s
+nagasaki|japan|32.8|129.9|s
+san-diego|usa|32.7|-117.2|s
+philadelphia|usa|40|-75.2|
+dallas|usa|32.8|-96.8|
+houston|usa|29.8|-95.4|
+austin|usa|30.3|-97.7|
+denver|usa|39.7|-105|
+phoenix|usa|33.4|-112.1|d
+atlanta|usa|33.7|-84.4|
+detroit|usa|42.3|-83|k
+pittsburgh|usa|40.4|-80|
+baltimore|usa|39.3|-76.6|s
+portland|usa|45.5|-122.7|
+minneapolis|usa|45|-93.3|k
+orlando|usa|28.5|-81.4|
+montreal|canada|45.5|-73.6|k||French,English
+ottawa|canada|45.4|-75.7|k|a
+calgary|canada|51|-114.1|k
+edmonton|canada|53.5|-113.5|k
+quebec-city|canada|46.8|-71.2|k||French
+manchester|uk|53.5|-2.2|
+liverpool|uk|53.4|-3|s
+edinburgh|uk|55.9|-3.2|s
+glasgow|uk|55.9|-4.3|
+dublin|ireland|53.3|-6.3|s|a
+belfast|uk|54.6|-5.9|s
+birmingham|uk|52.5|-1.9|
+oxford|uk|51.8|-1.3|
+cambridge|uk|52.2|0.1|
+nice|france|43.7|7.3|s
+marseille|france|43.3|5.4|s
+lyon|france|45.8|4.8|
+munich|germany|48.1|11.6|
+hamburg|germany|53.6|10|
+frankfurt|germany|50.1|8.7|
+milan|italy|45.5|9.2|
+naples|italy|40.9|14.3|s
+florence|italy|43.8|11.3|
+lisbon|portugal|38.7|-9.1|s|a
+porto|portugal|41.2|-8.6|s
+vienna|austria|48.2|16.4||a
+prague|czechia|50.1|14.4||a
+budapest|hungary|47.5|19.1||a
+warsaw|poland|52.2|21||a
+copenhagen|denmark|55.7|12.6|s|a
+stockholm|sweden|59.3|18.1|ks|a
+oslo|norway|59.9|10.7|ks|a
+helsinki|finland|60.2|24.9|ks|a
+reykjavik|iceland|64.1|-21.9|ks|a
+brussels|belgium|50.8|4.4||a
+zurich|switzerland|47.4|8.5|
+geneva|switzerland|46.2|6.1|
+mumbai|india|19.1|72.9|s||Marathi,Hindi,English
+delhi|india|28.6|77.2||a|Hindi,English
+kolkata|india|22.6|88.4|||Bengali,Hindi,English
+chennai|india|13.1|80.3|s||Tamil,English
+bangalore|india|13|77.6|||Kannada,English,Hindi
+taipei|taiwan|25|121.5||a
+manila|philippines|14.6|121|s|a
+jakarta|indonesia|-6.2|106.8|s|a
+hanoi|vietnam|21|105.8||a
+ho-chi-minh-city|vietnam|10.8|106.7|
+kuala-lumpur|malaysia|3.1|101.7||a
+kabul|afghanistan|34.6|69.2||a
+karachi|pakistan|24.9|67.1|s
+islamabad|pakistan|33.7|73.1||a
+doha|qatar|25.3|51.5|ds|a
+abu-dhabi|uae|24.5|54.4|ds|a
+riyadh|saudiarabia|24.7|46.7|d|a
+mecca|saudiarabia|21.4|39.8|d
+tel-aviv|israel|32.1|34.8|s
+cape-town|southafrica|-33.9|18.4|s|a
+johannesburg|southafrica|-26.2|28|
+nairobi|kenya|-1.3|36.8||a
+casablanca|morocco|33.6|-7.6|s
+marrakesh|morocco|31.6|-8|
+alexandria|egypt|31.2|29.9|ds
+lagos|nigeria|6.5|3.4|s
+accra|ghana|5.6|-0.2|s|a
+perth|australia|-32|115.9|s
+brisbane|australia|-27.5|153|s
+adelaide|australia|-34.9|138.6|s
+auckland|newzealand|-36.9|174.8|s
+wellington|newzealand|-41.3|174.8|s|a
+s-o-paulo|brazil|-23.55|-46.6|
+lima|peru|-12|-77|ds|a
+santiago|chile|-33.5|-70.7||a
+bogot|colombia|4.7|-74.1||a
+havana|cuba|23.1|-82.4|s|a
+`;
+const geoPlaces14=new Map();
+const geoCache14=new WeakMap();
+for(const line of geoCityText14.trim().split('\n')){
+ const [id,code,lat,lon,flags,capital,langs]=line.split('|');
+ const p=geoCountryMap14.get(code);
+ if(!p)throw Error('Unknown geographic country: '+code);
+ const continents=id==='moscow'?['Europe']:id==='istanbul'?['Europe','Asia']:id==='cairo'||id==='alexandria'?['Africa']:p.continents;
+ const regions=id==='moscow'?['Eastern Europe']:id==='istanbul'?['Southern Europe','Western Asia']:p.regions;
+ geoPlaces14.set(id,{...p,continents,regions,min:+lat,max:+lat,ew:+lon<0?'w':'e',flags,city:true,country:false,capital:capital==='a',languages:langs?langs.split(','):p.languages});
+}
+// Features and landmarks with geographic extents independent of the parent country.
+const geoFeatureText14=`
+north-pole||90|90|b|k|Arctic
+south-pole||-90|-90|b|k|Antarctica
+arctic||66.5|90|b|k|
+antarctica||-90|-63|b|ks|Antarctica
+africa||-35|37|b|ds|Africa
+asia||-11|78|b|kds|Asia
+europe||35|81|b|ks|Europe
+north-america||7|83|b|kds|North America
+south-america||-56|13|w|kds|South America
+greenland||59|84|w|ksi|North America|Northern America|Greenlandic,Danish
+atlantic-ocean||-60|66|b||| 
+pacific-ocean||-60|66|b|||
+indian-ocean||-60|30|e|||
+arctic-ocean||66|90|b|k||
+mount-everest|nepal,china|28|28|e|k
+grand-canyon|usa|36|36|w|d
+mount-fuji|japan|35.4|35.4|e|
+mount-kilimanjaro|tanzania|-3|-3|e|
+niagara-falls|usa,canada|43|43|w|
+amazon-river|peru,colombia,brazil|-5|0|w|
+nile-river|egypt,sudan,uganda|0|31|e|
+mississippi-river|usa|29|48|w|
+sahara-desert|morocco,algeria,tunisia,libya,egypt,sudan|15|33|b|d
+great-barrier-reef|australia|-24|-10|e|s
+dead-sea|israel,jordan|31|32|e|d
+mediterranean-sea||30|46|b||Europe,Asia,Africa
+red-sea||12|30|e||Asia,Africa
+caribbean-sea||9|23|w||North America,South America
+lake-superior|usa,canada|46|49|w|k
+lake-michigan|usa|42|46|w|k
+lake-victoria|kenya,tanzania,uganda|-3|1|e|
+yellowstone|usa|44|45|w|k
+yosemite|usa|37|38|w|
+mount-rushmore|usa|43.9|43.9|w|
+stonehenge|uk|51|51|w|
+machu-picchu|peru|-13|-13|w|
+suez-canal|egypt|30|31|e|ds
+panama-canal|panama|9|9|w|s
+great-lakes|usa,canada|42|49|w|k
+rocky-mountains|usa,canada|32|60|w|k
+alps|france,italy,switzerland,austria,germany,slovenia|43|48|e|k
+himalayas|india,nepal,bhutan,china,pakistan|26|36|e|k
+andes|colombia,ecuador,peru,bolivia,chile,argentina,venezuela|-55|11|w|k
+taj-mahal|india|27.2|27.2|e|||Hindi,English
+`;
+const geoUnique14=a=>[...new Set(a)];
+for(const line of geoFeatureText14.trim().split('\n')){
+ const [id,codes,min,max,ew,flags,cont,reg,langs]=line.split('|'),countries=codes?codes.split(','):[],parents=countries.map(c=>geoCountryMap14.get(c));
+ const continents=cont?.trim()?cont.trim().split(','):geoUnique14(parents.flatMap(p=>p.continents));
+ geoPlaces14.set(id,{countries,continents,regions:reg?reg.split(','):geoUnique14(parents.flatMap(p=>p.regions)),min:+min,max:+max,ew,flags:flags||'',languages:langs?langs.split(','):countries.length?geoUnique14(parents.flatMap(p=>p.languages)):null});
+}
+for(const [id,city] of Object.entries({'big-ben':'london','colosseum':'rome','pyramids-of-giza':'cairo','golden-gate-bridge':'san-francisco','hollywood-sign':'los-angeles','acropolis':'athens','sydney-opera-house':'sydney','burj-khalifa':'dubai','empire-state-building':'new-york','times-square':'new-york','central-park':'new-york','disneyland':'los-angeles','louvre':'paris','white-house':'washington-dc','buckingham-palace':'london'})){
+ const p=geoPlaces14.get(city);geoPlaces14.set(id,{...p,city:false,capital:false,urban:true});
+}
+function geographicPlace14(w){
+ if(!w?.tags.includes('place'))return undefined;
+ if(geoCache14.has(w))return geoCache14.get(w);let p;
+ if(w.tags.includes('country')){const c=geoNameMap14.get(geoKey14(w.name))||geoNameMap14.get(geoKey14(w.id))||geoKey14(w.id);p=geoCountryMap14.get(c);}else p=geoPlaces14.get(w.id);
+ geoCache14.set(w,p);return p;
+}
+const geoContinents14=['Africa','Antarctica','Asia','Europe','North America','Oceania','South America'];
+const geoRegions14=geoUnique14([...geoCountryMap14.values()].flatMap(x=>x.regions)).sort();
+const geoLanguages14=geoUnique14([...geoCountryMap14.values(),...geoPlaces14.values()].flatMap(x=>x.languages||[])).sort();
+function geoQuestions14(base){
+ const result=base.map(q=>q.location&&geoCountryMap14.has(q.location)?Object.freeze({...q,path:Object.freeze(['Is it located in…','Countries',geoCountryMap14.get(q.location).continents[0],geoCountryMap14.get(q.location).name.replace(/^the /,'')])}):q);
+ const existing=new Set(result.map(q=>q.question.toLowerCase()));
+ const add=(path,question,geo)=>{if(existing.has(question.toLowerCase()))return;existing.add(question.toLowerCase());const q={id:'v14/'+question.slice(0,-1),question,path:Object.freeze(path),adult:false,geo};q.test=w=>geoAnswer14(w,q,question.toLowerCase())===true;result.push(Object.freeze(q))};
+ for(const c of geoContinents14)add(['Is it located in…','Continents',c],'Is it located in '+c+'?',{type:'continents',value:c});
+ for(const r of geoRegions14.filter(r=>r!=='South America')){const c=[...geoCountryMap14.values()].find(p=>p.regions.includes(r))?.continents[0];add(['Is it located in…','Regions',c,r],'Is it located in '+r+'?',{type:'regions',value:r})}
+ for(const [code,p] of geoCountryMap14)add(['Is it located in…','Countries',p.continents[0],p.name.replace(/^the /,'')],'Is it located in '+p.name+'?',{type:'countries',value:code});
+ for(const lang of geoLanguages14){const group=['English','Spanish','French','Chinese','Arabic','Portuguese','Japanese','German','Russian','Hindi','Korean','Italian'].includes(lang)?'Common languages':lang[0]<='H'?'Other languages A–H':lang[0]<='P'?'Other languages I–P':'Other languages Q–Z';add(['Do people there speak…',group,lang],'Do people there commonly speak '+lang+'?',{type:'languages',value:lang})}
+ for(const [label,question,key] of [
+ ['Northern hemisphere','Is it in the Northern Hemisphere?','north'],
+ ['Southern hemisphere','Is it in the Southern Hemisphere?','south'],
+ ['Eastern hemisphere','Is it in the Eastern Hemisphere?','east'],
+ ['Western hemisphere','Is it in the Western Hemisphere?','west'],
+ ['Near the equator','Is it near the equator?','equator'],
+ ['Crosses the equator','Does it cross the equator?','crosses'],
+ ['Far north','Is it north of 45 degrees latitude?','farNorth'],
+ ['Far south','Is it south of 45 degrees latitude?','farSouth'],
+ ['Arctic Circle','Is it within the Arctic Circle?','arctic'],
+ ['Antarctic Circle','Is it within the Antarctic Circle?','antarctic'],
+ ['Tropic of Cancer','Is it north of the Tropic of Cancer?','northTropic'],
+ ['Tropic of Capricorn','Is it south of the Tropic of Capricorn?','southTropic'],
+ ['Tropics','Is it within the tropics?','tropical'],
+ ['National capital','Is it a capital city?','capital'],
+ ['Coast','Is it on the coast?','coastal'],
+ ['Landlocked country','Is it in a landlocked country?','landlocked'],
+ ['Island country','Is it in an island country?','island'],
+ ['European Union','Is it in the European Union?','eu'],
+ ['Desert region','Is it in a desert region?','desert'],
+ ['Cold region','Is it in a cold climate?','cold'],
+ ])add(['Is it located in…','Geographic features',label],question,{type:'trait',value:key});
+ return Object.freeze(result);
+}
+function geoAnswer14(w,q,label){
+ if(!q.location&&!q.geo&&!/found in (?:tropical regions|cold climates|a desert|a city|or near water)|naturally found in tropical regions|is it a capital city|landlocked country or place/.test(label))return undefined;
+ const p=geographicPlace14(w),v=q.geo?.value;
+ const trait=k=>{
+  if(!p)return k==='capital'?w.tags.includes('capital'):null;
+  switch(k){
+   case 'north':return p.max>0;case 'south':return p.min<0;
+   case 'east':return p.ew!=='w';case 'west':return p.ew!=='e';
+   case 'equator':return p.min<=10&&p.max>=-10;case 'crosses':return p.min<0&&p.max>0;
+   case 'farNorth':return p.max>=45;case 'farSouth':return p.min<=-45;
+   case 'arctic':return p.max>=66.56;case 'antarctic':return p.min<=-66.56;
+   case 'capital':return !!p.capital||w.id==='singapore';
+   case 'northTropic':return p.max>23.44;case 'southTropic':return p.min< -23.44;
+   case 'tropical':return p.min<=23.44&&p.max>=-23.44;
+   case 'coastal':return p.flags.includes('s');
+   case 'cold':return p.flags.includes('k');case 'desert':return p.flags.includes('d');
+   case 'landlocked':case 'island':case 'eu':return p.countries.length?p.countries.some(c=>geoCountryMap14.get(c).flags.includes({landlocked:'l',island:'i',eu:'u'}[k])):null;
+  }
+ };
+ if(q.location)return p?p.countries.includes(q.location):w.tags.includes('space')?false:null;
+ if(q.geo){if(q.geo.type==='trait')return trait(v);if(!p)return w.tags.includes('space')?false:null;return p[q.geo.type]?.includes(v)??null}
+ if(p){
+  if(label==='is it found in a city?')return !!(p.city||p.urban||w.id==='singapore');
+  if(label==='is it found in or near water?'&&(trait('coastal')||w.tags.includes('water')))return true;
+  if(/found (?:in |naturally in )?tropical regions/.test(label)||/naturally found in tropical regions/.test(label))return trait('tropical');
+  if(/found in cold climates/.test(label))return trait('cold');
+  if(/found in a desert/.test(label))return trait('desert');
+  if(label==='is it a capital city?')return !!p.capital||w.id==='singapore';
+  if(label==='is it a landlocked country or place?')return !!trait('landlocked');
+ }
+}
+
+
+
+
 const LIMIT=20, POOL_MIN=100;
 const has=(w,t)=>w.tags.includes(t);
 const old=1800;
@@ -2746,8 +3174,9 @@ const country10=[['Japan','japan'],['the United States','usa'],['the United King
 const location10=country10.map(([name,t])=>Object.freeze({id:'v10/Is it located in '+name,question:'Is it located in '+name+'?',path:Object.freeze(['Is it located in…',name.replace(/^the /,'').replace(/^./,c=>c.toUpperCase())]),test:w=>has(w,t),adult:false,location:t}));
 const V10_ALL_QUESTIONS=Object.freeze([...V9_ALL_QUESTIONS.filter(q=>q.path[0]!=='Is it located in…'),...location10]);
 const V10_CHILD_QUESTIONS=Object.freeze([...V9_CHILD_QUESTIONS.filter(q=>q.path[0]!=='Is it located in…'),...location10]);
-const questionSet=(version,child=false)=>version>=10?(child?V10_CHILD_QUESTIONS:V10_ALL_QUESTIONS):version>=9?(child?V9_CHILD_QUESTIONS:V9_ALL_QUESTIONS):version>=6?(child?V6_CHILD_QUESTIONS:V6_ALL_QUESTIONS):version===5?(child?V5_CHILD_QUESTIONS:V5_ALL_QUESTIONS):version===4?(child?V4_CHILD_QUESTIONS:V4_ALL_QUESTIONS):version===3?(child?V2_QUESTIONS:QUESTIONS):version===2?V2_QUESTIONS:LEGACY_QUESTIONS;
-const gameRuleset=g=>g.ruleset===13?13:g.ruleset===12?12:g.ruleset===11?11:g.ruleset===10?10:g.ruleset===9?9:g.ruleset===7?7:g.ruleset===6?6:g.ruleset===5?5:g.ruleset===4?4:g.ruleset===3?3:g.ruleset===2?2:1;
+const V14_ALL_QUESTIONS=geoQuestions14(V10_ALL_QUESTIONS),V14_CHILD_QUESTIONS=geoQuestions14(V10_CHILD_QUESTIONS);
+const questionSet=(version,child=false)=>version>=14?(child?V14_CHILD_QUESTIONS:V14_ALL_QUESTIONS):version>=10?(child?V10_CHILD_QUESTIONS:V10_ALL_QUESTIONS):version>=9?(child?V9_CHILD_QUESTIONS:V9_ALL_QUESTIONS):version>=6?(child?V6_CHILD_QUESTIONS:V6_ALL_QUESTIONS):version===5?(child?V5_CHILD_QUESTIONS:V5_ALL_QUESTIONS):version===4?(child?V4_CHILD_QUESTIONS:V4_ALL_QUESTIONS):version===3?(child?V2_QUESTIONS:QUESTIONS):version===2?V2_QUESTIONS:LEGACY_QUESTIONS;
+const gameRuleset=g=>g.ruleset===14?14:g.ruleset===13?13:g.ruleset===12?12:g.ruleset===11?11:g.ruleset===10?10:g.ruleset===9?9:g.ruleset===7?7:g.ruleset===6?6:g.ruleset===5?5:g.ruleset===4?4:g.ruleset===3?3:g.ruleset===2?2:1;
 const wordFor=(g,id)=>g.customWords?.find(w=>w.id===id)||(gameRuleset(g)>=12?V12_WORD_BY_ID:gameRuleset(g)>=10?V10_WORD_BY_ID:gameRuleset(g)>=7?V7_WORD_BY_ID:gameRuleset(g)===6?V6_WORD_BY_ID:gameRuleset(g)===5?V5_WORD_BY_ID:gameRuleset(g)===4?V4_WORD_BY_ID:gameRuleset(g)===3?V3_WORD_BY_ID:gameRuleset(g)===2?V2_WORD_BY_ID:LEGACY_WORD_BY_ID)[id];
 const eligibleFor=g=>[...eligible(g.settings.child,gameRuleset(g)),...(g.customWords||[])];
 // Conservative interpretation of the audited facts. Undefined delegates to the
@@ -3051,6 +3480,7 @@ function questionAnswer(g,q,w){
  if(gameRuleset(g)<7)return !!q.test(w);
  if(!w||w.tags.includes('custom'))return null;
  const root=q.path[0],label=q.question.toLowerCase();
+ if(gameRuleset(g)>=14){const a=geoAnswer14(w,q,label);if(a!==undefined)return a;}
  if(gameRuleset(g)>=13){const a=typicalAnswer13(w,q,root,label);if(a!==undefined)return a;}
  if(gameRuleset(g)>=12){const a=factAnswer12(w,q,root,label);if(a!==undefined)return a;}
  if(gameRuleset(g)>=10){
@@ -3081,14 +3511,14 @@ function questionAnswer(g,q,w){
  if(w.id==='bass-fish'&&/is it found in water|can it swim|is it a fish/.test(label))return true;
  return !!q.test(w);
 }
-const QUESTION_BY_ID=Object.fromEntries([...QUESTIONS,...additions,...v5Questions,...v6Questions,...V9_ALL_QUESTIONS,...V10_ALL_QUESTIONS].map(q=>[q.id,q]));
+const QUESTION_BY_ID=Object.fromEntries([...QUESTIONS,...additions,...v5Questions,...v6Questions,...V9_ALL_QUESTIONS,...V10_ALL_QUESTIONS,...V14_ALL_QUESTIONS.filter(q=>q.geo)].map(q=>[q.id,q]));
 // Local search index. Ignore conversational scaffolding; retain negation and
 // comparison words, expand close synonyms and surface related concepts.
 const qNormalize=s=>String(s??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\bcan't\b/g,'can not').replace(/\bdoesn't\b/g,'does not').replace(/\bisn't\b/g,'is not').replace(/[^a-z0-9]+/g,' ').trim();
 const qStop=new Set('a an the it its they them their you your i we he she this that these those my our his her your go going is are was were be been being can could does do did has have had would will should may might to of on in at with for about while than as by from or and any some something anything thing usually typically generally normally'.split(' '));
 const qStemMap={eats:'eat',eating:'eat',ate:'eat',eaten:'eat',foods:'food',animals:'animal',plants:'plant',fish:'fish',fishes:'fish',flies:'fly',flying:'fly',flew:'fly',swims:'swim',swimming:'swim',swam:'swim',made:'make',making:'make',manufactured:'manufacture',used:'use',uses:'use',using:'use',lives:'live',living:'live',lived:'live',found:'find',finding:'find',located:'locate',location:'locate',touching:'touch',touched:'touch',physically:'physical',bigger:'big',biggest:'big',larger:'large',largest:'large',smaller:'small',smallest:'small',taller:'tall',tallest:'tall',heavier:'heavy',heaviest:'heavy',older:'old',oldest:'old',newer:'new',newest:'new',built:'build',building:'build',buildings:'build',drank:'drink',drinking:'drink',drinks:'drink',wearing:'wear',worn:'wear',wore:'wear',travelling:'travel',traveling:'travel',travelled:'travel',traveled:'travel',children:'child',kids:'child',teeth:'tooth',feet:'foot',people:'person',men:'man',women:'woman',mice:'mouse',houses:'house',countries:'country',cities:'city',powered:'power',batteries:'battery',colours:'color',colour:'color',colored:'color',coloured:'color'};
 const qStem=t=>qStemMap[t]||(/^[a-z]{5,}ies$/.test(t)?t.slice(0,-3)+'y':/^[a-z]{4,}s$/.test(t)&&!/(ss|us|is|as)$/.test(t)?t.slice(0,-1):t);
-const qTokens=s=>qNormalize(s).replace(/\bcarnivor(?:e|ous)\b/g,'eat meat').replace(/\bherbivor(?:e|ous)\b/g,'eat plants').replace(/\bomnivor(?:e|ous)\b/g,'eat animals plants').split(' ').filter(t=>t&&!qStop.has(t)).map(qStem);
+const qTokens=s=>qNormalize(s).replace(/\b(?:usa|u s a)\b/g,'united states').replace(/\b(?:uk|u k)\b/g,'united kingdom').replace(/\b(?:uae|u a e)\b/g,'united arab emirates').replace(/\bsouth east asia\b/g,'southeast asia').replace(/\bnorth east\b/g,'northeast').replace(/\bcarnivor(?:e|ous)\b/g,'eat meat').replace(/\bherbivor(?:e|ous)\b/g,'eat plants').replace(/\bomnivor(?:e|ous)\b/g,'eat animals plants').split(' ').filter(t=>t&&!qStop.has(t)).map(qStem);
 const qSynonymGroups=[
  'meat flesh carnivore carnivorous', 'plant vegetation herbivore herbivorous', 'eat consume feed dine diet food',
  'big large huge enormous gigantic size massive', 'small tiny miniature little size', 'tall high height', 'heavy weight weigh', 'lightweight light weight',
@@ -3096,7 +3526,7 @@ const qSynonymGroups=[
  'fly flight airborne wings', 'swim aquatic underwater water', 'ocean sea saltwater marine', 'river stream freshwater',
  'electricity electric electrical power battery plug electronic', 'touch physical tangible solid hold', 'hold carry lift portable hand',
  'make manufacture manufactured build construct create produce invent', 'old ancient historic antique age', 'new modern recent',
- 'locate find place country geographical geography situated location', 'america usa american united states us', 'britain uk british united kingdom england',
+ 'locate find place country geographical geography situated location', 'north northern', 'south southern', 'east eastern', 'west western', 'tropical tropics', 'america usa american united states us', 'britain uk british united kingdom england',
  'japan japanese', 'china chinese', 'france french', 'germany german', 'italy italian', 'australia australian',
  'shop store retail buy purchase supermarket', 'school education classroom student learn', 'work job occupation profession career',
  'car automobile vehicle transport transportation drive', 'machine machinery mechanical device appliance equipment',
@@ -3153,8 +3583,8 @@ function sample(a,n){let copy=a.slice();for(let i=0;i<Math.min(n,copy.length);i+
 const uid=()=>crypto.randomUUID();
 const TIMES=[60000,300000,1800000,3600000,21600000,43200000,86400000,172800000,604800000,0];
 const DEFAULTS={random:false,child:false,time:86400000};
-const REACTIONS=['👍','😂','🧠','😮','🤦','❤️','🤔','😳','💩'];
-const ANSWER_REACTIONS=['😂','😮','🤔','😳','❤️','🤦','💩'];
+const REACTIONS=['👍','😂','🧠','😮','🤦','💯','🤔','😳','💩'];
+const ANSWER_REACTIONS=['😂','😮','🤔','😳','💯','🤦','💩'];
 function options(raw={}){return {random:raw.random===true,child:raw.child===true,time:TIMES.includes(raw.time)?raw.time:DEFAULTS.time}}
 
 const AVATARS=Object.freeze([{id:'panda',emoji:'🐼',name:'Panda'},{id:'bunny',emoji:'🐰',name:'Bunny'},{id:'cat',emoji:'🐱',name:'Cat'},{id:'dog',emoji:'🐶',name:'Dog'},{id:'crow',emoji:'🐦‍⬛',name:'Crow'},{id:'fox',emoji:'🦊',name:'Fox'},{id:'bear',emoji:'🐻',name:'Bear'},{id:'koala',emoji:'🐨',name:'Koala'},{id:'owl',emoji:'🦉',name:'Owl'},{id:'penguin',emoji:'🐧',name:'Penguin'},{id:'frog',emoji:'🐸',name:'Frog'},{id:'hedgehog',emoji:'🦔',name:'Hedgehog'},{id:'tiger',emoji:'🐯',name:'Tiger'},{id:'mouse',emoji:'🐭',name:'Mouse'},{id:'monkey',emoji:'🐵',name:'Monkey'},{id:'duck',emoji:'🦆',name:'Duck'},{id:'pangolin',name:'Pangolin'},{id:'horsey',name:'Horsey'},{id:'guinea-pig',name:'Guinea Pig'},{id:'macaw',name:'Macaw'}]);
@@ -3209,7 +3639,7 @@ function archiveRecap(g){
  if(JSON.stringify(recaps).length>220000){while(recaps[0].events.length&&JSON.stringify(recaps).length>220000)recaps[0].events.shift()}
  g.recaps=recaps;
 }
-function continueGame(g,add,now=Date.now(),upgrade=0,custom=''){if(g.phase!=='finished')throw Error('Finish the current round first.');if(add&&g.settings.random)throw Error('Random word games do not have a word pool.');archiveRecap(g);g.previous.push({round:g.round,answer:g.target,answerName:wordFor(g,g.target)?.name,questions:g.questions,outcome:g.outcome});g.round++;let prior=gameRuleset(g),originalCount=g.pool.length;if([2,3,4,5,6,7,9,10,11,12,13].includes(upgrade))g.ruleset=Math.max(prior,upgrade);if(prior<gameRuleset(g)&&gameRuleset(g)>=4){let valid=new Set(eligibleFor(g).map(w=>w.id));g.pool=g.pool.filter(id=>valid.has(id))}g.customTarget=null;delete g.customEntry;delete g.replayVote;delete g.queuedQuestions;if(gameRuleset(g)>=10||gameRuleset(g)>=7&&!g.manualOnline)delete g.customWords;g.pending=null;g.questions=0;g.events=[];g.turn=0;g.target=null;g.outcome=null;g.offer=[];g.votes=[];g.phase='waiting';g.goal=Math.min(eligible(g.settings.child,gameRuleset(g)).length,(prior<gameRuleset(g)&&gameRuleset(g)>=4?originalCount:g.pool.length)+(add?(gameRuleset(g)>=10?100:25):0));if(!g.settings.random&&!g.goal)g.goal=POOL_MIN;if(gameRuleset(g)>=10&&g.manualOnline&&g.answerGiver)g.humanChooses=true;if(gameRuleset(g)>=10&&g.humanChooses){g.settings.random=false;g.pool=[];g.goal=0}if(custom)chooseCustomWord(g,custom);begin(g,now)}
+function continueGame(g,add,now=Date.now(),upgrade=0,custom='',deferStart=false){if(g.phase!=='finished')throw Error('Finish the current round first.');if(add&&g.settings.random)throw Error('Random word games do not have a word pool.');archiveRecap(g);g.previous.push({round:g.round,answer:g.target,answerName:wordFor(g,g.target)?.name,questions:g.questions,outcome:g.outcome});g.round++;let prior=gameRuleset(g),originalCount=g.pool.length;if([2,3,4,5,6,7,9,10,11,12,13,14].includes(upgrade))g.ruleset=Math.max(prior,upgrade);if(prior<gameRuleset(g)&&gameRuleset(g)>=4){let valid=new Set(eligibleFor(g).map(w=>w.id));g.pool=g.pool.filter(id=>valid.has(id))}g.customTarget=null;delete g.customEntry;delete g.replayVote;delete g.queuedQuestions;if(gameRuleset(g)>=10||gameRuleset(g)>=7&&!g.manualOnline)delete g.customWords;g.pending=null;g.questions=0;g.events=[];g.turn=0;g.target=null;g.outcome=null;g.offer=[];g.votes=[];g.phase='waiting';g.goal=Math.min(eligible(g.settings.child,gameRuleset(g)).length,(prior<gameRuleset(g)&&gameRuleset(g)>=4?originalCount:g.pool.length)+(add?(gameRuleset(g)>=10?100:25):0));if(!g.settings.random&&!g.goal)g.goal=POOL_MIN;if(gameRuleset(g)>=10&&g.manualOnline&&g.answerGiver)g.humanChooses=true;if(gameRuleset(g)>=10&&g.humanChooses){g.settings.random=false;g.pool=[];g.goal=0}if(custom)chooseCustomWord(g,custom);if(deferStart){g.deadline=null;delete g.poolPlan;}else begin(g,now)}
 function waitingVoters(g,target){return g.players.filter(id=>id!==target&&!g.poolPlan[id].remaining)}
 function skipPick(g,id,reason,now){let p=g.poolPlan[id];if(!p?.remaining)return false;record(g,{kind:'skip',player:id,reason,voters:reason==='vote'?[...p.votes]:[]},now);p.offer=[];p.nextOffers=[];p.votes=[];p.deadline=null;let others=g.players.filter(x=>x!==id).sort((a,b)=>g.poolPlan[a].remaining-g.poolPlan[b].remaining);if(others.length){let to=g.poolPlan[others[0]];p.remaining--;p.total--;to.remaining++;to.total++;for(let plan of Object.values(g.poolPlan))plan.votes=plan.votes.filter(x=>x!==others[0]);}if(p.remaining)p.deadline=pickDeadline(g,now);ensureOffers(g,now);return true}
 function finish(g,win,now){g.phase='finished';g.outcome=win?'win':'loss';g.deadline=null;if(gameRuleset(g)>=10)g.replayVote={votes:{},deadline:g.settings.time?now+g.settings.time:null};g.votes=[];g.offer=[];record(g,{kind:'system',text:win?'Mystery solved!':'All 20 questions have been used.'},now)}
@@ -3227,12 +3657,25 @@ function resolveSecret(g,word,now){
 }
 function skip(g,reason,now=Date.now()){let active=activeActor(g);if(!['pool','questions','secret'].includes(g.phase)||!active)return false;record(g,{kind:'skip',player:active,reason,voters:reason==='vote'?[...g.votes]:[]},now);if(g.phase==='secret'){if(gameRuleset(g)>=10&&g.humanChooses){g.votes=[];deadline(g,now);return true}resolveSecret(g,'',now);return true}g.pending=null;advance(g,now);return true}
 const threshold=g=>Math.ceil((g.players.length-1)/2);
-function replayChoices(g){return g.humanChooses?['again']:['again','add','random']}
+function replayChoices(g){return Math.max(gameRuleset(g),g.nextRuleset||0,g.replayModeVersion||0)>=14?(g.humanChooses?['again','pool','random']:['again','add','random','human']):g.humanChooses?['again']:['again','add','random']}
 function resolveReplay(g,now){let ballot=g.replayVote;if(!ballot)return false;let votes=Object.values(ballot.votes),allowed=replayChoices(g);if(votes.length<g.players.length&&(!ballot.deadline||now<ballot.deadline))return false;
  let choice=allowed.map((k,i)=>({k,i,n:votes.filter(v=>v===k).length})).sort((a,b)=>b.n-a.n||a.i-b.i)[0].k;
  if(!votes.length){ballot.closed=true;return false}
+ let upgrade=Math.max(gameRuleset(g)>=11?11:10,g.nextRuleset||0,gameRuleset(g));
+ if(upgrade>=14){
+  const wasHuman=!!g.humanChooses,wantsHuman=choice==='human'||choice==='again'&&wasHuman,online=g.online??!!g.manualOnline;
+  if(wantsHuman){
+   // Archive before clearing author and custom word data; retain the revealed answer in the recap.
+   g.humanChooses=true;g.manualOnline=online;g.answerGiver=online?null:g.owner;g.settings.random=false;
+   continueGame(g,false,now,upgrade,'',online);delete g.poolAuthors;
+   return true;
+  }
+  if(wasHuman||choice==='pool'){g.humanChooses=false;g.manualOnline=false;g.answerGiver=null;g.settings.random=choice==='random';}
+  else if(choice==='add')g.settings.random=false;else if(choice==='random')g.settings.random=true;
+  continueGame(g,choice==='add',now,upgrade);return true;
+ }
  if(choice==='add')g.settings.random=false;else if(choice==='random')g.settings.random=true;
- continueGame(g,choice==='add',now,Math.max(gameRuleset(g)>=11?11:10,g.nextRuleset||0,gameRuleset(g)));return true}
+ continueGame(g,choice==='add',now,upgrade);return true}
 function runQueued(g,now=Date.now()){if(gameRuleset(g)<10)return;for(let i=0;i<g.players.length&&g.phase==='questions'&&!g.pending;i++){let actor=current(g),value=g.queuedQuestions?.[actor];if(!value)break;delete g.queuedQuestions[actor];if(!repeatAllowed(g)&&g.events.some(e=>e.kind==='question'&&e.q===value))break;try{act(g,actor,'question',value,now)}catch{break}}}
 function expire(g,now=Date.now()){
  if(gameRuleset(g)>=10&&g.phase==='finished'&&g.replayVote&&!g.replayVote.closed){let due=g.replayVote.deadline&&now>=g.replayVote.deadline;if(due){let changed=resolveReplay(g,now);return changed||!!g.replayVote?.closed}}
@@ -3304,10 +3747,10 @@ function botMove(g,difficulty='Medium',actor=current(g)){
 function publicGame(g,actor=null,clientRules=9){
  if(clientRules<4&&gameRuleset(g)<4){const {target,...rest}=g;return {...rest,offer:g.phase==='pool'?g.offer:[],...(g.phase==='finished'?{answer:target}:{})}}
  const {target,pool,poolPlan,customTarget,offer:oldOffer,poolAuthors,queuedQuestions,...rest}=g;let p=poolPlan?.[actor];
- return {...rest,queuedQuestion:queuedQuestions?.[actor]||null,hasCustomTarget:!!(g.customEntry||wordFor(g,target)?.tags.includes('custom')),...(gameRuleset(g)>=10&&g.phase==='finished'?{answerContributor:poolAuthors?.[target]||null}:{}),...(p&&gameRuleset(g)>=10?{nextOffers:p.nextOffers||[]}:{}),poolCount:pool.length,events:g.events.map(e=>{if(e.kind!=='contribution')return e;const {word,...safe}=e;return safe}),offer:g.phase==='pool'?(poolPlan?p?.offer||[]:current(g)===actor?oldOffer:[]):[],...(poolPlan?{deadline:p?.deadline??null,myRemaining:p?.remaining??0,myTotal:p?.total??0,myDone:p?.done??0,poolPlayers:g.players.map(id=>{let {remaining,total,done,deadline,votes}=poolPlan[id];return {id,remaining,total,done,deadline,votes}})}:{}),...(g.phase==='finished'?{answer:target}:g.phase==='questions'&&g.answerGiver===actor?{secret:target}:{})};
+ return {...rest,...(clientRules>=14?{replayModeVersion:14}:{}),queuedQuestion:queuedQuestions?.[actor]||null,hasCustomTarget:!!(g.customEntry||wordFor(g,target)?.tags.includes('custom')),...(gameRuleset(g)>=10&&g.phase==='finished'?{answerContributor:poolAuthors?.[target]||null}:{}),...(p&&gameRuleset(g)>=10?{nextOffers:p.nextOffers||[]}:{}),poolCount:pool.length,events:g.events.map(e=>{if(e.kind!=='contribution')return e;const {word,...safe}=e;return safe}),offer:g.phase==='pool'?(poolPlan?p?.offer||[]:current(g)===actor?oldOffer:[]):[],...(poolPlan?{deadline:p?.deadline??null,myRemaining:p?.remaining??0,myTotal:p?.total??0,myDone:p?.done??0,poolPlayers:g.players.map(id=>{let {remaining,total,done,deadline,votes}=poolPlan[id];return {id,remaining,total,done,deadline,votes}})}:{}),...(g.phase==='finished'?{answer:target}:g.phase==='questions'&&g.answerGiver===actor?{secret:target}:{})};
 }
 
-const VERSION='0.16';
+const VERSION='0.17';
 const API='https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/family';
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3469,9 +3912,9 @@ function questionPanel(g){let yours=activeActor(g)===me(),joined=g.players.inclu
   if(mode==='online'||!g.pending)actionView+=skipControl(g);
   if(canQueueQuestion(g)){let q=g.queuedQuestion||g.queuedQuestions?.[me()];actionView+='<div class="queue-area"><div class="queue-heading"><div><h3>Prepare your next question</h3><p>Not your turn yet. Queued questions are asked automatically on your next turn.</p></div></div>'+(q?'<div class="queued-question"><div><small>QUEUED FOR YOUR NEXT TURN</small><strong>'+esc(questionLabel(q))+'</strong></div>'+btn('Cancel','queueQuestion','small ghost','')+'</div>':'')+questionPicker(g)+'</div>'}
  }
- return '<section class="panel play-panel stack"><div class="action-status"><h2>'+(answerer?'Answer the questions':f?(f.actor===me()?'Your move':esc(personName(f.actor).replace(' · Bot',''))+'’s move'):yours?'Your turn':'Waiting for a move')+'</h2>'+timerHTML(g)+'</div>'+questionProgress(g)+'<div class="free-clue">Indeterminate answers don’t use a question.</div>'+actionView+'</section>'}
+ return '<section class="panel play-panel stack"><div class="action-status"><h2>'+(answerer?'Answer the questions':f?(f.actor===me()?'Your move':esc(personName(f.actor).replace(' · Bot',''))+'’s move'):yours?'Your turn':'Waiting for a move')+'</h2>'+timerHTML(g)+'</div>'+questionProgress(g)+actionView+'</section>'}
 function moveText(action,value){return action==='guess'?'Is it '+wName(value)+'?':questionLabel(value)}
-function reactionPeople(e){if(!e)return [];let ids=[...new Set([...Object.keys(e.ratings||{}),...Object.keys(e.reactions||{})])];return ids.map(id=>({id,rating:e.ratings?.[id],emojis:e.reactions?.[id]||[]})).filter(x=>x.rating||x.emojis.length)}
+function reactionPeople(e){if(!e)return [];let ids=[...new Set([...Object.keys(e.ratings||{}),...Object.keys(e.reactions||{})])];return ids.map(id=>({id,rating:e.ratings?.[id],emojis:(e.reactions?.[id]||[]).filter(emoji=>emoji!=='❤️')})).filter(x=>x.rating||x.emojis.length)}
 function peopleChips(e){return reactionPeople(e).map(({id,rating,emojis})=>'<span class="stage-reaction '+(reactionHighlight.get(e.id)>Date.now()?'reaction-fresh':'')+'">'+avatar(id)+'<span>'+esc(id===me()?'You':personName(id).replace(' · Bot',''))+'</span><span class="reaction-icons">'+(rating?(rating==='like'?'👍':'👎'):'')+emojis.map(esc).join('')+'</span></span>').join('')}
 function stageReactions(e){let chips=peopleChips(e);return chips?'<div class="stage-reactions">'+chips+'</div>':''}
 function feedReactions(e){let chips=peopleChips(e);return chips?'<div class="feed-people" aria-label="Players who reacted">'+chips+'</div>':''}
@@ -3480,7 +3923,7 @@ function noteReactions(g,old=null){if(reactionDiff(g,old)&&!document.hidden&&!tu
 
 
 function stageHTML(f){let e=f.event,answer=e?answerText(e.answer,e.kind==='guess'):'';if(f.stage==='skipped')return '<div class="turn-stage motion-answered"><div class="stage-person">'+avatar(f.actor)+'<strong>'+esc(personName(f.actor))+'</strong></div><h2>'+esc(f.text)+'</h2><p>No question used.</p></div>';
- return '<div class="turn-stage motion-'+attr(f.stage)+'" data-stage="'+attr(f.stage)+'"><div class="stage-person">'+avatar(f.actor)+'<strong>'+esc(personName(f.actor))+'</strong><span class="stage-label">'+(f.stage==='thinking'?'THINKING':f.stage==='asking'?'QUESTION':'ANSWER')+'</span></div>'+(f.stage==='thinking'?'<h2>Thinking of a question</h2><div class="thinking-dots"><i></i><i></i><i></i></div>':'<h2 class="stage-question">'+esc(f.text)+'</h2>'+(e?'<div class="answer-reveal '+answerClass(e.answer)+'">'+answer+'</div>'+(e.answer===null?'<span class="free-answer">No question used</span>':'')+(e.context?'<p class="answer-note">'+esc(e.context)+'</p>':'')+(e.answeredByComputer?'<span class="computer-answer-note">Computer answered'+(e.voters?.length?' · Voted: '+e.voters.map(id=>esc(personName(id))).join(', '):'')+'</span>':'')+stageReactions(e):'<div class="answer-placeholder">Waiting for answer<span class="thinking-inline">…</span></div>'))+'</div>'}
+ return '<div class="turn-stage motion-'+attr(f.stage)+'" data-stage="'+attr(f.stage)+'"><div class="stage-person">'+avatar(f.actor)+'<strong>'+esc(personName(f.actor))+'</strong><span class="stage-label">'+(f.stage==='thinking'?'THINKING':f.stage==='asking'?'QUESTION':'ANSWER')+'</span></div>'+(f.stage==='thinking'?'<h2>Thinking of a question</h2><div class="thinking-dots"><i></i><i></i><i></i></div>':'<h2 class="stage-question">'+esc(f.text)+'</h2>'+(e?'<div class="answer-reveal '+answerClass(e.answer)+'">'+answer+'</div>'+(e.answer===null?'<span class="free-answer free-answer-explanation">Indeterminate answers don’t use a question.</span>':'')+(e.context?'<p class="answer-note">'+esc(e.context)+'</p>':'')+(e.answeredByComputer?'<span class="computer-answer-note">Computer answered'+(e.voters?.length?' · Voted: '+e.voters.map(id=>esc(personName(id))).join(', '):'')+'</span>':'')+stageReactions(e):'<div class="answer-placeholder">Waiting for answer<span class="thinking-inline">…</span></div>'))+'</div>'}
 function factPanel(g){let facts=visibleEvents(g).filter(e=>e.kind==='question'||e.kind==='guess'&&e.answer===false).slice().reverse().map(e=>({answer:e.answer,text:e.kind==='guess'?'Is it '+wName(e.word)+'?':questionLabel(e.q),context:e.context}));let row=e=>'<div class="fact"><span class="answer '+answerClass(e.answer)+'">'+answerText(e.answer)+'</span><span>'+esc(e.text)+(e.context?'<small class="fact-context">'+esc(e.context)+'</small>':'')+'</span></div>';return '<section class="panel knowledge-panel"><div class="panel-heading"><h2>Knowledge Summary</h2><span class="muted">'+facts.length+(facts.length===1?' clue':' clues')+'</span></div>'+(facts.length?'<div class="facts">'+facts.map(row).join('')+'</div>':'<p class="muted empty-clues">Answers will appear here.</p>')+'</section>'}
 function reactionButton(icon,action,value,selected,label,count){return '<div class="reaction-control '+(selected?'reaction-selected':'')+'"><span class="reaction-count" aria-hidden="true">'+(count||'')+'</span><button type="button" data-action="'+action+'" data-value="'+attr(value)+'" class="'+(selected?'mine':'')+'" aria-pressed="'+!!selected+'" aria-label="'+attr(label+', '+count)+'">'+icon+'</button></div>'}
 function reactHTML(g,e){if(!g.players.includes(me())||mode==='tutorial')return '';let rs=e.reactions||{};return '<div class="react answer-reactions">'+ANSWER_REACTIONS.map(emoji=>reactionButton(emoji,'react',e.id+'|'+emoji,rs[me()]?.includes(emoji),'React '+emoji,Object.values(rs).filter(arr=>arr.includes(emoji)).length)).join('')+'</div>'}
@@ -3490,7 +3933,7 @@ function feedItem(g,e){if(e.kind==='system')return '<div class="feed-item system
 function visibleEvents(g){if(mode!=='online'||!turnFX&&!onlineQueue.length)return g.events;let ids=new Set(onlineQueue.filter(e=>e.replayRound===g.round).map(e=>e.id));if(turnFX?.stage==='asking'&&turnFX.replayRound===g.round)ids.add(turnFX.pendingId);return g.events.filter(e=>!ids.has(e.id))}
 
 function feedPanel(g){let recent=visibleEvents(g).filter(e=>e.kind!=='contribution').slice().reverse();return '<section class="panel feed-panel"><div class="panel-heading"><h2>Game Feed</h2></div><div class="feed">'+(recent.length?recent.slice(0,3).map(e=>feedItem(g,e)).join(''):'<p class="muted empty-clues">Nothing yet.</p>')+(recent.length>3?'<details class="older-feed"><summary>Earlier activity ('+(recent.length-3)+')</summary><div class="feed-older">'+recent.slice(3).map(e=>feedItem(g,e)).join('')+'</div></details>':'')+'</div></section>'}
-function replayPanel(g){let ballot=g.replayVote;if(!ballot||ballot.closed)return '<p class="muted">Replay voting is closed.</p>';let opts=[['again','Play Again'],['add','Add 100 Words to Word Pool and Play Again'],['random','Play Again with Random Word']].filter(([id])=>replayChoices(g).includes(id));return '<div class="replay-ballot stack"><div class="row between"><h2>Play again?</h2>'+(ballot.deadline?'<span class="time" id="timer" data-deadline="'+ballot.deadline+'">'+clock(ballot.deadline-now())+'</span>':'')+'</div><p>'+Object.keys(ballot.votes).length+' / '+g.players.length+' voted</p>'+opts.map(([id,label])=>{let voters=Object.keys(ballot.votes).filter(k=>ballot.votes[k]===id);return '<div>'+btn(esc(label)+(voters.length?' · '+voters.length:''),'replayVote',ballot.votes[me()]===id?'primary block':'secondary block',id)+(voters.length?'<small class="voter-names">'+voters.map(k=>esc(personName(k))).join(', ')+'</small>':'')+'</div>'}).join('')+'</div>'}
+function replayPanel(g){let ballot=g.replayVote;if(!ballot||ballot.closed)return '<p class="muted">Replay voting is closed.</p>';let opts=[['again',g.humanChooses?'Play Again and a Human Chooses the Word':'Play Again'],['add','Add 100 Words to Word Pool and Play Again'],['random',g.humanChooses?'Play Again with a Random Word (Computer Chooses)':'Play Again with Random Word'],['human','Play Again and a Human Chooses the Word'],['pool','Play Again with a Word Pool (Computer Chooses)']].filter(([id])=>replayChoices(g).includes(id));return '<div class="replay-ballot stack"><div class="row between"><h2>Play again?</h2>'+(ballot.deadline?'<span class="time" id="timer" data-deadline="'+ballot.deadline+'">'+clock(ballot.deadline-now())+'</span>':'')+'</div><p>'+Object.keys(ballot.votes).length+' / '+g.players.length+' voted</p>'+opts.map(([id,label])=>{let voters=Object.keys(ballot.votes).filter(k=>ballot.votes[k]===id);return '<div>'+btn(esc(label)+(voters.length?' · '+voters.length:''),'replayVote',ballot.votes[me()]===id?'primary block':'secondary block',id)+(voters.length?'<small class="voter-names">'+voters.map(k=>esc(personName(k))).join(', ')+'</small>':'')+'</div>'}).join('')+'</div>'}
 function resultPanel(g){if(g.ruleset>=10){let author=g.answerContributor||g.poolAuthors?.[g.target];return '<section class="panel stack"><div class="round-result '+(g.outcome==='win'?'':'loss')+'"><div class="result-icon">'+(g.outcome==='win'?'✦':'?')+'</div><h2>'+(g.outcome==='win'?'Mystery solved!':'Out of questions')+'</h2><div class="answer-word">'+esc(wName(g.answer??g.target))+'</div>'+(author?'<div class="word-author">'+avatar(author)+'<span>Added by '+esc(personName(author))+'</span></div>':'')+'<p>'+g.questions+' / 20 questions used</p></div>'+(g.players.includes(me())?replayPanel(g):'')+btn(mode==='online'?'Back to Family Lobby':'Main Menu',mode==='online'?'lobby':'home','secondary block')+'</section>'}let won=g.outcome==='win',participated=g.players.includes(me());return '<section class="panel stack"><div class="round-result '+(won?'':'loss')+'"><div class="result-icon">'+(won?'✦':'?')+'</div><h2>'+ (won?'Mystery solved!':'Out of questions')+'</h2><div class="answer-word">'+esc(wName(g.answer??g.target))+'</div><p>'+g.questions+' / 20 questions used</p></div>'+(mode==='tutorial'?btn('Finish Tutorial','home','primary block'):participated?btn(g.settings.random||!poolCount(g)?'Play Another Round':'Play Again — Same Word Pool','continue','primary block','false')+(!g.settings.random&&poolCount(g)>0&&poolCount(g)<eligible(g.settings.child).length?btn('Add '+Math.min(25,eligible(g.settings.child).length-poolCount(g))+' Words & Play Again','continue','orange block','true'):''):'')+(mode==='online'&&g.answerGiver===me()&&g.ruleset<9?'<form class="custom-next field" data-form="custom-next"><label class="input-label" for="next-custom">Or choose a new secret word</label><input id="next-custom" required maxlength="48" autocomplete="off" placeholder="Enter a word or short phrase"><button class="button secondary block" type="submit">Play with Custom Word</button></form>':'')+(mode==='online'?btn('Back to Family Lobby','lobby','secondary block'):mode==='tutorial'?'':btn('Main Menu','home','secondary block'))+'</section>'}
 const guidePages=[
  {title:'Find the mystery word',body:'Your whole family shares 20 questions to figure out one hidden word.',visual:()=>'<div class="guide-mystery"><div class="mystery-tile">?</div><div><strong>20 questions</strong><p>One shared limit for everyone.</p></div></div>',points:['Ask a question or make a guess on your turn.','A wrong guess uses one question. A correct guess wins the round.']},
@@ -3510,7 +3953,7 @@ function gameScreen(){let g=game();if(!g)return title('Game','','lobby')+'<div c
 function render(){let feedOpen=$('.older-feed')?.open;let focused=document.activeElement,focusId=focused?.id,selection=['guess-search','branch-filter','question-search','secret-search','custom-secret','answer-context','custom-question'].includes(focusId)?focused.selectionStart:null;let prevScroll=$('.feed')?.scrollTop||0;let views={home,start:startForm,join:joinForm,invite:inviteForm,current:currentGames,lobby:lobbyScreen,setup:setupForm,bots:botForm,'tutorial-intro':tutorialIntro,game:gameScreen};app.innerHTML=(views[screen]||home)();document.body?.classList.toggle('home-screen',screen==='home');app.classList.toggle('loading',busy);$('.top').classList.toggle('home-top',screen==='home');$('.top-right [data-action="home"]').classList.toggle('hide',screen==='home');let f=$('.feed');if(f)f.scrollTop=prevScroll;if(feedOpen&&$('.older-feed'))$('.older-feed').open=true;if(['guess-search','branch-filter','question-search','secret-search','custom-secret','answer-context','custom-question'].includes(focusId)&&$('#'+focusId)){let input=$('#'+focusId);input.focus({preventScroll:true});try{input.setSelectionRange(selection,selection)}catch{}}renderModal();showTurnAnimation()}
 function renderModal(){$('#modal').innerHTML=modal?'<div class="dialog-backdrop" data-action="close-modal"><section class="dialog panel stack" role="dialog" aria-modal="true" aria-label="'+attr(modal.title)+'"><h2>'+esc(modal.title)+'</h2><p>'+esc(modal.text)+'</p><div class="row modal-actions">'+btn('Cancel','close-modal','secondary block')+btn(modal.kind==='end-game'?'End Game':modal.host?'End Lobby':'Remove','confirm-remove','danger block')+'</div></section></div>':''}
 function clearPicker(){path=[];pathHistory=[];tab='ask';guessSearch='';guessChoice='';branchFilter='';questionSearchOpen=false;questionSearch='';questionSearchChoice='';customQuestionDraft='';customQuestionOpen=false}
-async function api(action,extra={},s=session){const body={action,ruleset:13,code:s?.code,token:s?.token,...extra};const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',credentials:'omit',signal:globalThis.AbortSignal?.timeout?AbortSignal.timeout(12000):undefined});let data;try{data=await res.json()}catch{throw Error('The online service could not respond. Try again.')};if(!res.ok)throw Object.assign(Error(data.error||'Online service unavailable.'),{status:res.status});if(data.serverTime)serverOffset=data.serverTime-Date.now();return data}
+async function api(action,extra={},s=session){const body={action,ruleset:14,code:s?.code,token:s?.token,...extra};const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',credentials:'omit',signal:globalThis.AbortSignal?.timeout?AbortSignal.timeout(12000):undefined});let data;try{data=await res.json()}catch{throw Error('The online service could not respond. Try again.')};if(!res.ok)throw Object.assign(Error(data.error||'Online service unavailable.'),{status:res.status});if(data.serverTime)serverOffset=data.serverTime-Date.now();return data}
 async function onlineTask(fn){if(busy)return;busy=true;error='';app.classList.add('loading');try{await fn()}catch(e){error=e.message==='Failed to fetch'?'Could not connect. Check your internet connection and try again.':e.message;render()}finally{busy=false;app.classList.remove('loading');render()}}
 async function createLobby(settings,name,avatar='panda',role={},familyName='Family'){let s={token:token(),name,avatar,familyName};let l=await api('createLobby',{name,avatar,familyName},s);session=sessionDetails({...s,code:l.code},l);persistSession(session);lobby=l;mode='online';invite='';screen='lobby';await api('createGame',{gameId:uid(),settings,...role},session);lobby=await api('lobby');updateSessionBadge(lobby);nav('lobby')}
 async function joinLobby(name,code,avatar='panda'){code=code.trim().toUpperCase().replace(/[\s-]/g,'');joinCode=code;if(!/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/.test(code))throw Error('Enter a valid six-character game code.');let s=knownSession(code)||{token:token(),code,name};let l=await api('joinLobby',{name,avatar},s);session=sessionDetails({...s,avatar},l);persistSession(session);lobby=l;mode='online';invite='';nav('lobby')}
@@ -3552,9 +3995,9 @@ function nextOnlineMove(){if(screen!=='game'||mode!=='online')return;if(document
 }
 function skipRecap(){if(!recap)return;clearTimeout(onlineFxTimer);for(let e of onlineQueue.filter(e=>e.recapMove))markEvent(game(),e,e.replayRound);if(turnFX?.event)markEvent(game(),turnFX.event,turnFX.replayRound);else if(turnFX?.pendingId){let r=(game().recaps||[]).find(x=>x.round===turnFX.replayRound);let e=(r?.events||game().events).find(e=>e.id===turnFX.pendingId);if(e)markEvent(game(),e,turnFX.replayRound)}onlineQueue=onlineQueue.filter(e=>!e.recapMove);turnFX=null;recap=null;onlineDeferred=null;document.querySelectorAll?.('.recap-animation').forEach(el=>el.remove());nextOnlineMove()}
 
-async function updateGame(action,value){await onlineTask(async()=>{let g=game(),oldTurn=g.turn,oldPhase=g.phase,oldRound=g.round;try{view=await api(action,{gameId:g.id,revision:view.revision,value,round:g.round,...(['vote','computerVote','question','guess','answer'].includes(action)&&g.phase==='questions'?{turnKey:voteTurnKey(g)}:{})})}catch(e){if(e.status===410){await refreshLobby();return}if(e.status===409){view=await api('getGame',{gameId:g.id});playOnlineMoves(g,view.game);throw e}throw e}if(['react','rateQuestion'].includes(action))reactionHighlight.set(value.id,Date.now()+2400);if(!['react','rateQuestion','queueQuestion','vote','computerVote'].includes(action)&&(view.game.turn!==oldTurn||view.game.phase!==oldPhase||view.game.round!==oldRound||action==='question'||action==='guess'||action==='answer'))clearPicker();if(action==='queueQuestion'){customQuestionDraft='';customQuestionOpen=false;if(view.game.phase!==oldPhase||view.game.round!==oldRound||view.game.events.length>g.events.length||view.game.pending?.value!==g.pending?.value)clearPicker()}if(view.game.round!==oldRound||view.game.phase!==oldPhase)clearPicker();playOnlineMoves(g,view.game)})}
+async function updateGame(action,value){await onlineTask(async()=>{let g=game(),oldTurn=g.turn,oldPhase=g.phase,oldRound=g.round;try{view=await api(action,{gameId:g.id,revision:view.revision,value,round:g.round,...(['vote','computerVote','question','guess','answer'].includes(action)&&g.phase==='questions'?{turnKey:voteTurnKey(g)}:{})})}catch(e){if(e.status===410){await refreshLobby();return}if(e.status===409){view=await api('getGame',{gameId:g.id});playOnlineMoves(g,view.game);throw e}throw e}if(['react','rateQuestion'].includes(action))reactionHighlight.set(value.id,Date.now()+2400);if(!['react','rateQuestion','queueQuestion','vote','computerVote'].includes(action)&&(view.game.turn!==oldTurn||view.game.phase!==oldPhase||view.game.round!==oldRound||action==='question'||action==='guess'||action==='answer'))clearPicker();if(action==='queueQuestion'){customQuestionDraft='';customQuestionOpen=false;if(view.game.phase!==oldPhase||view.game.round!==oldRound||view.game.events.length>g.events.length||view.game.pending?.value!==g.pending?.value)clearPicker()}if(view.game.round!==oldRound){answererPick='';secretDraft='';customDraft=''}if(view.game.round!==oldRound||view.game.phase!==oldPhase)clearPicker();playOnlineMoves(g,view.game)})}
 function saveLocal(){if(mode==='bot'&&local?.game)storage.set(BK,[local,...botSaves().filter(s=>s.game.id!==local.game.id)])}
-function botStart(settings,num,difficulty,answerGiver=false,custom='',name='Player',avatar='panda'){if(custom)throw Error('Custom words are not available with bots.');let meId='human',names=['Robin','Morgan','Charlie','Alex','Jamie'],icons=['fox','owl','penguin','frog','bunny'];local={me:meId,members:[{id:meId,name,avatar},...Array.from({length:num},(_,i)=>({id:'bot'+i,name:names[i]+' · Bot',avatar:icons[i]}))],difficulty,game:null,pending:null};let ids=local.members.map(m=>m.id),g=newGame(uid(),'Play with Bots',ids,settings,meId);g.ruleset=13;if(answerGiver){g.answerGiver=meId;g.humanChooses=true;g.settings.random=false;g.goal=0}local.game=g;mode='bot';turnFX=null;begin(g);saveLocal();clearPicker();nav('game')}
+function botStart(settings,num,difficulty,answerGiver=false,custom='',name='Player',avatar='panda'){if(custom)throw Error('Custom words are not available with bots.');let meId='human',names=['Robin','Morgan','Charlie','Alex','Jamie'],icons=['fox','owl','penguin','frog','bunny'];local={me:meId,members:[{id:meId,name,avatar},...Array.from({length:num},(_,i)=>({id:'bot'+i,name:names[i]+' · Bot',avatar:icons[i]}))],difficulty,game:null,pending:null};let ids=local.members.map(m=>m.id),g=newGame(uid(),'Play with Bots',ids,settings,meId);g.ruleset=14;if(answerGiver){g.answerGiver=meId;g.humanChooses=true;g.settings.random=false;g.goal=0}local.game=g;mode='bot';turnFX=null;begin(g);saveLocal();clearPicker();nav('game')}
 function tutorialStart(){tutorialPage=0;mode='tutorial';nav('tutorial-intro')}
 function tutorialPractice(){let meId='human';local={me:meId,members:[{id:meId,name:'You',avatar:'panda'},{id:'guide',name:'Robin',avatar:'fox'}],difficulty:'Easy',game:newGame('tutorial','Practice Round',[meId,'guide'],{random:false,child:true,time:0},meId)};mode='tutorial';tutorialStep=0;let g=local.game;g.pool=['penguin','cat','orange','bicycle'].filter(id=>V7_WORD_BY_ID[id]);g.goal=g.pool.length+1;begin(g);g.poolPlan[meId].offer=['microwave','apple','baseball'].filter(id=>V7_WORD_BY_ID[id]);if(g.poolPlan[meId].offer.length!==3)ensureOffers(g,Date.now());clearPicker();nav('game')}
 function tutorialLater(ms,epoch,fn){botTimer=setTimeout(()=>{if(screen==='game'&&mode==='tutorial'&&botEpoch===epoch)fn()},ms)}
@@ -3563,10 +4006,11 @@ function tutorialGuideMove(){let g=game(),epoch=++botEpoch,actor='guide';turnFX=
  let qs=questionSet(7,true),asked=new Set(g.events.filter(e=>e.kind==='question').map(e=>e.q)),q=['Can it fly?','Is it a bird?','Does it have feathers?','Is it found in water?'].map(t=>qs.find(q=>q.question===t&&!asked.has(q.id))).find(Boolean)||qs.find(q=>!asked.has(q.id));
  turnFX={actor,stage:'asking',text:q.question};render();tutorialLater(2750,epoch,()=>{let before=g.events.length;act(g,actor,'question',q.id);let e=g.events.slice(before).find(e=>e.kind==='question');tutorialReveal(g,e,actor)})
 })}
-function localAction(action,value){let g=game();try{let previous=g.events.length,translated=action;
+function localAction(action,value){let g=game();try{let previous=g.events.length,oldRound=g.round,translated=action;
  if(action==='continueCustom')throw Error('Custom words are not available with bots.');
- if(action==='continue'){local.pending=null;turnFX=null;let next=JSON.parse(JSON.stringify(g));continueGame(next,value,Date.now(),13);local.game=next;g=next}
+ if(action==='continue'){local.pending=null;turnFX=null;let next=JSON.parse(JSON.stringify(g));continueGame(next,value,Date.now(),14);local.game=next;g=next}
  else {if(action==='replayVote'){for(let id of g.players.filter(id=>id!==me()))if(g.phase==='finished')act(g,id,action,value,Date.now());}act(g,me(),action,value,Date.now());}if(['react','rateQuestion'].includes(action))reactionHighlight.set(value.id,Date.now()+2400);
+ if(g.round!==oldRound){secretDraft='';customDraft='';answererPick='';local.pending=null;turnFX=null;}
  if(mode==='tutorial'){if(action==='contribute'){g.target='penguin';tutorialStep=1}else if(action==='question')tutorialStep=Math.min(3,tutorialStep+1)}
  if(!['react','rateQuestion','vote','queueQuestion'].includes(action))clearPicker();if(action==='queueQuestion'){customQuestionDraft='';customQuestionOpen=false;}saveLocal();render();
  if(mode==='tutorial'&&['question','guess'].includes(action)){let e=g.events.slice(previous).find(x=>x.kind==='question'||x.kind==='guess');if(e){tutorialReveal(g,e,me());return}}
@@ -3618,7 +4062,7 @@ function handleButton(a,v){let g=game();switch(a){
  case 'tutorial-prev':tutorialPage=Math.max(0,tutorialPage-1);render();break;
  case 'tutorial-next':if(tutorialPage===guidePages.length-1)tutorialPractice();else{tutorialPage++;render()}break;
  case 'resume':onlineTask(()=>resumeLobby(v));break;
- case 'resume-bot':local=botSaves().find(s=>s.game.id===v)||(!v?botSaves()[0]:null);if(local?.game){mode='bot';local.game.nextRuleset=13;if(local.game.ruleset===10)local.game.ruleset=11;else if(local.game.ruleset<10)local.game.questionRules=11;if(expire(local.game))local.pending=null;saveLocal();clearPicker();nav('game')}break;
+ case 'resume-bot':local=botSaves().find(s=>s.game.id===v)||(!v?botSaves()[0]:null);if(local?.game){mode='bot';local.game.nextRuleset=14;if(local.game.ruleset===10)local.game.ruleset=11;else if(local.game.ruleset<10)local.game.questionRules=11;if(expire(local.game))local.pending=null;saveLocal();clearPicker();nav('game')}break;
  case 'remove-lobby':requestRemoveLobby(v);break;
  case 'remove-bot':modal={kind:'bot',id:v,title:'Remove this bot game?',text:'Its saved progress will be deleted.'};renderModal();break;
  case 'confirm-remove':confirmRemove();break;
@@ -3669,7 +4113,7 @@ setInterval(()=>{let t=$('#timer'),g=game();if(t)t.textContent=clock(Number(t.da
 let polling=false;
 async function poll(){if(polling||busy||poolFlushing||mode!=='online'||!session||!['lobby','game'].includes(screen))return;polling=true;let guard=pollToken;try{
  if(screen==='lobby'){let l=await api('lobby');if(guard===pollToken&&!busy&&(JSON.stringify(l.games)!==JSON.stringify(lobby?.games)||JSON.stringify(l.members)!==JSON.stringify(lobby?.members)||l.familyName!==lobby?.familyName)){lobby=l;updateSessionBadge(l);render()}}
- else if(view?.game){let id=view.game.id,v=await api('getGame',{gameId:id});if(guard===pollToken&&!busy&&!poolFlushing&&view.game.id===id&&(v.revision>view.revision||v.game.phase==='waiting'&&JSON.stringify(v.members)!==JSON.stringify(view.members))){let changed=v.game.turn!==view.game.turn||v.game.phase!==view.game.phase||v.game.round!==view.game.round||activeActor(v.game)!==activeActor(view.game);let old=view.game;view=v;if(changed&&(old.phase!==v.game.phase||old.round!==v.game.round))clearPicker();playOnlineMoves(old,v.game);render()}}
+ else if(view?.game){let id=view.game.id,v=await api('getGame',{gameId:id});if(guard===pollToken&&!busy&&!poolFlushing&&view.game.id===id&&(v.revision>view.revision||v.game.phase==='waiting'&&JSON.stringify(v.members)!==JSON.stringify(view.members))){let changed=v.game.turn!==view.game.turn||v.game.phase!==view.game.phase||v.game.round!==view.game.round||activeActor(v.game)!==activeActor(view.game);let old=view.game;view=v;if(old.round!==v.game.round){answererPick='';secretDraft='';customDraft=''}if(changed&&(old.phase!==v.game.phase||old.round!==v.game.round))clearPicker();playOnlineMoves(old,v.game);render()}}
  }catch(e){if(guard===pollToken&&e.status===410){refreshLobby()}else if(guard===pollToken&&[403,404].includes(e.status)){forgetSession(session.code);session=null;lobby=null;view=null;nav('current');toast('This Family Lobby is no longer available.')}}finally{polling=false}}
 setInterval(poll,6500);setInterval(()=>{if(['home','current'].includes(screen))refreshCurrentGames()},20000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(screen==='game'&&mode==='online'&&onlineDeferred){clearTimeout(onlineFxTimer);onlinePaused=true}return}if(onlinePaused&&onlineDeferred&&screen==='game'&&mode==='online'){let fn=onlineDeferred;onlinePaused=false;onlineLater(fn,recap?.intro?2200:turnFX?.stage==='asking'?3700:4400)}poll();if(['home','current'].includes(screen))refreshCurrentGames()});
