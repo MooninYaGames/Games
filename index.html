@@ -1156,11 +1156,11 @@ body.gold-route .gold-route-bar{display:flex;align-items:center;justify-content:
 body.gold-route .gold-route-bar .game-back-link{margin:0;padding:5px 0;color:#ffe3a5;font-size:.8rem}
 body.gold-route #gold-iframe{display:block;border:0;width:100%;height:0;min-height:0;flex:1 1 0;background:#211b16}
 </style>
-<style id="hmr-tag-visibility">
-.games-hub .hmr-tile .tile-art{min-height:0}
-.games-hub .hmr-tile{padding-top:187px}
-.games-hub .hmr-tile .tile-bottom{position:relative;z-index:1}
-@media(max-width:650px){.games-hub .hmr-tile{padding-top:153px}}
+<style id="catalog-thumbnail-layout">
+.games-hub .game-tile{--catalog-thumb-height:177px;padding-top:0;justify-content:flex-start}
+.games-hub .game-tile>.tile-art{position:relative;top:auto;left:auto;right:auto;height:var(--catalog-thumb-height);min-height:0;flex:0 0 var(--catalog-thumb-height);margin:0 -24px 10px}
+.games-hub .game-tile>.tile-bottom,.games-hub .game-tile>h3,.games-hub .game-tile>p{flex-shrink:0}
+@media(max-width:650px){.games-hub .game-tile{--catalog-thumb-height:143px}}
 </style>
 </head>
 <body>
