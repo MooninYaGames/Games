@@ -276,8 +276,9 @@ button.primary:hover:not(:disabled){background:linear-gradient(110deg,#f9e4ae,#e
  .drawer-resize:focus-visible{outline:2px solid #f3d49b;border-radius:5px}
 }
 @media(max-width:800px) and (max-height:650px){.side:not(.closed){height:var(--drawer-height,90%)}}
+.action-card h3{font-size:15px;line-height:1.22;min-width:0}.order-people{max-height:220px;overflow:auto;padding:2px}.order-people .itembutton{min-height:44px}.order-people .itembutton.selected{border-color:#d9c18a;background:#33483b}.order-people .itembutton small{white-space:normal}.action-card .split{gap:10px}.action-card .mini{flex:none}#orderCount{min-width:0;flex:1}
 </style></head><body>
-<div id="menu" class="menu"><canvas id="menuCanvas" aria-hidden="true"></canvas><div class="menu-inner"><div><h1>Societal<br><em>Evolution</em></h1></div><div class="menu-actions" id="menuActions"></div></div><div class="ver">VERSION 0.13</div></div>
+<div id="menu" class="menu"><canvas id="menuCanvas" aria-hidden="true"></canvas><div class="menu-inner"><div><h1>Societal<br><em>Evolution</em></h1></div><div class="menu-actions" id="menuActions"></div></div><div class="ver">VERSION 0.16</div></div>
 <div id="app" class="app hidden">
 <header class="top">
   <div class="worldtitle"><button class="icon ghost" id="menuBtn" aria-label="Main menu">‹</button><div style="min-width:0"><div class="label" id="modeLabel"></div><h1><button id="worldTitle" class="society-name" type="button" title="Society details"></button></h1></div></div>
@@ -303,7 +304,7 @@ button.primary:hover:not(:disabled){background:linear-gradient(110deg,#f9e4ae,#e
 <div id="modalback" class="modalback hidden"><div class="modal" id="modal"></div></div><div id="toast" class="toast hidden"></div>
 <script>
 /* Societal Evolution — deterministic, dependency-free agent simulation */
-const VERSION='0.13', SIMULATION_VERSION='0.13', MONTHS_PER_TURN=3, MAX_CITIZEN_RECORDS=1200, MAX_STIMULUS_EFFECTS=5, EFFECT_LIMIT=100;
+const VERSION='0.16', SIMULATION_VERSION='0.16', MONTHS_PER_TURN=3, MAX_CITIZEN_RECORDS=1200, MAX_STIMULUS_EFFECTS=5, EFFECT_LIMIT=100;
 const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v)), avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0;
 const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n), pct=n=>Math.round(n)+'%';
 const pick=(w,a)=>a[Math.floor(rnd(w)*a.length)];
@@ -325,7 +326,30 @@ const makes={};
    simulation rules rather than claims about every real-world government. */
 const SYSTEMS=['Representative Democracy','Socialist Democracy','Communist','Anarcho-Capitalist'];
 const ECONOMIES=['Market Economy','Mixed Economy','Command Economy'];
-const SYSTEM_INFO=['Multiparty elections and legislative votes.','Multiparty elections with stronger social services and worker influence.','Party-led Parliament, restricted electoral competition and presidential veto power.','Private governance; no general taxation or coercive central executive.'];
+const SYSTEM_INFO=['Multiparty elections and legislative votes.','Multiparty elections with stronger social services and worker influence.','The Party Secretary leads the state and may veto Politburo decisions. Broad enforcement orders do not need a vote.','The First Proprietor operates through private influence. The Contract Council votes on constitutional and economic reforms; there is no state executive authority.'];
+const GOVERNMENT_TITLES=[
+ {leader:'President',assembly:'Parliament',member:'representative',office:'presidency'},
+ {leader:'President',assembly:'Parliament',member:'representative',office:'presidency'},
+ {leader:'Party Secretary',assembly:'Politburo',member:'Politburo member',office:'Party leadership'},
+ {leader:'First Proprietor',assembly:'Contract Council',member:'council delegate',office:'private leadership'}
+];
+function governmentText(system,value){
+ let t=GOVERNMENT_TITLES[system]||GOVERNMENT_TITLES[0],v=String(value??'');if(system!==2&&system!==3)return v;
+ let m=t.member,cap=m[0].toUpperCase()+m.slice(1);
+ if(system===2)v=v.replace(/\bPresidential veto\b/g,'Party Secretary veto').replace(/\bPending legislation\b/g,'Pending directives').replace(/\bPrevious legislation\b/g,'Previous directives').replace(/\bBill history\b/g,'Directive history').replace(/\bNext election\b/g,'Next leadership review').replace(/\bbill introduced\b/g,'directive introduced').replace(/\bbill planned\b/g,'directive planned').replace(/\bExecutive order\b/g,'Party decree').replace(/\bExecutive orders\b/g,'Party decrees');
+ if(system===3)v=v.replace(/\bPending legislation\b/g,'Pending contract reforms').replace(/\bPrevious legislation\b/g,'Previous contract reforms').replace(/\bBill history\b/g,'Contract history').replace(/\bCurrent policies\b/g,'Current agreements').replace(/\bNext election\b/g,'Next council election').replace(/\bbill introduced\b/g,'contract reform introduced').replace(/\bbill planned\b/g,'contract reform planned');
+ return v.replace(/\bRepresentative(s?)\b(?! Democracy)/g,(_,p)=>cap+p).replace(/\brepresentative(s?)\b(?! democracy)/g,(_,p)=>m+p)
+ .replace(/\bParliament\b/g,t.assembly).replace(/\bparliament\b/g,t.assembly)
+ .replace(/\bPresidential approval\b/g,t.leader+' approval').replace(/\bpresidential approval\b/g,t.leader+' approval')
+ .replace(/\bPresidential\b/g,t.leader+'’s').replace(/\bpresidential\b/g,t.leader+'’s')
+ .replace(/\bPresident\b/g,t.leader).replace(/\bpresident\b/g,t.leader)
+ .replace(/\bpresidency\b/g,t.office);
+}
+function governmentAction(w,key,type='exec'){
+ let x=type==='illegal'?ILLEGAL[key]:type==='orderBill'?ENFORCEMENT_BILLS[key]:EXECUTIVE[key];
+ return (type==='exec'&&w.system===2&&COMMUNIST_ACTIONS[key])||(type==='illegal'&&ANARCHO_ACTIONS[key])||x;
+}
+function governmentTitle(w,key,type='exec'){return governmentAction(w,key,type)?.[0]||'Action'}
 const ECON_INFO=['Private businesses set employment and wages.','Private businesses coexist with public jobs and investment.','Public allocations guide employment, pay and production.'];
 const LEADERS=[
  ['smith','Adam Smith','Market economics',84,25,88,35,85,'#a6956e',1],['marx','Karl Marx','Collective ownership',67,97,41,30,93,'#4d5360',2],['lenin','Vladimir Lenin','Revolutionary organization',95,94,19,32,81,'#574d47',0],['keynes','John Maynard Keynes','Economic stabilization',76,71,72,44,95,'#596b79',1],
@@ -392,7 +416,7 @@ function animalStep(w,live){
    h.injuries+=ids.length;let event=log(w,a[0]+(a[5]>.2?' trample residents':' cause injuries'),ids.length+' residents injured. Public safety and health decline.','human',[h.cause,...h.origins]);for(let id of ids)remember(getPerson(w,id),w,'Injured by '+a[0].toLowerCase(),event);w.operations.push({id:event,key:'trample',animal:h.key,ids,month:w.month});causes.push(event)}
   if(w.month===h.introduced+1||w.month%6===0){let event=log(w,a[0]+' reshape daily life',(food>0?'Food supply rises. ':food<0?'Food stocks face pressure. ':'')+(work>0?'Work capacity grows. ':'')+(joy>0?'Residents gain companionship or recreation. ':'')+'Upkeep and safety affect household costs.','economy',[h.cause,...h.origins]);causes.push(event)}
  }
- for(let k in out)out[k]=clamp(out[k],-100,100);w.operations=w.operations.slice(-30);return {out,causes}
+ for(let k in out)out[k]=clamp(out[k],-100,100);w.operations=w.operations.slice(-60);return {out,causes}
 }
 function religiousProfile(r){if(!r.tenets){let a=r.values?.community??50,b=r.values?.contemplation??50,c=r.values?.nature??50;r.tenets=[a>65?0:5,b>65?2:3,c>65?1:6];r.tenets=[...new Set(r.tenets)];r.type=RELIGIOUS_TENETS[r.tenets[0]][2]}return r}
 function philosophyStep(w,live){
@@ -413,8 +437,9 @@ function alienStep(w,live){let q=live.find(p=>p.historical==='glombor');if(!q||c
 const RELIGION_PREFIX=['Lumen','Aster','Verdant','Stillwater','Aurora','Solstice','Ember','Silverleaf','Horizon','Stonewake','Cinder','Moonveil'];
 const RELIGION_SUFFIX=['Circle','Weave','Gathering','Harmonics','Continuum','Practice','Constellation','Tradition'];
 function initializeWorld(w){
+ w.president.privateFunds??=25000;
  w.parties??=[];w.movements??=[];w.system??=0;w.economy??=0;w.riots??=[];w.operations??=[];w.cooldowns??={};w.religions??=[];w.philosophies??=[];w.animals??=[];w.goalDifficulty??='standard';w.leaderImpacts??=[];for(let r of w.religions)religiousProfile(r);w.metrics??={evaluations:0,adoptions:0,votes:0};w.initialPopulation??=null;
- for(const p of w.people){p.detainedUntil??=0;p.isolatedUntil??=0;p.taxUntil??=0;p.religion??=null;p.philosophy??=null}
+ for(const p of w.people){p.detainedUntil??=0;p.isolatedUntil??=0;p.taxUntil??=0;p.religion??=null;p.philosophy??=null;p.intimidatedUntil??=0}
  for(const [key,label] of PARTY_ARCHETYPES){let q=w.parties.find(p=>p.key===key);if(q)q.name=label}
  for(const [key,label] of issues){let q=w.movements.find(p=>p.key===key);if(q)q.label=label}
  initEvolution(w);return w
@@ -443,33 +468,170 @@ function religionStep(w,live){let believers=live.filter(p=>p.faith>72&&p.age>=16
  for(let p of live){if(p.religion&&p.faith<35)p.religion=null;if(p.religion||p.faith<56||confined(w,p))continue;let q=live.find(q=>p.friends.includes(q.id)&&q.religion);if(q){let r=w.religions.find(r=>r.id===q.religion);if(r){let affinity=1-(Math.abs(r.values.community-p.belong)+Math.abs(r.values.contemplation-p.curiosity)+Math.abs(r.values.nature-p.eco))/300;if(rnd(w)<.07+affinity*.13)p.religion=q.religion}}}
  for(let r of w.religions){let followers=live.filter(p=>p.religion===r.id);r.members=followers.map(p=>p.id);for(let p of followers){p.belong=clamp(p.belong+r.values.community*.012);p.eco=clamp(p.eco+(r.values.nature-p.eco)*.006);p.curiosity=clamp(p.curiosity+(r.values.contemplation-p.curiosity)*.006);for(let i of r.tenets){let t=RELIGIOUS_TENETS[i];for(let k of [t[3],t[4]])p[k]=clamp(p[k]+(85-p[k])*.012)}}if(w.month%3===0&&Math.abs(followers.length-(r.last||0))>=4){r.cause=log(w,r.name+' '+(followers.length>(r.last||0)?'spreads':'loses followers'),followers.length+' residents follow its tenets.','movement',[r.cause]);r.last=followers.length}}
 }
-const EXECUTIVE={jail:['Order arrests','Jail selected adults for six months.',6],isolate:['Order isolation','Keep selected residents at home for three months.',3],deport:['Order deportation','Remove selected adults from the society.',6],taxbreak:['Grant tax break','Half income tax for selected adults for six months.',6],release:['Release detainees','End prison sentences or isolation early.',1],suppress:['Suppress unrest','Deploy the army against an active riot.',3]};
-function eligibleExecutive(w,key,target){let live=w.people.filter(p=>liveResident(p)&&p.age>=18);
- if(key==='suppress')return live.filter(p=>w.riots.some(r=>r.active&&r.members.includes(p.id)));
+const EXECUTIVE={
+ jail:['Order arrests','Jail selected adults for six months.',6],
+ isolate:['Order isolation','Keep selected residents at home for three months.',3],
+ deport:['Order deportation','Remove selected adults from society.',6],
+ taxbreak:['Grant tax break','Half income tax for selected adults for six months.',6],
+ release:['Release detainees','End prison sentences or isolation early.',1],
+ military:['Deploy military','Send the army against a selected group. Residents may resist; injuries and public backlash can result.',3],
+ suppress:['Suppress unrest','Deploy the army against an active riot.',3],
+ disperse:['Disperse unrest','Attempt to disperse an active riot without military force.',3],
+ purge:['Purge political rivals','Remove opposition representatives from Parliament and detain selected political rivals for one year.',6],
+ confiscate:['Confiscate wealth','Transfer a portion of selected residents’ wealth to Government Funds.',6]
+};
+const ILLEGAL={
+ thugs:['Hire thugs','Intimidate selected residents. Fear can interrupt organizing, but resentment may grow.',250,3],
+ bribe:['Bribe','Offer private payments to selected residents. Successful payments can buy political influence.',400,3],
+ steal:['Steal from residents','Attempt to transfer private wealth to your own funds. Targets may resist and support may fall.',100,3],
+ sabotage:['Sabotage businesses','Attempt to damage selected businesses financially. Jobs and public confidence may suffer.',350,3]
+};
+const COMMUNIST_ACTIONS={
+ jail:['Order detention','Detain selected adults for six months.',6],
+ deport:['Send to gulag','Exile selected adults to an off-map labor camp. They permanently leave this society.',6],
+ suppress:['Crush unrest','Deploy the People’s Army against an active riot.',3],
+ purge:['Purge political rivals','Detain opposition members for one year and remove affected Politburo members.',6],
+ confiscate:['Confiscate wealth','Transfer 35% of selected residents’ wealth to Government Funds.',6]
+};
+const ANARCHO_ACTIONS={
+};
+const ENFORCEMENT_BILLS={
+ jail:['Authorize mass arrests','Parliament must approve group arrests before police can act.'],
+ isolate:['Authorize mass isolation','Parliament must approve group isolation before officials can act.'],
+ deport:['Authorize mass deportation','Parliament must approve group deportation before officials can act.'],
+ military:['Authorize military deployment','Parliament must approve deploying military forces against selected groups.'],
+ suppress:['Authorize military response to riot','Parliament must approve military intervention in an active riot.']
+};
+function canLegislateEnforcement(w,key){return (w.system===0||w.system===1)&&key!=='military'&&Object.hasOwn(ENFORCEMENT_BILLS,key)}
+function targetName(w,t){
+ let labels={rivals:'Political rivals',representatives:'Members of Parliament',organizers:'Organizing adults',business:'Business owners',bourgeoisie:'Bourgeoisie',unemployed:'Unemployed adults',lowincome:'Low-income adults',everyone:'All adults'};
+ if(t.startsWith('person:'))return getPerson(w,+t.slice(7))?.name||'Individual resident';
+ if(t.startsWith('party:'))return w.parties.find(q=>q.key===t.slice(6))?.name||'Selected party';
+ if(t.startsWith('movement:'))return w.movements.find(q=>q.key===t.slice(9))?.label||'Selected movement';
+ return governmentText(w.system,labels[t]||'Selected residents')
+}
+const MASS_ORDERS=['jail','isolate','deport','purge','confiscate','military'];
+function allowedExecutive(w,key){
+ if(!Object.hasOwn(EXECUTIVE,key)||w.system===3)return false;
+ if(['purge','confiscate','suppress','military'].includes(key))return w.system===2;
+ if(key==='disperse')return w.system!==2;
+ return true;
+}
+function rivalParties(w){
+ let governing=w.coalition?.filter(k=>w.parties.some(p=>p.key===k))||[];
+ if(!governing.length){let seats=w.parties.map(q=>({key:q.key,n:w.parliament.filter(id=>getPerson(w,id)?.party===q.key).length})).sort((a,b)=>b.n-a.n);if(seats[0]?.n)governing=[seats[0].key]}
+ return w.parties.filter(p=>!governing.includes(p.key)).map(p=>p.key)
+}
+function targetedAdults(w,target){
+ let live=w.people.filter(p=>liveResident(p)&&p.age>=18),t=String(target);
+ if(t==='everyone')return live;
+ if(t==='unemployed')return live.filter(p=>p.age<65&&!p.job);
+ if(t==='lowincome')return live.filter(p=>p.wealth<5000);
+ if(t==='business')return live.filter(p=>w.firms.some(f=>f.owner===p.id));
+ if(t==='bourgeoisie')return live.filter(p=>p.wealth>=18000);
+ if(t==='organizers')return live.filter(p=>p.activity==='Organizing');
+ if(t==='rivals'){let rivals=new Set(rivalParties(w));return live.filter(p=>rivals.has(p.party))}
+ if(t==='representatives')return live.filter(p=>w.parliament.includes(p.id));
+ if(t.startsWith('person:'))return live.filter(p=>p.id===+t.slice(7));
+ if(t.startsWith('party:'))return live.filter(p=>p.party===t.slice(6));
+ if(t.startsWith('movement:'))return live.filter(p=>p.members.includes(t.slice(9)));
+ return [];
+}
+function eligibleExecutive(w,key,target,legislated=false){
+ if(legislated?!canLegislateEnforcement(w,key):!allowedExecutive(w,key))return [];
+ let live=w.people.filter(p=>liveResident(p)&&p.age>=18);
+ if(['suppress','disperse'].includes(key))return live.filter(p=>w.riots.some(r=>r.active&&r.members.includes(p.id)));
+ if(!legislated&&w.system!==2&&MASS_ORDERS.includes(key)&&!String(target).startsWith('person:'))return [];
+ if(key==='purge'&&target!=='rivals'&&!(String(target).startsWith('party:')&&rivalParties(w).includes(String(target).slice(6))))return [];
+ live=targetedAdults(w,target);
  if(key==='release')return live.filter(p=>confined(w,p));
- if(key==='jail'||key==='deport')live=live.filter(p=>!confined(w,p));
- if(key==='isolate')live=live.filter(p=>!confined(w,p));
- if(target==='unemployed')live=live.filter(p=>p.age<65&&!p.job);
- else if(target==='lowincome')live=live.filter(p=>p.wealth<5000);
- else if(target==='business')live=live.filter(p=>w.firms.some(f=>f.owner===p.id));
- else if(target==='organizers')live=live.filter(p=>p.activity==='Organizing');
- else if(String(target).startsWith('person:'))live=live.filter(p=>p.id===+target.split(':')[1]);
+ if(['jail','deport','isolate','purge','military'].includes(key))live=live.filter(p=>!confined(w,p));
+ if(key==='confiscate')live=live.filter(p=>p.wealth>0);
  return live
 }
-function executeOrder(w,key,target,limit=10){initializeWorld(w);if(!EXECUTIVE[key]||w.system===3||w.month<(w.cooldowns[key]||0))return false;
- let candidates=eligibleExecutive(w,key,target),list=(key==='suppress'?candidates:candidates.slice(0,Math.max(1,Math.min(100,Number(limit)||1))));if(!list.length)return false;
- let cause=log(w,EXECUTIVE[key][0],list.length+' residents affected.','government',w.riots.filter(r=>r.active).map(r=>r.cause));let resisted=false;if(key==='suppress'){let probability=clamp(.72+w.policies.police/1100-list.length/Math.max(1,w.stats.population)*1.7,.18,.88);resisted=rnd(w)>probability;if(resisted){let id=log(w,'Army deployment thwarted','The crowd resists and the forces withdraw. Public trust declines; the riot continues.','government',[cause]);for(let p of list){p.trust=clamp(p.trust-8);p.security=clamp(p.security-6)}w.cooldowns[key]=w.month+2;w.treasury-=list.length*180;w.policyCause.executive=id;w.operations.push({id,key:'resisted',ids:list.map(p=>p.id),month:w.month});compute(w);return true}}w.cooldowns[key]=w.month+EXECUTIVE[key][2];let ids=list.map(p=>p.id),victims=[];
- for(let p of list){if(key==='jail'){p.detainedUntil=w.month+6;w.parliament=w.parliament.filter(id=>id!==p.id);p.job=null;p.wage=0;p.activity='Detained';p.security=clamp(p.security-25);p.trust=clamp(p.trust-22)}
- else if(key==='isolate'){p.isolatedUntil=w.month+3;p.activity='Isolated';p.belong=clamp(p.belong-15);p.trust=clamp(p.trust-10)}
- else if(key==='deport'){p.deported=true;for(let q of w.parties)q.members=q.members.filter(id=>id!==p.id);for(let r of w.religions)r.members=r.members.filter(id=>id!==p.id);p.job=null;p.wage=0;w.parliament=w.parliament.filter(id=>id!==p.id);for(let g of w.movements)g.members=g.members.filter(id=>id!==p.id)}
- else if(key==='taxbreak'){p.taxUntil=w.month+6;p.trust=clamp(p.trust+6)}
- else if(key==='release'){p.detainedUntil=0;p.isolatedUntil=0;p.trust=clamp(p.trust+8);p.activity='Resting'}
- else if(key==='suppress'){p.trust=clamp(p.trust-30);p.security=clamp(p.security-24);p.health=clamp(p.health-10-rnd(w)*35);p.activity='Resting';victims.push(p.id)}
- remember(p,w,EXECUTIVE[key][0],cause)}
- if(key==='suppress'){for(let r of w.riots)if(r.active){r.active=false;r.ended=w.month;r.cause=log(w,'Riot suppressed by the army',victims.length+' participants injured; unrest falls but trust and security suffer.','government',[cause,r.cause])}}
- if(['jail','deport','suppress'].includes(key)){let affected=new Set(ids);for(let p of w.people.filter(liveResident)){if(p.friends.some(id=>affected.has(id))||affected.has(p.partner))p.trust=clamp(p.trust-9)}w.treasury-=list.length*(key==='jail'?500:250);w.policyCause.executive=cause}
+function orderLimit(w,key,legislated=false){return legislated||w.system===2&&MASS_ORDERS.includes(key)?MAX_CITIZEN_RECORDS:MASS_ORDERS.includes(key)?1:100}
+function validOrder(w,key,target,limit,legislated=false){return Number.isInteger(limit)&&limit>=1&&limit<=orderLimit(w,key,legislated)&&(legislated?canLegislateEnforcement(w,key):allowedExecutive(w,key))&&w.month>=(w.cooldowns[key]||0)&&eligibleExecutive(w,key,target,legislated).length>0}
+function addOperation(w,op){w.operations.push(op);w.operations=w.operations.slice(-60)}
+function executeOrder(w,key,target,limit=10,authorization=0){
+ initializeWorld(w);let legislated=!!authorization;if(!validOrder(w,key,target,limit,legislated))return false;
+ let candidates=eligibleExecutive(w,key,target,legislated),riot=['suppress','disperse'].includes(key),military=key==='military'||key==='suppress',list=riot?candidates:candidates.slice(0,limit);
+ let cause=log(w,governmentTitle(w,key),list.length+' residents selected.','government',[authorization,...(riot?w.riots.filter(r=>r.active).map(r=>r.cause):[])]);
+ let ids=list.map(p=>p.id),removed=0,total=0,securityLoss=0;
+ if(riot||military){
+  let probability=clamp((military?.72:.57)+w.policies.police/1100-list.length/Math.max(1,w.stats.population)*1.7,.18,.88);
+  if(rnd(w)>probability){
+   let id=log(w,military?'Army deployment thwarted':'Dispersal thwarted',military&&!riot?'The targeted residents resist. The operation fails and public trust falls.':'The crowd refuses to disperse. Trust falls; the riot continues.','government',[cause]);
+   for(let p of list){p.trust=clamp(p.trust-6);p.security=clamp(p.security-4)}
+   w.cooldowns[key]=w.month+2;w.treasury-=list.length*180;w.policyCause.executive=id;addOperation(w,{id,key:'resisted',ids,month:w.month});compute(w);return true
+  }
+ }
+ w.cooldowns[key]=w.month+EXECUTIVE[key][2];
+ for(let p of list){
+  if(key==='jail'||key==='purge'){
+   p.detainedUntil=w.month+(key==='purge'?12:6);if(w.parliament.includes(p.id))removed++;w.parliament=w.parliament.filter(id=>id!==p.id);p.job=null;p.wage=0;p.activity='Detained';p.security=clamp(p.security-25);p.trust=clamp(p.trust-(key==='purge'?32:22));p.grievance=clamp((p.grievance||0)+18);
+  }else if(key==='isolate'){p.isolatedUntil=w.month+3;p.activity='Isolated';p.belong=clamp(p.belong-15);p.trust=clamp(p.trust-10)}
+  else if(key==='deport'){p.deported=true;p.gulag=w.system===2;for(let q of w.parties)q.members=q.members.filter(id=>id!==p.id);for(let q of [...w.religions,...w.philosophies])q.members=q.members.filter(id=>id!==p.id);p.job=null;p.wage=0;w.parliament=w.parliament.filter(id=>id!==p.id);for(let g of w.movements)g.members=g.members.filter(id=>id!==p.id)}
+  else if(key==='confiscate'){let value=Math.floor(p.wealth*.35);p.wealth-=value;total+=value;p.trust=clamp(p.trust-20);p.security=clamp(p.security-12);p.grievance=clamp((p.grievance||0)+18)}
+  else if(key==='taxbreak'){p.taxUntil=w.month+6;p.trust=clamp(p.trust+6)}
+  else if(key==='release'){p.detainedUntil=0;p.isolatedUntil=0;p.trust=clamp(p.trust+8);p.activity='Resting'}
+  else if(military){p.trust=clamp(p.trust-30);p.security=clamp(p.security-24);p.health=clamp(p.health-10-rnd(w)*35);p.activity='Resting'}
+  else if(key==='disperse'){p.trust=clamp(p.trust-7);p.activity='Resting'}
+  remember(p,w,governmentTitle(w,key),cause);if(MASS_ORDERS.includes(key)||riot)p.lifeCause=cause;
+ }
+ if(riot)for(let r of w.riots)if(r.active){r.active=false;r.ended=w.month;r.cause=log(w,key==='suppress'?'Riot suppressed by the army':'Riot dispersed',key==='suppress'?list.length+' participants injured; unrest falls but trust and security suffer.':list.length+' participants disperse. No military injuries.','government',[cause,r.cause])}
+ let detail=list.length+' residents affected.';
+ if(key==='purge')detail=list.length+' political rivals detained for one year; '+removed+' Parliament seats vacated.';
+ if(key==='deport'&&w.system===2)detail=list.length+' residents exiled to off-map labor camps and removed from society.';
+ if(key==='military')detail=list.length+' targeted residents injured by the military; public trust and security suffer.';
+ if(key==='confiscate'){w.treasury+=total;detail=money(total)+' transferred from '+list.length+' residents to Government Funds.'}
+ if(['jail','deport','purge','confiscate','suppress','military'].includes(key)){
+  let affected=new Set(ids),impact=0;
+  for(let p of w.people.filter(liveResident)){if(p.friends.some(id=>affected.has(id))||affected.has(p.partner)){p.trust=clamp(p.trust-9);p.grievance=clamp((p.grievance||0)+8);p.lifeCause=cause;impact++}}
+  if(impact)log(w,'Public confidence suffers',impact+' friends and family members lose trust after '+governmentTitle(w,key).toLowerCase()+'.','society',[cause]);
+  if(key!=='confiscate')w.treasury-=list.length*(['jail','purge'].includes(key)?500:250);
+  w.policyCause.executive=cause;
+ }
  if(key==='isolate')w.treasury-=list.length*120;
- w.operations.push({id:cause,key,ids,month:w.month});w.operations=w.operations.slice(-30);compute(w);return true
+ if(key==='disperse')w.treasury-=list.length*120;
+ let event=w.events.find(e=>e.id===cause);if(event)event.detail=detail;
+ addOperation(w,{id:cause,key,ids,month:w.month});compute(w);return true
+}
+function eligibleIllegal(w,key,target){
+ if(w.system!==3||!Object.hasOwn(ILLEGAL,key))return [];
+ let list=targetedAdults(w,target).filter(p=>!confined(w,p));
+ if(key==='sabotage')list=list.filter(p=>w.firms.some(f=>f.owner===p.id));
+ if(key==='steal')list=list.filter(p=>p.wealth>0);
+ return list
+}
+function illegalCost(w,key,target,limit){return (ILLEGAL[key]?.[2]||0)*Math.min(eligibleIllegal(w,key,target).length,limit)}
+function validIllegal(w,key,target,limit,available=w.president.privateFunds){return w.system===3&&Object.hasOwn(ILLEGAL,key)&&Number.isInteger(limit)&&limit>=1&&limit<=100&&w.month>=(w.cooldowns['illegal:'+key]||0)&&eligibleIllegal(w,key,target).length>0&&illegalCost(w,key,target,limit)<=available}
+function executeIllegal(w,key,target,limit){
+ initializeWorld(w);if(!validIllegal(w,key,target,limit))return null;
+ let list=eligibleIllegal(w,key,target).slice(0,limit),cost=illegalCost(w,key,target,limit),funds=w.president.privateFunds;
+ w.president.privateFunds-=cost;w.cooldowns['illegal:'+key]=w.month+ILLEGAL[key][3];
+ let affected=[],failed=[],gain=0,firmCount=0,opKey=key;
+ let origin=log(w,governmentTitle(w,key,'illegal'),list.length+' residents targeted. Private cost: '+money(cost)+'.','government');
+ for(let p of list){
+  let success=rnd(w)<clamp(.66+(50-p.security)*.004+(key==='bribe'?0.12:0),.22,.9);
+  if(!success){failed.push(p);p.trust=clamp(p.trust-4);continue}
+  affected.push(p);
+  if(key==='bribe'){p.wealth+=ILLEGAL[key][2];p.lobby=(p.lobby||0)+28;p.trust=clamp(p.trust+3)}
+  else if(key==='thugs'){p.security=clamp(p.security-19);p.trust=clamp(p.trust-12);p.intimidatedUntil=w.month+3;p.grievance=clamp((p.grievance||0)+20)}
+  else if(key==='steal'){let value=Math.floor(p.wealth*.16);p.wealth-=value;gain+=value;p.security=clamp(p.security-13);p.trust=clamp(p.trust-8)}
+  else if(key==='sabotage'){for(let f of w.firms.filter(f=>f.owner===p.id)){let loss=Math.min(f.capital,2200);f.capital-=loss;f.condition=clamp(f.condition-12);f.capacity=Math.max(1,f.capacity-1);firmCount++;w.economicCauses[f.sector]=origin}p.trust=clamp(p.trust-16)}
+  remember(p,w,governmentTitle(w,key,'illegal'),origin);p.lifeCause=origin;
+ }
+ w.president.privateFunds+=gain;
+ let exposure=rnd(w)<clamp(.18+list.length/Math.max(1,w.stats.population)*1.4+failed.length/Math.max(1,list.length)*.28,.1,.8);
+ let detail=affected.length+' of '+list.length+' targeted residents affected. '+(key==='steal'?money(gain)+' taken. ':key==='sabotage'?firmCount+' businesses damaged. ':key==='bribe'?'Political influence increased for successful payments. ':'Intimidated residents may avoid organizing. ')+'Private Funds: '+money(funds)+' → '+money(w.president.privateFunds)+'.';
+ let result=log(w,affected.length?'Illegal action succeeds':'Illegal action thwarted',detail,'government',[origin],{illegalResult:true,success:affected.length>0});
+ if(exposure){
+  let ids=new Set(list.map(p=>p.id)),n=0;for(let p of w.people.filter(liveResident)){if(ids.has(p.id)||p.friends.some(id=>ids.has(id))){p.trust=clamp(p.trust-9);p.grievance=clamp((p.grievance||0)+10);p.lifeCause=result;n++}}
+  w.president.approval=clamp(w.president.approval-8);log(w,'Illegal activity exposed',n+' residents lose trust; presidential approval falls.','society',[result]);
+  detail+=' The action was exposed.';w.events.find(e=>e.id===result).detail=detail;
+ }
+ addOperation(w,{id:result,key:opKey,ids:list.map(p=>p.id),month:w.month,success:affected.length>0,exposed:exposure});compute(w);
+ return {id:origin,result,status:affected.length?'Succeeded':'Thwarted',detail};
 }
 function updateUnrest(w,live,parents){let aggrieved=live.filter(p=>p.age>=18&&!confined(w,p)&&p.activity==='Organizing'&&p.security<50&&p.trust<45);
  let active=w.riots.find(r=>r.active);
@@ -482,7 +644,7 @@ function citizen(w,age=null,parent=null){
  if(parent){p.home=parent.home;p.wealth=0;p.education=5;p.health=95;p.ambition=clamp(parent.ambition+normal(w)*18);p.faith=clamp(parent.faith+normal(w)*25);p.tradition=clamp(parent.tradition+normal(w)*25);p.friends=[parent.id];}
  return p
 }
-function log(w,title,detail,type='society',parents=[],extra={}){let e={id:++w.eventId,month:w.month,title,detail,type,parents:[...new Set(parents.filter(Boolean))].slice(0,8),...extra};w.events.push(e);if(w.events.length>15000){let protectedIds=new Set(w.events.flatMap(e=>e.parents));let i=w.events.findIndex(e=>!protectedIds.has(e.id)&&e.type!=='intervention'&&e.type!=='government'&&!e.retrospective&&!e.discovery);if(i>=0)w.events.splice(i,1);else w.events.shift();}return e.id}
+function log(w,title,detail,type='society',parents=[],extra={}){let e={id:++w.eventId,month:w.month,regime:w.system??0,title,detail,type,parents:[...new Set(parents.filter(Boolean))].slice(0,8),...extra};w.events.push(e);if(w.events.length>15000){let protectedIds=new Set(w.events.flatMap(e=>e.parents));let i=w.events.findIndex(e=>!protectedIds.has(e.id)&&e.type!=='intervention'&&e.type!=='government'&&!e.retrospective&&!e.discovery);if(i>=0)w.events.splice(i,1);else w.events.shift();}return e.id}
 function remember(p,w,text,cause){p.memory.unshift({month:w.month,text,cause});if(p.memory.length>14)p.memory.pop()}
 function newWorld(seed,mode='sandbox',count=360,system=0,economy=0,difficulty='standard',scenario='none'){
  let w={version:VERSION,seed:seed>>>0||1,rng:seed>>>0||1,mode,month:0,name:'',nextPerson:1,eventId:0,people:[],firms:[],movements:[],parties:[],events:[],stimuli:[],policies:Object.fromEntries(Object.entries(POLICIES).map(([k,v])=>[k,v.base])),policyCause:{},bills:[],nextBill:1,treasury:0,debt:0,parliament:[],president:{term:0,terms:1,approval:60,active:true},stats:{},history:[],objectives:[],nextObjective:1,lastAuto:0,executiveUntil:0,executiveCause:0,worldEffects:{},price:{food:365,housing:720,goods:280},ended:false};initializeWorld(w);w.goalDifficulty=['easy','standard','hard'].includes(difficulty)?difficulty:'standard';w.initialPopulation=count;w.initialSystem=+system;w.initialEconomy=+system===3?0:+economy;setSystem(w,+system);setEconomy(w,+system===3?0:+economy);w.name=pick(w,cities);w.treasury=count*3500;
@@ -522,7 +684,7 @@ function support(w,p,key,value){const old=policyValue(w,key),d=Math.sign(value-o
  return inclination*d*.75+ (p.trust-50)*.15 - pressure + (p.lobby||0) + pledge - Math.abs(v)*5
 }
 function forecast(w,key,value){let votes=w.parliament.map(id=>getPerson(w,id)).filter(p=>p&&liveResident(p)&&!confined(w,p)).map(p=>({p,score:support(w,p,key,value)}));return {votes,yes:votes.filter(x=>x.score>8).length,no:votes.filter(x=>x.score<-8).length,undecided:votes.filter(x=>x.score>=-8&&x.score<=8).length}}
-function propose(w,key,value,author='President'){if(key==='system'&&+value===3&&w.economy!==0||key==='economy'&&w.system===3&&+value!==0)return null;if(!POLICIES[key]||w.system===3&&!['system','economy'].includes(key))return null;value=clamp(+value,POLICIES[key].min,POLICIES[key].max);let b={id:w.nextBill++,key,value,author,month:w.month,voteMonth:w.month+1,status:'Pending',cause:log(w,POLICIES[key].label+' bill introduced',author+' proposes '+policyProposal(key,value)+'. Parliament will vote during Resolve.','government')};w.bills.push(b);return b}
+function propose(w,key,value,author='President'){if(key==='system'&&+value===3&&w.economy!==0||key==='economy'&&w.system===3&&+value!==0)return null;if(!POLICIES[key]||w.system===3&&!['system','economy'].includes(key))return null;value=clamp(+value,POLICIES[key].min,POLICIES[key].max);let b={id:w.nextBill++,key,value,author,regime:w.system,month:w.month,voteMonth:w.month+1,status:'Pending',cause:log(w,POLICIES[key].label+' bill introduced',author+' proposes '+policyProposal(key,value)+'. Parliament will vote during Resolve.','government')};w.bills.push(b);return b}
 function formatPolicy(key,value){return key==='system'?SYSTEMS[value]:key==='economy'?ECONOMIES[value]:['labor','liberty'].includes(key)?value+'/100':POLICIES[key].unit==='$'?money(value):pct(value)}
 function policySetting(key,value){
  if(key==='labor'||key==='liberty')return value+' out of 100';
@@ -558,11 +720,38 @@ function animalForecast(w,species,count){
  const votes=w.parliament.map(id=>getPerson(w,id)).filter(p=>p&&liveResident(p)&&!confined(w,p)).map(p=>({p,score:animalSupport(w,p,species,count)}));
  return {votes,yes:votes.filter(x=>x.score>8).length,no:votes.filter(x=>x.score<-8).length,undecided:votes.filter(x=>x.score>=-8&&x.score<=8).length};
 }
-function billLabel(b){return b.key==='animal'?'Introduce '+ANIMALS[b.species][0].toLowerCase():POLICIES[b.key].label}
-function billValue(b){return b.key==='animal'?b.value+' animals · '+money(ANIMALS[b.species][1]*b.value):policySetting(b.key,b.value)}
+function enforcementForecast(w,key,target,limit){
+ let group=eligibleExecutive(w,key,target,true),ids=new Set((key==='suppress'?group:group.slice(0,limit)).map(p=>p.id)),scale=ids.size/Math.max(1,w.stats.population);
+ let military=key==='military'||key==='suppress',unrest=w.riots.some(r=>r.active),votes=w.parliament.map(id=>getPerson(w,id)).filter(p=>p&&liveResident(p)&&!confined(w,p)).map(p=>{
+  let affected=ids.has(p.id)||p.friends.some(id=>ids.has(id))||ids.has(p.partner),security=(50-p.security)*.6+(100-w.stats.trust)*.12;
+  let score=(50-p.liberty)*.72+(50-p.empathy)*.4+security+(unrest?22:0)+(p.lobby||0)+1-scale*32-(military?8:0)-(key==='deport'?6:0)-(affected?38:0);
+  if(ids.has(p.id))score-=40;
+  return {p,score};
+ });
+ return {votes,yes:votes.filter(x=>x.score>8).length,no:votes.filter(x=>x.score<-8).length,undecided:votes.filter(x=>x.score>=-8&&x.score<=8).length};
+}
+function proposeEnforcement(w,key,target,limit){
+ if(!validOrder(w,key,target,limit,true)||w.bills.some(b=>b.key==='enforcement'&&b.order===key&&b.status==='Pending'))return null;
+ let b={id:w.nextBill++,key:'enforcement',order:key,target,value:limit,author:'President',regime:w.system,month:w.month,voteMonth:w.month+1,status:'Pending'};
+ b.targetDisplay=targetName(w,target);b.requestedCount=key==='suppress'?eligibleExecutive(w,key,target,true).length:Math.min(limit,eligibleExecutive(w,key,target,true).length);
+ b.cause=log(w,billLabel(b)+' bill introduced','President proposes '+billValue(b)+'. Parliament votes during Resolve.','government');
+ w.bills.push(b);return b;
+}
+function processEnforcement(w,b){
+ let f=canLegislateEnforcement(w,b.order)?enforcementForecast(w,b.order,b.target,b.value):{votes:[],yes:0,no:0},swing=(rnd(w)-.5)*32,yes=f.votes.filter(x=>x.score+swing+(rnd(w)-.5)*32>0).length,total=f.votes.length;
+ b.result={yes,total,forecastYes:f.yes,forecastNo:f.no,swing:Math.round(swing)};b.resolvedMonth=w.month;w.metrics.votes+=total;
+ let passed=total>0&&yes>total/2;b.status=passed?'Passed':'Rejected';
+ b.voteCause=log(w,billLabel(b)+(passed?' approved':' rejected'),yes+' of '+total+' representatives voted in favor. '+(passed?'Parliament authorizes the operation.':'No enforcement operation is authorized.'),'government',[b.cause]);
+ if(!passed)return;
+ let before=w.eventId;
+ if(!executeOrder(w,b.order,b.target,b.value,b.voteCause)){b.executionCause=log(w,'Enforcement not implemented','The vote passed, but the selected operation is no longer available.','government',[b.voteCause]);b.executionStatus='Unavailable';return}
+ let op=w.operations.filter(o=>o.id>before).at(-1);b.executionCause=op?.id||before+1;b.executionStatus=op?.key==='resisted'?'Thwarted':'Completed';
+}
+function billLabel(b){return b.key==='enforcement'?ENFORCEMENT_BILLS[b.order][0]:b.key==='animal'?'Introduce '+ANIMALS[b.species][0].toLowerCase():POLICIES[b.key].label}
+function billValue(b){return b.key==='enforcement'?(b.order==='suppress'?'Active riot participants':(b.requestedCount??b.value)+' residents · '+(b.targetDisplay||b.target)):b.key==='animal'?b.value+' animals · '+money(ANIMALS[b.species][1]*b.value):policySetting(b.key,b.value)}
 function proposeAnimalBill(w,species,count){
  if(animalBillReason(w,species,count))return null;
- let a=ANIMALS[species],b={id:w.nextBill++,key:'animal',species,value:count,author:'President',month:w.month,voteMonth:w.month+1,status:'Pending'};
+ let a=ANIMALS[species],b={id:w.nextBill++,key:'animal',species,value:count,author:'President',regime:w.system,month:w.month,voteMonth:w.month+1,status:'Pending'};
  b.cause=log(w,billLabel(b)+' bill introduced','President proposes buying '+count+' '+a[0].toLowerCase()+' for '+money(a[1]*count)+'. Parliament will vote during Resolve.','government');
  w.bills.push(b);return b;
 }
@@ -584,7 +773,7 @@ function processAnimalBill(w,b){
   b.status='Rejected';b.fulfilled=false;b.voteCause=log(w,billLabel(b)+' rejected',tally+' No animals are purchased.','government',[b.cause]);
  }
 }
-function processBills(w){for(let b of w.bills.filter(x=>x.status==='Pending'&&x.voteMonth<=w.month)){if(w.system!==2&&b.vetoed){b.vetoed=false;}if(b.key==='animal'){processAnimalBill(w,b);continue}if(w.system===3&&(!['system','economy'].includes(b.key)||b.key==='economy'&&b.value!==0)||b.key==='system'&&b.value===3&&w.economy!==0){b.status='Rejected';b.resolvedMonth=w.month;b.result={yes:0,total:0};log(w,POLICIES[b.key].label+' bill rejected','Central policy is unavailable under the current government system.','government',[b.cause]);continue}let f=forecast(w,b.key,b.value),swing=(rnd(w)-.5)*32,yes=f.votes.filter(x=>x.score+swing+(rnd(w)-.5)*32>0).length,total=f.votes.length;b.result={yes,total,forecastYes:f.yes,forecastNo:f.no,swing:Math.round(swing)};b.resolvedMonth=w.month;w.metrics.votes+=total;let passed=total>0&&(b.vetoed||b.key==='system'?yes>=Math.ceil(total*2/3):yes>total/2);if(passed){b.status=b.vetoed?'Override passed':'Passed';w.policies[b.key]=b.value;w.policyCause[b.key]=log(w,POLICIES[b.key].label+(b.vetoed?' veto overridden':' approved'),yes+' of '+total+' representatives voted in favor.'+(Math.abs(swing)>10?' A last-minute swing shifted the vote.':'')+' New setting: '+policySetting(b.key,b.value)+'.','government',[b.cause,b.vetoCause]);if(b.key==='system')setSystem(w,b.value,w.policyCause[b.key]);if(b.key==='economy')setEconomy(w,b.value,w.policyCause[b.key]);}else{b.status=b.vetoed?'Veto upheld':'Rejected';log(w,POLICIES[b.key].label+(b.vetoed?' veto upheld':' rejected'),yes+' of '+total+' representatives voted in favor.'+(Math.abs(swing)>10?' A last-minute swing shifted the vote.':'')+' Existing policy remains.','government',[b.cause,b.vetoCause]);}}for(let p of w.people)p.lobby=(p.lobby||0)*.25;}
+function processBills(w){for(let b of w.bills.filter(x=>x.status==='Pending'&&x.voteMonth<=w.month)){if(b.key==='enforcement'){processEnforcement(w,b);continue}if(w.system!==2&&b.vetoed){b.vetoed=false;}if(b.key==='animal'){processAnimalBill(w,b);continue}if(w.system===3&&(!['system','economy'].includes(b.key)||b.key==='economy'&&b.value!==0)||b.key==='system'&&b.value===3&&w.economy!==0){b.status='Rejected';b.resolvedMonth=w.month;b.result={yes:0,total:0};log(w,POLICIES[b.key].label+' bill rejected','Central policy is unavailable under the current government system.','government',[b.cause]);continue}let f=forecast(w,b.key,b.value),swing=(rnd(w)-.5)*32,yes=f.votes.filter(x=>x.score+swing+(rnd(w)-.5)*32>0).length,total=f.votes.length;b.result={yes,total,forecastYes:f.yes,forecastNo:f.no,swing:Math.round(swing)};b.resolvedMonth=w.month;w.metrics.votes+=total;let passed=total>0&&(b.vetoed||b.key==='system'?yes>=Math.ceil(total*2/3):yes>total/2);if(passed){b.status=b.vetoed?'Override passed':'Passed';w.policies[b.key]=b.value;w.policyCause[b.key]=log(w,POLICIES[b.key].label+(b.vetoed?' veto overridden':' approved'),yes+' of '+total+' representatives voted in favor.'+(Math.abs(swing)>10?' A last-minute swing shifted the vote.':'')+' New setting: '+policySetting(b.key,b.value)+'.','government',[b.cause,b.vetoCause]);if(b.key==='system')setSystem(w,b.value,w.policyCause[b.key]);if(b.key==='economy')setEconomy(w,b.value,w.policyCause[b.key]);}else{b.status=b.vetoed?'Veto upheld':'Rejected';log(w,POLICIES[b.key].label+(b.vetoed?' veto upheld':' rejected'),yes+' of '+total+' representatives voted in favor.'+(Math.abs(swing)>10?' A last-minute swing shifted the vote.':'')+' Existing policy remains.','government',[b.cause,b.vetoCause]);}}for(let p of w.people)p.lobby=(p.lobby||0)*.25;}
 function issueScore(p,key){return {workers:p.egalitarian*.5+(p.job==null?38:15)+(100-p.security)*.25,enterprise:p.ambition*.6+p.risk*.25+(p.wealth>15000?20:0),equality:p.egalitarian*.65+p.empathy*.35,tradition:p.tradition,freedom:p.liberty,faith:p.faith,green:p.eco,arts:p.creativity,affluent:p.wealth>18000?95:20,hardship:p.wealth<1800?90:20,communist:p.egalitarian*.78+(100-p.liberty)*.22,anarcho:p.liberty*.55+(100-p.egalitarian)*.45}[key]}
 function organize(w,live,causeMap){for(let [key,label,interest,color] of issues){let causes=[...(causeMap[key]||[])];let members=live.filter(p=>liveResident(p)&&!confined(w,p)&&p.age>=16&&issueScore(p,key)>67&&(key==='affluent'||key==='hardship'||p.activity==='Organizing'||p.members.includes(key)||p.friends.some(id=>getPerson(w,id)?.members.includes(key))||rnd(w)<.03));let grp=w.movements.find(m=>m.key===key);let individualCauses=members.map(p=>p.lifeCause).filter(Boolean),freq=new Map;for(let id of individualCauses)freq.set(id,(freq.get(id)||0)+1);causes.push(...[...freq].sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]));if(!grp&&members.length>=Math.max(5,live.length*.035)){let leader=members.reduce((a,b)=>a.ambition>b.ambition?a:b);let e=log(w,'Movement emerges: '+label,members.length+' residents organize around '+interest.toLowerCase()+'. '+leader.name+' becomes a prominent voice.','movement',causes);grp={key,label,interest,color,leader:leader.id,members:[],cause:e,peak:members.length,last:members.length};w.movements.push(grp)}if(grp){if(members.length>=Math.max(grp.last*1.35,grp.last+8)||members.length<=grp.last*.65){grp.cause=log(w,label+(members.length>grp.last?' membership rises':' membership falls'),members.length+' members, previously '+grp.last+'.','movement',[grp.cause,...causes]);grp.last=members.length}grp.members=members.map(p=>p.id);grp.peak=Math.max(grp.peak,members.length);for(let p of live){p.members=p.members.filter(k=>k!==key);if(grp.members.includes(p.id))p.members.push(key)}}}}
 const GOAL_KINDS=['wellbeing','jobs','trust','health','poverty','wealth','affordability','approval','housing','freedom','education','population'];
@@ -629,7 +818,7 @@ function monthStep(w){
   p.trust=clamp(p.trust+(p.security-50)*.019+(p.happiness-50)*.012+e('trust')*.055-shortage*1.6+(w.policies.liberty-70)*.009);
   p.happiness=clamp(p.happiness*.76+(.31*(100-p.hunger)+.22*p.security+.2*p.belong+.18*p.health+.09*p.liberty)*.24+e('entertainment')*.035+e('environment')*.012-shortage*2);
   p.egalitarian=clamp(p.egalitarian+(p.job==null&&p.age>=18&&p.age<65&&p.security<55?.32:0)+(p.wealth>35000?-.08:0));let options=[['Working',p.job?55+p.ambition*.22+(75-p.security)*.14:-100],['Seeking work',p.job||p.age<18||p.age>=65?-100:50+(100-p.security)*.48],['Shopping',25+p.hunger*.6+(p.wealth>1500?5:-10)],['Socializing',35+(100-p.belong)*.57+e('communication')*.18],['Studying',p.age<65?25+p.curiosity*.38+e('education')*.3+(p.age<18?20:0):10],['Resting',38+(100-p.health)*.3],['Organizing',20+(100-p.security)*.35+(100-p.trust)*.25+p.egalitarian*.14+e('communication')*.16+(w.policies.liberty-55)*.25],['Creating a business',p.age>=18&&p.wealth>8000?28+p.ambition*.4+p.risk*.23+e('productivity')*.2:-100],['Volunteering',25+p.empathy*.49+(100-p.belong)*.15],['Seeking treatment',20+(100-p.health)*.9],['Moving home',20+(100-p.security)*.3+e('mobility')*.4],['Caring for family',p.children.length?46+p.empathy*.3:12]];
-  let philosophy=w.philosophies.find(r=>r.id===p.philosophy);for(let a of options){a[1]+=normal(w)*22;if(philosophy&&a[0]===PHILOSOPHIES[philosophy.kind][4])a[1]+=8;}w.metrics.evaluations+=options.length;p.activity=options.reduce((a,b)=>a[1]>b[1]?a:b)[0];if(w.strikes.some(s=>s.until>=w.month&&s.members.includes(p.id)))p.activity='Organizing';if(p.detainedUntil>w.month){p.activity='Detained';p.trust=clamp(p.trust-2);p.security=clamp(p.security-1);spent+=280}else if(p.isolatedUntil>w.month){p.activity='Isolated';p.belong=clamp(p.belong-4);p.trust=clamp(p.trust-1)}
+  let philosophy=w.philosophies.find(r=>r.id===p.philosophy);for(let a of options){a[1]+=normal(w)*22;if(philosophy&&a[0]===PHILOSOPHIES[philosophy.kind][4])a[1]+=8;}w.metrics.evaluations+=options.length;p.activity=options.reduce((a,b)=>a[1]>b[1]?a:b)[0];if(p.intimidatedUntil>=w.month&&p.intimidatedUntil>0&&p.activity==='Organizing')p.activity='Resting';if(w.strikes.some(s=>s.until>=w.month&&s.members.includes(p.id)))p.activity='Organizing';if(p.detainedUntil>w.month){p.activity='Detained';p.trust=clamp(p.trust-2);p.security=clamp(p.security-1);spent+=280}else if(p.isolatedUntil>w.month){p.activity='Isolated';p.belong=clamp(p.belong-4);p.trust=clamp(p.trust-1)}
   if(p.activity==='Studying'){p.education=clamp(p.education+1.1+w.policies.education/130+e('education')/80)}if(p.activity==='Seeking treatment')p.health=clamp(p.health+1.2+w.policies.health/135);if(p.activity==='Socializing'||p.activity==='Volunteering')p.belong=clamp(p.belong+3);if(p.activity==='Moving home'&&rnd(w)<.09){p.home=Math.floor(rnd(w)*6);remember(p,w,'Moved to a new neighborhood',pc[0])}
   if(p.activity==='Creating a business'&&w.economy!==2&&w.firms.length<Math.min(100,live.length/6)&&rnd(w)<.012&&p.wealth>10000){p.wealth-=6000;let sector=pick(w,sectors),f={id:w.nextFirm++,name:p.name.split(' ').at(-1)+' '+sector,sector,owner:p.id,capacity:3+Math.floor(rnd(w)*5),capital:6000,jobs:0,cause:0,condition:65,lossMonths:0,created:w.month};f.cause=log(w,p.name+' opens a business',f.name+' creates '+f.capacity+' potential jobs.','human',[...causesFor(['productivity','education','automation']),employmentEvent]);w.firms.push(f);newFirms++;p.lifeCause=f.cause;p.reputation+=3;w.economicCauses[f.sector]=f.cause;remember(p,w,'Founded '+f.name,f.cause)}
   personDecision(w,p,live,pc,shortage);
@@ -895,7 +1084,7 @@ document.addEventListener('click',e=>{
    snapshot recovery record covers abrupt exits; older single-save builds are
    migrated lazily and only removed after a durable replacement succeeds. */
 const SAVE_DB='societal-evolution-societies-v1',SAVE_PREFIX='societal-evolution-slot:',SAVE_RECOVERY='societal-evolution-recovery-v1',LEGACY_ID='legacy-v01';
-const SAVE_VERSIONS=['0.1','0.2','0.3','0.4','0.5','0.6','0.7','0.8','0.9','0.10','0.11','0.12','0.13'];
+const SAVE_VERSIONS=['0.1','0.2','0.3','0.4','0.5','0.6','0.7','0.8','0.9','0.10','0.11','0.12','0.13','0.14','0.15','0.16'];
 let currentSaveId=null,dbPromise=null,saveQueue=Promise.resolve(),lastSaveStamp=0,saveFailure=false,loadBusy=false;
 function newSaveId(){return 's-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,14)}
 function validPayload(s){return !!(s?.w&&SAVE_VERSIONS.includes(s.w.version)&&Array.isArray(s.w.people)&&typeof s.w.month==='number')}
@@ -1005,15 +1194,15 @@ async function deleteSociety(id){
  }catch{toast('Unable to delete this society.')}finally{loadBusy=false}
 }
 function resetGameUI(){alertText='';policyDraft={key:'benefit',value:300};draft=null;eventSel=0;chronFilter='all';selected=null;groupSel=null;districtSel=null}
-function toast(s){$('toast').textContent=s;$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),3200)}
+function toast(s){$('toast').textContent=typeof w!=='undefined'&&w?governmentText(w.system,s):s;$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),3200)}
 function modal(html,{intro=false}={}){$('modalback').classList.toggle('in-game',!!w&&!$('app').classList.contains('hidden')&&!intro);$('modalback').classList.toggle('tutorial-intro',intro);$('modal').innerHTML=html;$('modalback').classList.remove('hidden');$('modal').scrollTop=0}
 function closeModal(){$('modalback').classList.add('hidden');$('modalback').classList.remove('tutorial-intro')}
 function modeButton(glyph,title,desc,act,primary=false){return '<button class="modebtn '+(primary?'primary':'')+'" onclick="'+act+'"><span class="glyph">'+glyph+'</span><span><strong>'+title+'</strong><small>'+desc+'</small></span><span class="arrow">›</span></button>'}
 function titleMenuButton(glyph,title,desc,act,primary=false){return '<button class="modebtn '+(primary?'primary':'')+'" onclick="'+act+'"><span><strong>'+title+'</strong><small>'+desc+'</small></span></button>'}
-function menu(){playing=false;resolving=false;clearTimeout(resolutionTimer);$('resolveOverlay').classList.add('hidden');save();currentSaveId=null;w=null;network=null;$('app').classList.add('hidden');$('menu').classList.remove('hidden');$('menuActions').innerHTML=titleMenuButton('↻','Load Game','Return to a saved society','loadGameMenu()')+titleMenuButton('⌂','Survival','Govern an unpredictable society','setupNew(\'survival\')')+titleMenuButton('✳','Omnipotent Deity','Shape reality; society governs itself','setupNew(\'deity\')')+titleMenuButton('◈','Sandbox','Control stimuli and the presidency','setupNew(\'sandbox\')')+titleMenuButton('◎','Online Play','Create, join, or resume an asynchronous world','onlineMenu()')+'<div class="menu-reference"><button onclick="startTutorial()">Interactive Tutorial</button><button onclick="titleStats()">Interesting Facts</button><button onclick="openCompendium()">Compendium</button></div>';closeModal();syncSoundUI()}
+function menu(){playing=false;resolving=false;clearTimeout(resolutionTimer);$('resolveOverlay').classList.add('hidden');save();currentSaveId=null;w=null;network=null;$('app').classList.add('hidden');$('menu').classList.remove('hidden');$('menuActions').innerHTML=titleMenuButton('↻','Load Game','Return to a saved society','loadGameMenu()')+titleMenuButton('⌂','Survival','Govern an unpredictable society','setupNew(\'survival\')')+titleMenuButton('✳','Omnipotent Deity','Shape reality; society governs itself','setupNew(\'deity\')')+titleMenuButton('◈','Sandbox','Control stimuli and government','setupNew(\'sandbox\')')+titleMenuButton('◎','Online Play','Create, join, or resume an asynchronous world','onlineMenu()')+'<div class="menu-reference"><button onclick="startTutorial()">Interactive Tutorial</button><button onclick="titleStats()">Interesting Facts</button><button onclick="openCompendium()">Compendium</button></div>';closeModal();syncSoundUI()}
 function scenarioField(prefix){return '<div class="field"><label for="'+prefix+'Scenario">Starting scenario</label><select id="'+prefix+'Scenario" onchange="scenarioDescription(\''+prefix+'\')">'+Object.entries(SCENARIOS).map(([k,v])=>'<option value="'+k+'">'+(k==='none'?'Off':E(v[0]))+'</option>').join('')+'</select><small id="'+prefix+'ScenarioDescription" class="hidden"></small></div>'}
 function scenarioDescription(prefix){let k=$(prefix+'Scenario').value,el=$(prefix+'ScenarioDescription');el.textContent=SCENARIOS[k]?.[1]||'';el.classList.toggle('hidden',k==='none')}
-function setupNew(mode){modeDraft=mode;modal('<div class="split"><div><div class="label">New society</div><h2>'+MODES[mode]+'</h2></div><button class="ghost" onclick="closeModal()">✕</button></div><p>'+({sandbox:'Change reality and propose laws. Parliament and citizens retain their independence.',survival:'Hold office through elections and challenges as unexpected stimuli emerge.',deity:'Create stimuli without political authority. Pursue societal goals.'}[mode])+'</p><div class="field"><label>Society name (optional)</label><input id="newName" placeholder="Procedurally generated"></div><div class="field"><label>Population</label><select id="newCount"><option value="240">240 · Small town</option><option value="360" selected>360 · Growing society</option><option value="720">720 · Larger society</option><option value="1000">1,000 · Regional society</option></select></div><div class="field"><label>Government system</label><select id="newSystem">'+SYSTEMS.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select></div><div class="field"><label>Economic system</label><select id="newEconomy">'+ECONOMIES.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select></div><div class="field"><label>Goal difficulty</label><select id="newDifficulty"><option value="easy">Easy</option><option value="standard" selected>Standard</option><option value="hard">Hard</option></select></div>'+scenarioField('new')+'<div class="field"><label>World seed (optional)</label><input id="newSeed" placeholder="Random" inputmode="numeric"></div><button class="primary" onclick="newStart()">Create society</button>')}
+function setupNew(mode){modeDraft=mode;modal('<div class="split"><div><div class="label">New society</div><h2>'+MODES[mode]+'</h2></div><button class="ghost" onclick="closeModal()">✕</button></div><p>'+({sandbox:'Introduce stimuli and lead the government. The legislature and citizens retain their independence.',survival:'Hold office through elections and challenges as unexpected stimuli emerge.',deity:'Create stimuli without political authority. Pursue societal goals.'}[mode])+'</p><div class="field"><label>Society name (optional)</label><input id="newName" placeholder="Procedurally generated"></div><div class="field"><label>Population</label><select id="newCount"><option value="240">240 · Small town</option><option value="360" selected>360 · Growing society</option><option value="720">720 · Larger society</option><option value="1000">1,000 · Regional society</option></select></div><div class="field"><label>Government system</label><select id="newSystem">'+SYSTEMS.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select></div><div class="field"><label>Economic system</label><select id="newEconomy">'+ECONOMIES.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select></div><div class="field"><label>Goal difficulty</label><select id="newDifficulty"><option value="easy">Easy</option><option value="standard" selected>Standard</option><option value="hard">Hard</option></select></div>'+scenarioField('new')+'<div class="field"><label>World seed (optional)</label><input id="newSeed" placeholder="Random" inputmode="numeric"></div><button class="primary" onclick="newStart()">Create society</button>')}
 function renameWorld(name){if(w.events[0]?.type==='milestone')w.events[0].detail=w.events[0].detail.replace(w.name,name);w.name=name}
 let creatingSociety=false;
 const nameKey=name=>String(name||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
@@ -1066,7 +1255,7 @@ const TAB_NAMES={society:'Statistics',interventions:'Stimulus',government:'Gover
 const METRICS=[['population','Population',v=>Math.round(v).toLocaleString(),0],['unemployment','Unemployment',v=>pct(v),-1],['happiness','Happiness',v=>Math.round(v)+'/100',1],['treasury','Government Funds',v=>money(v),1],['health','Health',v=>Math.round(v)+'/100',1],['approval','Approval',v=>pct(v),1]];
 function metricDelta(k,v,base,direction){if(base===undefined||!Number.isFinite(base))return '';let d=v-base,n=k==='treasury'?Math.round(d):k==='population'?Math.round(d):Math.round(d*10)/10;let str=k==='treasury'?money(Math.abs(n)):k==='unemployment'||k==='approval'?Math.abs(n)+' pp':Math.abs(n).toLocaleString();return '<span class="delta '+(n&&direction?(n*direction>0?'good':'bad'):'')+'">'+(n>0?'+':n<0?'−':'')+str+'</span>'}
 function renderAll(){if(!w)return;$('worldTitle').onclick=worldInfo;$('modeLabel').onclick=worldInfo;$('worldTitle').title='Open society details and world seed';$('worldTitle').setAttribute('aria-label',w.name+' — Society details');$('modeLabel').title='Open society details';$('worldTitle').textContent=w.name;$('modeLabel').textContent=network?MP[network.variant][0]:MODES[w.mode];$('date').innerHTML=fmtMonth(w.month).split(' · ')[0]+'<small>'+fmtMonth(w.month).split(' · ')[1]+'</small>';$('turnstatus').classList.toggle('hidden',!network);if(network)$('turnstatus').textContent=network.code+' · '+(network.status==='waiting'?'Invite':network.status==='finished'?'Complete':canAct()?'Your turn':'Waiting');
-let st=resolving&&turnReport?.before?turnReport.before:w.stats;$('stats').innerHTML=METRICS.map(([k,label,format,dir])=>'<div class="stat"><div class="label">'+label+'</div><strong class="'+(k==='unemployment'&&st[k]>23||k==='treasury'&&st[k]<0||k==='approval'&&st[k]<45?'red':k==='happiness'&&st[k]>=65?'green':'')+'">'+format(st[k])+'</strong></div>').join('');$('headline').textContent=resolving?'Resolving the turn':w.events.at(-1)?.title||'Society begins';$('mapRead').textContent=st.population.toLocaleString()+' residents · '+w.movements.filter(g=>g.members.length).length+' movements';$('legend').innerHTML='<strong>Living city</strong><br>Drag to pan · Pinch or scroll to zoom<div class="legendkey"><i class="dot" style="background:#e2bd7b"></i> Working <i class="dot" style="background:#8fa9c1"></i> Seeking work <i class="dot" style="background:#e08d78"></i> Organizing</div><small>Larger figures represent movements.</small>';
+let st=resolving&&turnReport?.before?turnReport.before:w.stats;$('stats').innerHTML=METRICS.map(([k,label,format,dir])=>'<div class="stat"><div class="label">'+label+'</div><strong class="'+(k==='unemployment'&&st[k]>23||k==='treasury'&&st[k]<0||k==='approval'&&st[k]<45?'red':k==='happiness'&&st[k]>=65?'green':'')+'">'+format(st[k])+'</strong></div>').join('');$('headline').textContent=resolving?'Resolving the turn':eventWords(w.events.at(-1),'title')||'Society begins';$('mapRead').textContent=st.population.toLocaleString()+' residents · '+w.movements.filter(g=>g.members.length).length+' movements';$('legend').innerHTML='<strong>Living city</strong><br>Drag to pan · Pinch or scroll to zoom<div class="legendkey"><i class="dot" style="background:#e2bd7b"></i> Working <i class="dot" style="background:#8fa9c1"></i> Seeking work <i class="dot" style="background:#e08d78"></i> Organizing</div><small>Larger figures represent movements.</small>';
 $('drawerTitle').textContent=TAB_NAMES[tab]||'Details';setDrawer(drawerVisible);renderPanel();renderTurn();renderTutorial();if(w.ended&&!alertText){alertText='ended';toast('Your administration has ended. Review the History.')}if(!w.ended)alertText='';}
 function renderTabs(){$('tabs').innerHTML=TABS.filter(t=>t[0]!=='government'||canGov()).filter(t=>t[0]!=='interventions'||canDeity()).filter(t=>t[0]!=='report'||turnReport).map(t=>'<button id="tab-'+t[0]+'" class="'+(drawerVisible&&(tab===t[0])?'on':'')+'" onclick="changeTab(\''+t[0]+'\')"><span aria-hidden="true">'+t[1]+'</span>'+t[2]+'</button>').join('')}
 function changeTab(t){if(resolving)return;if(tutorial<0&&drawerVisible&&tab===t&&panelMode===''){showMap();return}if(tutorial===5&&t==='society')tutorial=6;if(tutorial===19&&t==='objectives')tutorial=20;if(tutorial===6&&t==='interventions')tutorial=7;if(tutorial===15&&t==='government'){tutorial=16;policyDraft={key:'benefit',value:Math.min(1500,Math.max(300,w.policies.benefit+100))}}openSection(t);save()}
@@ -1080,17 +1269,21 @@ if(tutorial>=0&&![9,17].includes(tutorial))disabled=true;
 $('turnHeadline').textContent=heading;$('turnHint').textContent=hint;$('stepBtn').textContent=btn;$('stepBtn').disabled=disabled;
 }
 function beginPlan(){reportPending=false;tab='society';panelMode='';selected=null;groupSel=null;drawerVisible=false;renderAll();save()}
-function actionLabel(c){if(c.type==='animalBill')return 'Proposed introducing '+ANIMALS[c.key][0].toLowerCase();if(c.type==='animal')return 'Introduce '+ANIMALS[c.key][0].toLowerCase();if(c.type==='exec')return EXECUTIVE[c.key][0];return c.type==='stimulus'?'Introduced '+c.s.name:c.type==='bill'?'Proposed '+POLICIES[c.key].label:c.type==='veto'?'Vetoed a bill':c.type==='aid'?'Distributed emergency aid':'Action'}
+function govWords(value,system=w?.system??0){return governmentText(system,value)}
+function govMarkup(html,system=w?.system??0){return html.split(/(<[^>]*>)/g).map(part=>part.startsWith('<')?part:govWords(part,system)).join('')}
+function eventWords(e,key){return !e?'':e.type==='intervention'?e[key]:govWords(e[key],e.regime??w?.system??0)}
+function stageWords(stage,value){return govWords(value,stage.regime??w?.system??0)}
+function actionLabel(c){if(c.type==='animalBill')return 'Proposed introducing '+ANIMALS[c.key][0].toLowerCase();if(c.type==='animal')return 'Introduce '+ANIMALS[c.key][0].toLowerCase();if(c.type==='orderBill')return ENFORCEMENT_BILLS[c.key]?.[0]||'Enforcement bill';if(c.type==='exec'||c.type==='illegal')return governmentTitle(w,c.key,c.type);return c.type==='stimulus'?'Introduced '+c.s.name:c.type==='bill'?'Proposed '+POLICIES[c.key].label:c.type==='veto'?'Vetoed a bill':c.type==='aid'?(w.system===2?'Emergency solidarity payment':'Distributed emergency aid'):'Action'}
 function showReport(){if(turnReport)openSection('report')}
 function makeReport(before,startId,actions){let events=w.events.filter(e=>e.id>startId),priority=e=>e.person||e.type==='human'?0:e.type==='government'?5:e.type==='economy'?4:e.type==='intervention'?4:e.type==='movement'?3:e.type==='society'?3:e.type==='milestone'?2:1;let top=events.slice().sort((a,b)=>priority(b)-priority(a)||a.id-b.id).slice(0,6).map(e=>e.id);return {month:w.month,before:{...before},after:{...w.stats},events:events.map(e=>e.id),top,actions:actions.slice()}}
 function reportPanel(){let r=turnReport;if(!r)return title('Turn Results','Complete a turn to see what happened.');let events=r.top.map(id=>w.events.find(e=>e.id===id)).filter(Boolean),s=r.after,b=r.before;
-let resolved=w.bills.filter(b=>b.status!=='Pending'&&(b.resolvedMonth>(r.startMonth??r.month-1)&&b.resolvedMonth<=r.month||b.voteMonth===r.month||r.actions.some(a=>a?.billId===b.id)));let votes=resolved.length?'<div class="subheading">Parliament decisions</div><div class="stack">'+resolved.map(b=>'<div class="vote-result '+(['Passed','Override passed'].includes(b.status)?'approved':'rejected')+'"><div><small>'+E(b.author)+' proposal</small><h3>'+E(billLabel(b))+'</h3><small>'+billValue(b)+' · '+(b.result?.yes??0)+' / '+(b.result?.total??0)+' votes</small></div><strong>'+E(billStatus(b))+'</strong></div>').join('')+'</div>':'';
-let retros=w.events.filter(e=>e.retrospective&&r.events.includes(e.id)),goals=w.objectives.filter(o=>o.dynamic&&r.events.includes(o.cause)),discoveries=w.events.filter(e=>e.discovery&&r.events.includes(e.id));return title('Turn Results',fmtMonth(r.month))+(discoveries.length?discoveries.map(e=>'<button class="full discovery-record" onclick="openEvent('+e.id+')"><small>Rare discovery</small><strong>'+E(e.title)+'</strong></button>').join(''):'')+(goals.length?'<div class="subheading">New goals</div>'+goals.map(o=>'<button class="reportline new-goal" onclick="changeTab(\'objectives\')"><span><strong>'+E(o.title)+'</strong><small>'+E(o.reason)+'</small><small>'+E(o.description)+'</small></span><span>›</span></button>').join(''):'')+(retros.length?retros.map(e=>'<button class="full retro-button" onclick="openEvent('+e.id+')">Five-year retrospective ›</button>').join(''):'')+(network?.status==='finished'?'<div class="report-banner"><strong>'+E(finalOnlineResult())+'</strong></div>':'')+votes+(r.resolution?.length?'<div class="subheading">Immediate outcomes</div>'+r.resolution.map(q=>'<button class="reportline" '+(q.id?'onclick="openEvent('+q.id+')"':'disabled')+'><span><strong>'+E(q.label)+' · '+E(q.status)+'</strong><small class="report-source">'+E(q.source|| (q.kind==='vote'?'Parliament':'Society'))+(q.origin?' · '+E(q.origin):'')+'</small><small>'+E(q.detail)+'</small></span><span>›</span></button>').join(''):'')+'<div class="report-banner"><strong>'+ (r.events.length?r.events.length+' new developments':'A quiet turn')+'</strong><p>'+ (r.events.length?'Society reacted to its conditions and your decisions. Explore the most important developments below.':'People continued living their lives.')+'</p></div><div class="reportgrid">'+METRICS.map(([k,label,format,dir])=>'<div class="reportmetric"><small>'+label+'</small><strong>'+format(s[k])+'</strong><div class="change">'+metricDelta(k,s[k],b[k],dir)+'</div></div>').join('')+'</div>'+(r.actions.length?'<div class="subheading">'+(r.actionSource==='Other player'?'Other player’s actions':'Your actions')+' · Chain Reactions</div><div class="card">'+r.actions.map(a=>typeof a==='string'?'<p>'+E(a)+'</p>':'<button class="reportline" onclick="openEvent('+a.id+')"><span>'+E(a.label)+'</span><span>Chain Reaction ›</span></button>').join('')+'</div>':'')+'<div class="subheading">Chain reactions & developments</div><div class="stack">'+(events.length?events.map(e=>'<button class="reportline" onclick="openEvent('+e.id+')"><i></i><span><strong>'+E(e.title)+'</strong><small>'+E(e.detail)+'</small></span><span>›</span></button>').join(''):'<div class="card"><p>No major events were recorded.</p></div>')+'</div>'+(r.events.length>events.length?'<details class="disclosure"><summary>All developments this turn · '+r.events.length+'</summary><div class="stack">'+r.events.map(id=>w.events.find(e=>e.id===id)).filter(Boolean).map(eventCard).join('')+'</div></details>':'')+'<button class="full" style="margin-top:10px" onclick="changeTab(\'chronicle\')">Read full history ›</button>'
+let resolved=w.bills.filter(b=>b.status!=='Pending'&&(b.resolvedMonth>(r.startMonth??r.month-1)&&b.resolvedMonth<=r.month||b.voteMonth===r.month||r.actions.some(a=>a?.billId===b.id)));let votes=resolved.length?'<div class="subheading">'+govWords('Parliament decisions',resolved[0]?.regime??w.system)+'</div><div class="stack">'+resolved.map(b=>'<div class="vote-result '+(['Passed','Override passed'].includes(b.status)?'approved':'rejected')+'"><div><small>'+E(govWords(b.author,b.regime??w.system))+' proposal</small><h3>'+E(billLabel(b))+'</h3><small>'+billValue(b)+' · '+(b.result?.yes??0)+' / '+(b.result?.total??0)+' votes</small></div><strong>'+E(billStatus(b))+'</strong></div>').join('')+'</div>':'';
+let retros=w.events.filter(e=>e.retrospective&&r.events.includes(e.id)),goals=w.objectives.filter(o=>o.dynamic&&r.events.includes(o.cause)),discoveries=w.events.filter(e=>e.discovery&&r.events.includes(e.id));return title('Turn Results',fmtMonth(r.month))+(discoveries.length?discoveries.map(e=>'<button class="full discovery-record" onclick="openEvent('+e.id+')"><small>Rare discovery</small><strong>'+E(eventWords(e,'title'))+'</strong></button>').join(''):'')+(goals.length?'<div class="subheading">New goals</div>'+goals.map(o=>'<button class="reportline new-goal" onclick="changeTab(\'objectives\')"><span><strong>'+E(o.title)+'</strong><small>'+E(o.reason)+'</small><small>'+E(o.description)+'</small></span><span>›</span></button>').join(''):'')+(retros.length?retros.map(e=>'<button class="full retro-button" onclick="openEvent('+e.id+')">Five-year retrospective ›</button>').join(''):'')+(network?.status==='finished'?'<div class="report-banner"><strong>'+E(finalOnlineResult())+'</strong></div>':'')+votes+(r.resolution?.length?'<div class="subheading">Immediate outcomes</div>'+r.resolution.map(q=>'<button class="reportline" '+(q.id?'onclick="openEvent('+q.id+')"':'disabled')+'><span><strong>'+E(stageWords(q,q.label))+' · '+E(stageWords(q,q.status))+'</strong><small class="report-source">'+E(stageWords(q,q.source|| (q.kind==='vote'?'Parliament':'Society')))+(q.origin?' · '+E(stageWords(q,q.origin)):'')+'</small><small>'+E(stageWords(q,q.detail))+'</small></span><span>›</span></button>').join(''):'')+'<div class="report-banner"><strong>'+ (r.events.length?r.events.length+' new developments':'A quiet turn')+'</strong><p>'+ (r.events.length?'Society reacted to its conditions and your decisions. Explore the most important developments below.':'People continued living their lives.')+'</p></div><div class="reportgrid">'+METRICS.map(([k,label,format,dir])=>'<div class="reportmetric"><small>'+label+'</small><strong>'+format(s[k])+'</strong><div class="change">'+metricDelta(k,s[k],b[k],dir)+'</div></div>').join('')+'</div>'+(r.actions.length?'<div class="subheading">'+(r.actionSource==='Other player'?'Other player’s actions':'Your actions')+' · Chain Reactions</div><div class="card">'+r.actions.map(a=>typeof a==='string'?'<p>'+E(a)+'</p>':'<button class="reportline" onclick="openEvent('+a.id+')"><span>'+E(a.label)+'</span><span>Chain Reaction ›</span></button>').join('')+'</div>':'')+'<div class="subheading">Chain reactions & developments</div><div class="stack">'+(events.length?events.map(e=>'<button class="reportline" onclick="openEvent('+e.id+')"><i></i><span><strong>'+E(eventWords(e,'title'))+'</strong><small>'+E(eventWords(e,'detail'))+'</small></span><span>›</span></button>').join(''):'<div class="card"><p>No major events were recorded.</p></div>')+'</div>'+(r.events.length>events.length?'<details class="disclosure"><summary>All developments this turn · '+r.events.length+'</summary><div class="stack">'+r.events.map(id=>w.events.find(e=>e.id===id)).filter(Boolean).map(eventCard).join('')+'</div></details>':'')+'<button class="full" style="margin-top:10px" onclick="changeTab(\'chronicle\')">Read full history ›</button>'
 }
 
 const title=(a,b='')=>'<div class="panel-title"><h2>'+a+'</h2>'+(b?'<p>'+b+'</p>':'')+'</div>';
 const meter=(label,v)=>'<div class="stack" style="gap:4px"><div class="split"><span class="label">'+label+'</span><small>'+Math.round(clamp(v))+'/100</small></div><div class="meter"><i style="width:'+clamp(v)+'%"></i></div></div>';
-function renderPanel(){if(!w)return;peopleLists.clear();peopleListSeq=0;chainLists.clear();chainListSeq=0;if(panelMode==='animals'){$('panel').innerHTML=animalPanel();return}let prev=$('panel').scrollTop;let html=tab==='report'?reportPanel():tab==='society'?societyPanel():tab==='government'?governmentPanel():tab==='interventions'?interventionPanel():tab==='chronicle'?chroniclePanel():objectivePanel();$('panel').innerHTML=html;$('panel').scrollTop=prev;if(scrollTarget){$(scrollTarget)?.scrollIntoView({block:'nearest'});scrollTarget=null}}
+function renderPanel(){if(!w)return;peopleLists.clear();peopleListSeq=0;chainLists.clear();chainListSeq=0;if(panelMode==='animals'){$('panel').innerHTML=animalPanel();return}let prev=$('panel').scrollTop;let html=tab==='report'?reportPanel():tab==='society'?societyPanel():tab==='government'?governmentPanel():tab==='interventions'?interventionPanel():tab==='chronicle'?chroniclePanel():objectivePanel();$('panel').innerHTML=tab==='government'||tab==='society'&&(statsPage==='politics'||panelMode==='district')?govMarkup(html):html;$('panel').scrollTop=prev;if(scrollTarget){$(scrollTarget)?.scrollIntoView({block:'nearest'});scrollTarget=null}}
 const LESSONS=[
 null,null,null,
 ['A society is made of people','Start with one resident. Every person has their own money, needs, beliefs and relationships. You never directly control them.','Meet a citizen','sampleCitizen()',''],
@@ -1131,7 +1324,7 @@ function sampleCitizen(){let p=w.people.find(p=>liveResident(p)&&p.age>=18)||w.p
 function inspectCitizen(id){let p=getPerson(w,id);if(!p)return;tab='society';selected=id;groupSel=null;panelMode='citizen';if(tutorial===3)tutorial=4;drawerVisible=true;renderAll();$('panel').scrollTop=0;save()}
 function inspectGroup(key){tab='society';groupSel=key;selected=null;panelMode='group';drawerVisible=true;if(tutorial===14)tutorial=15;renderAll();$('panel').scrollTop=0;save()}
 function backSociety(){panelMode='';selected=null;groupSel=null;renderPanel();$('panel').scrollTop=0}
-function citizenLine(p){return '<button class="itembutton" onclick="inspectCitizen('+p.id+')"><span class="circle" style="background:'+['#6c8d9f','#8a796c','#7c9783','#a18d73','#857a9c','#9c7d76'][p.shade]+'">'+E(p.name.split(' ').map(x=>x[0]).join(''))+'</span><span><strong>'+E(p.name)+'</strong><small>'+p.age+' yrs · '+E(p.deported?'Deported':p.dead?'Deceased':p.activity)+'</small></span><span>›</span></button>'}
+function citizenLine(p){return '<button class="itembutton" onclick="inspectCitizen('+p.id+')"><span class="circle" style="background:'+['#6c8d9f','#8a796c','#7c9783','#a18d73','#857a9c','#9c7d76'][p.shade]+'">'+E(p.name.split(' ').map(x=>x[0]).join(''))+'</span><span><strong>'+E(p.name)+'</strong><small>'+p.age+' yrs · '+E(p.deported?(p.gulag?'Sent to gulag':'Deported'):p.dead?'Deceased':p.activity)+'</small></span><span>›</span></button>'}
 let peopleLists=new Map(),peopleListSeq=0;
 function peopleList(people,renderer=citizenLine){
  let list=people.filter(Boolean),html=list.slice(0,3).map(renderer).join('');
@@ -1146,12 +1339,12 @@ function morePeople(key){
  if(end<entry.list.length)container.insertAdjacentHTML('beforeend','<button class="people-more full" onclick="morePeople('+key+')">Show more ('+(entry.list.length-end)+' remaining)</button>');
 }
 function relationshipList(p){let ids=[...new Set([p.partner,...p.children,...p.friends].filter(Boolean))];return peopleList(ids.map(id=>getPerson(w,id)),q=>(q.id===p.partner?'<small>Partner</small>':'')+citizenLine(q))}
-function societyPanel(){if(panelMode==='animal')return animalDetail();if(panelMode==='citizen'&&selected){let p=getPerson(w,selected);if(p){let f=w.firms.find(x=>x.id===p.job),district=DISTRICTS[districtFor(w,p)].name;return '<button class="linkish" onclick="backSociety()">← Statistics</button>'+title(E(p.name),p.age+' years old · '+district+' · '+(p.deported?'Deported':p.dead?'Deceased':p.activity))+citizenExtras(p)+'<div class="card"><div class="split"><div><div class="label">Personal wealth</div><h2>'+money(p.wealth)+'</h2></div><div class="circle" style="width:48px;height:48px;font-size:18px">'+E(p.name.split(' ').map(x=>x[0]).join(''))+'</div></div><p>'+E(f?f.name+' · '+money(p.wage)+' / month':p.age<18?'Student / child':p.age>=65?'Retired':'Not currently employed')+'</p>'+meter('Health',p.health)+meter('Hunger',p.hunger)+meter('Security',p.security)+meter('Belonging',p.belong)+meter('Happiness',p.happiness)+'</div><div class="divider"></div><h3>Motivations & values</h3><div class="stack" style="margin-top:9px">'+[['Ambition',p.ambition],['Empathy',p.empathy],['Curiosity',p.curiosity],['Tradition',p.tradition],['Faith',p.faith],['Freedom',p.liberty],['Equality',p.egalitarian],['Trust',p.trust]].map(([k,v])=>meter(k,v)).join('')+'</div><div class="divider"></div><h3>Affiliations</h3>'+(p.party&&w.parties?.some(q=>q.key===p.party)?'<div class="card" style="margin-top:8px"><small>Political affiliation</small><strong>'+E(partyDisplay(w.parties.find(q=>q.key===p.party)))+'</strong></div>':'')+'<div class="row" style="margin-top:8px">'+(p.members.length?p.members.map(k=>'<button class="mini" onclick="inspectGroup(\''+k+'\')">'+E(issues.find(a=>a[0]===k)?.[1]||k)+'</button>').join(''):'<small>No organized affiliations yet.</small>')+'</div><div class="divider"></div><h3>Relationships</h3><div class="stack" style="margin-top:8px">'+relationshipList(p)+'</div><div class="divider"></div><h3>Life history</h3><div class="stack" style="margin-top:8px">'+(p.memory.length?p.memory.map(m=>'<div class="card"><small>'+fmtMonth(m.month)+'</small><p>'+E(m.text)+'</p>'+(m.cause?'<button class="linkish" onclick="openEvent('+m.cause+')">Related event ›</button>':'')+'</div>').join(''):'<p class="muted">No recorded milestones yet.</p>')+'</div>'}}
+function societyPanel(){if(panelMode==='animal')return animalDetail();if(panelMode==='citizen'&&selected){let p=getPerson(w,selected);if(p){let f=w.firms.find(x=>x.id===p.job),district=DISTRICTS[districtFor(w,p)].name;return '<button class="linkish" onclick="backSociety()">← Statistics</button>'+title(E(p.name),p.age+' years old · '+district+' · '+(p.deported?(p.gulag?'Sent to gulag':'Deported'):p.dead?'Deceased':p.activity))+citizenExtras(p)+'<div class="card"><div class="split"><div><div class="label">Personal wealth</div><h2>'+money(p.wealth)+'</h2></div><div class="circle" style="width:48px;height:48px;font-size:18px">'+E(p.name.split(' ').map(x=>x[0]).join(''))+'</div></div><p>'+E(f?f.name+' · '+money(p.wage)+' / month':p.age<18?'Student / child':p.age>=65?'Retired':'Not currently employed')+'</p>'+meter('Health',p.health)+meter('Hunger',p.hunger)+meter('Security',p.security)+meter('Belonging',p.belong)+meter('Happiness',p.happiness)+'</div><div class="divider"></div><h3>Motivations & values</h3><div class="stack" style="margin-top:9px">'+[['Ambition',p.ambition],['Empathy',p.empathy],['Curiosity',p.curiosity],['Tradition',p.tradition],['Faith',p.faith],['Freedom',p.liberty],['Equality',p.egalitarian],['Trust',p.trust]].map(([k,v])=>meter(k,v)).join('')+'</div><div class="divider"></div><h3>Affiliations</h3>'+(p.party&&w.parties?.some(q=>q.key===p.party)?'<div class="card" style="margin-top:8px"><small>Political affiliation</small><strong>'+E(partyDisplay(w.parties.find(q=>q.key===p.party)))+'</strong></div>':'')+'<div class="row" style="margin-top:8px">'+(p.members.length?p.members.map(k=>'<button class="mini" onclick="inspectGroup(\''+k+'\')">'+E(issues.find(a=>a[0]===k)?.[1]||k)+'</button>').join(''):'<small>No organized affiliations yet.</small>')+'</div><div class="divider"></div><h3>Relationships</h3><div class="stack" style="margin-top:8px">'+relationshipList(p)+'</div><div class="divider"></div><h3>Life history</h3><div class="stack" style="margin-top:8px">'+(p.memory.length?p.memory.map(m=>'<div class="card"><small>'+fmtMonth(m.month)+'</small><p>'+E(m.text)+'</p>'+(m.cause?'<button class="linkish" onclick="openEvent('+m.cause+')">Related event ›</button>':'')+'</div>').join(''):'<p class="muted">No recorded milestones yet.</p>')+'</div>'}}
  if(panelMode==='group'&&groupSel){let g=w.movements.find(m=>m.key===groupSel);if(g)return '<button class="linkish" onclick="backSociety()">← Statistics</button>'+title(E(movementDisplay(g)),g.members.length+' members · '+E(g.interest))+'<div class="card"><div class="label">Share of population</div><h2 style="color:'+g.color+'">'+pct(100*g.members.length/Math.max(1,w.stats.population))+'</h2><button onclick="openEvent('+g.cause+')">Movement history</button></div><div class="divider"></div><h3>Members</h3><div class="stack">'+peopleList([...new Set([g.leader,...g.members])].map(id=>getPerson(w,id)),q=>(q.id===g.leader?'<small>Prominent member</small>':'')+citizenLine(q))+'</div>'}
  return statisticsPanel()}
 let statsPage='population',districtSel=null;
 const STAT_SECTIONS=[['population','Population'],['economy','Economy'],['wellbeing','Wellbeing'],['politics','Politics'],['religion','Religion'],['philosophy','Philosophy'],['animals','Animals'],['activity','Activity']];
-function statMetric(label,value,detail=''){let text=String(value),wide=text.length>15||label.length>25;return '<div class="metric-card '+(wide?'metric-wide':'')+'"><div class="label">'+label+'</div><strong class="'+(text.length>13?'metric-compact':'')+'">'+value+'</strong>'+(detail?'<small>'+detail+'</small>':'')+'</div>'}
+function statMetric(label,value,detail=''){if(w&&statsPage==='politics')label=govWords(label);let text=String(value),wide=text.length>15||label.length>25;return '<div class="metric-card '+(wide?'metric-wide':'')+'"><div class="label">'+label+'</div><strong class="'+(text.length>13?'metric-compact':'')+'">'+value+'</strong>'+(detail?'<small>'+detail+'</small>':'')+'</div>'}
 function statGrid(cards){return '<div class="metrics-grid">'+cards.join('')+'</div>'}
 function statSection(label,content){return '<section class="stat-section"><h3>'+label+'</h3>'+content+'</section>'}
 function statRow(label,n,total,display=null,color='#9ac5ad'){return '<div class="stat-row"><div class="split"><span>'+E(label)+'</span><strong>'+E(display??n.toLocaleString())+'</strong></div><div class="stat-track"><i style="width:'+clamp(100*n/Math.max(1,total))+'%;background:'+color+'"></i></div></div>'}
@@ -1233,20 +1426,83 @@ function availablePolicies(){return Object.entries(POLICIES).filter(([key])=>w.s
 function policyControl(k,pol){if(k==='system'||k==='economy'){let list=k==='system'?SYSTEMS:ECONOMIES;return '<select id="policyLevel" onchange="govVal(this.value)">'+list.map((v,i)=>'<option value="'+i+'" '+(policyDraft.value===i?'selected':'')+'>'+v+'</option>').join('')+'</select>'}return '<input id="policyLevel" aria-label="Policy level" type="range" min="'+pol.min+'" max="'+pol.max+'" step="'+pol.step+'" value="'+policyDraft.value+'" oninput="govVal(this.value)">'}
 function worldInfo(){if(!w)return;modal('<div class="split"><h2>'+E(w.name)+'</h2><button class="ghost" onclick="closeModal()">✕</button></div>'+(w.scenario&&w.scenario!=='none'?'<div class="card"><small>Starting scenario</small><strong>'+E(SCENARIOS[w.scenario][0])+'</strong></div>':'')+'<div class="card"><small>World seed</small><strong>'+w.seed+'</strong><p>Share the seed and starting settings to recreate the same society.</p><button class="primary" onclick="copySeed()">Copy seed</button></div><div class="card"><small>Game mode</small><strong>'+E(MODES[w.mode]||w.mode)+'</strong><small>Goal difficulty</small><strong>'+E((w.goalDifficulty||'standard').replace(/^./,x=>x.toUpperCase()))+'</strong><small>Starting population</small><strong>'+(w.initialPopulation??'Unknown (older save)')+'</strong><small>Government system</small><strong>'+SYSTEMS[w.initialSystem??w.system??0]+'</strong><small>Economic system</small><strong>'+ECONOMIES[w.initialEconomy??w.economy??0]+'</strong></div>')}
 async function copySeed(){try{await navigator.clipboard.writeText(String(w.seed));toast('World seed copied.')}catch{toast('World seed: '+w.seed)}}
-let execDraft={key:'jail',target:'organizers',limit:10};
-function executivePanel(){return '<div class="stack">'+Object.entries(EXECUTIVE).map(([key,x])=>'<div class="card"><div class="split"><h3>'+x[0]+'</h3><button class="mini" onclick="openOrder(\''+key+'\')" '+(!canQueue()||hasAction('exec',key)||w.month<(w.cooldowns[key]||0)||key==='suppress'&&!w.riots.some(r=>r.active)?'disabled':'')+'>Select</button></div><small>'+x[1]+'</small></div>').join('')+'</div>'}
-function openOrder(key,id=null){if(!canQueue()||!canGov()||w.system===3)return;execDraft={key,target:id?'person:'+id:key==='suppress'?'everyone':'organizers',limit:10};renderOrder()}
-function renderOrder(){let x=EXECUTIVE[execDraft.key],opts=[['organizers','Organizing adults'],['unemployed','Unemployed adults'],['lowincome','Low-income adults'],['business','Business owners'],['everyone','All adults']];if(execDraft.target.startsWith('person:'))opts.unshift([execDraft.target,getPerson(w,+execDraft.target.split(':')[1])?.name||'Selected resident']);let n=eligibleExecutive(w,execDraft.key,execDraft.target).length;
- modal('<div class="split"><h2>'+x[0]+'</h2><button class="ghost" onclick="closeModal()">✕</button></div><p>'+x[1]+'</p>'+(execDraft.key==='suppress'?'<p>'+n+' riot participants. Army deployment causes injuries and reduces trust.</p>':'<div class="field"><label>Target</label><select onchange="execDraft.target=this.value;renderOrder()">'+opts.map(([v,n])=>'<option value="'+E(v)+'" '+(execDraft.target===v?'selected':'')+'>'+E(n)+'</option>').join('')+'</select></div><div class="field"><label>Maximum affected</label><input type="number" min="1" max="100" value="'+execDraft.limit+'" onchange="execDraft.limit=Math.round(Math.max(1,Math.min(100,+this.value||1)));renderOrder()"></div><p>'+n+' eligible residents</p>')+'<button class="'+(['jail','deport','suppress','isolate'].includes(execDraft.key)?'danger':'primary')+'" onclick="confirmOrder()" '+(!n?'disabled':'')+'>Issue order</button>')}
-function confirmOrder(){if(!canGov()||!canAct()||!applyCommand({type:'exec',...execDraft}))return toast('Order unavailable.');closeModal();renderAll();save();toast('Executive order planned.');showMap()}
-function citizenExtras(p){let l=p.historical?LEADERS.find(q=>q[0]===p.historical):null,r=w.religions?.find(r=>r.id===p.religion),out=l?'<div class="card leader-card"><strong>Historical Leader</strong><small>'+E(l[2])+'</small></div>':'';if(r)out+='<div class="card"><small>Religion</small><strong>'+E(r.name)+'</strong><small>'+E(r.type||'')+'</small></div>';let ph=w.philosophies.find(r=>r.id===p.philosophy);if(ph)out+='<div class="card"><small>Philosophy</small><strong>'+E(ph.name)+'</strong></div>';if(p.detainedUntil>w.month||p.isolatedUntil>w.month||p.taxUntil>w.month)out+='<div class="card"><strong>'+ (p.detainedUntil>w.month?'Jailed until '+fmtMonth(p.detainedUntil):p.isolatedUntil>w.month?'Isolated until '+fmtMonth(p.isolatedUntil):'Tax break until '+fmtMonth(p.taxUntil))+'</strong></div>';if(canGov()&&canAct()&&w.system!==3&&liveResident(p)&&p.age>=18)out+='<details class="disclosure"><summary>Executive orders</summary><div class="card row">'+['jail','isolate','deport','taxbreak','release'].map(k=>'<button class="mini" onclick="openOrder(\''+k+'\','+p.id+')">'+EXECUTIVE[k][0]+'</button>').join('')+'</div></details>';return out}
+let execDraft={key:'jail',type:'exec',target:'person:',limit:1,search:'',visible:3};
+function actionRules(type){return type==='illegal'?ILLEGAL:type==='orderBill'?ENFORCEMENT_BILLS:EXECUTIVE}
+function reservedPrivateFunds(){return actionQueue().filter(c=>c.type==='illegal').reduce((sum,c)=>sum+illegalCost(w,c.key,c.target,c.limit),0)}
+function privateAvailable(){return Math.max(0,w.president.privateFunds-reservedPrivateFunds())}
+function governmentActionCard(key,x,type){
+ x=governmentAction(w,key,type)||x;
+ let illegal=type==='illegal',riot=['suppress','disperse'].includes(key),disabled=!canQueue()||hasAction(type,key)||w.month<(w.cooldowns[(illegal?'illegal:':'')+key]||0)||riot&&!w.riots.some(r=>r.active);
+ return '<div class="card action-card"><div class="split"><h3>'+E(x[0])+'</h3><button class="mini" onclick="openOrder(\''+key+'\',null,\''+type+'\')" '+(disabled?'disabled':'')+'>Select</button></div><small>'+E(x[1])+'</small></div>';
+}
+function executivePanel(){return '<div class="stack">'+Object.entries(EXECUTIVE).filter(([key])=>allowedExecutive(w,key)).map(([key,x])=>governmentActionCard(key,x,'exec')).join('')+'</div>'}
+function illegalPanel(){
+ return '<div class="subheading">Illegal Actions</div><div class="card"><small>Private Funds</small><h3 class="gold">'+money(w.president.privateFunds)+'</h3>'+(reservedPrivateFunds()?'<small>'+money(reservedPrivateFunds())+' reserved for planned actions</small>':'')+'<p>Commission private operations with your own money. Failed contracts and exposure can cost you influence.</p></div><div class="stack">'+Object.entries(ILLEGAL).map(([key,x])=>governmentActionCard(key,x,'illegal')).join('')+'</div>';
+}
+function orderTargets(key,type){
+ let basic=[['rivals','Political rivals'],['representatives','Members of Parliament'],['organizers','Organizing adults'],['business',w.system===3?'Private proprietors':'Business owners'],['bourgeoisie',w.system===3?'Wealthy residents ($18,000+ wealth)':'Bourgeoisie ($18,000+ wealth)'],['unemployed','Unemployed adults'],['lowincome','Low-income adults'],['everyone','All adults']];
+ let parties=w.parties.filter(q=>q.members.length).map(q=>['party:'+q.key,partyDisplay(q)+' party']);
+ let movements=w.movements.filter(q=>q.members.length).map(q=>['movement:'+q.key,movementDisplay(q)]);
+ if(type==='exec'&&key==='purge')return [['rivals','Political rivals'],...parties.filter(q=>rivalParties(w).includes(q[0].slice(6)))];
+ if(type==='exec'&&w.system!==2&&MASS_ORDERS.includes(key))return [['person:','Individual resident']];
+ if(type==='orderBill')return [...basic,...parties,...movements];
+ return [...basic,...parties,...movements,['person:','Individual resident']];
+}
+function actionPeople(){
+ let {key,type,search}=execDraft,q=search.trim().toLowerCase(),list=w.people.filter(p=>liveResident(p)&&p.age>=18&&(!q||p.name.toLowerCase().includes(q)));
+ if(type==='illegal'){list=list.filter(p=>!confined(w,p));if(key==='steal')list=list.filter(p=>p.wealth>0);if(key==='sabotage')list=list.filter(p=>w.firms.some(f=>f.owner===p.id))}
+ else{if(key==='release')list=list.filter(p=>confined(w,p));if(['jail','purge','deport','isolate','military'].includes(key))list=list.filter(p=>!confined(w,p));if(key==='confiscate')list=list.filter(p=>p.wealth>0)}
+ return list;
+}
+function personChoices(){
+ let list=actionPeople(),chosen=+execDraft.target.slice(7),display=list.slice(0,execDraft.visible),selected=getPerson(w,chosen);
+ if(selected&&!display.some(p=>p.id===chosen))display.unshift(selected);
+ return display.map(p=>'<button class="itembutton '+(p.id===chosen?'selected':'')+'" onclick="chooseOrderPerson('+p.id+')"><span><strong>'+E(p.name)+'</strong><small>'+E(p.age+' yrs · '+p.activity)+'</small></span><span>'+(p.id===chosen?'✓':'›')+'</span></button>').join('')+
+ (list.length>execDraft.visible?'<button class="full mini" onclick="execDraft.visible+=12;refreshOrderPeople()">Show more ('+(list.length-execDraft.visible)+' remaining)</button>':'')+(!display.length?'<small>No eligible residents found.</small>':'')
+}
+function refreshOrderPeople(){let el=$('orderPeople');if(el)el.innerHTML=personChoices()}
+function searchOrderPeople(s){execDraft.search=s;execDraft.visible=3;refreshOrderPeople()}
+function chooseOrderPerson(id){execDraft.target='person:'+id;execDraft.limit=1;renderOrder()}
+function orderCandidates(){return execDraft.type==='illegal'?eligibleIllegal(w,execDraft.key,execDraft.target):eligibleExecutive(w,execDraft.key,execDraft.target,execDraft.type==='orderBill')}
+function orderMax(){return execDraft.type==='illegal'?Math.max(1,Math.min(100,Math.floor(privateAvailable()/ILLEGAL[execDraft.key][2]))):orderLimit(w,execDraft.key,execDraft.type==='orderBill')}
+function setOrderTarget(v){execDraft.target=v;execDraft.search='';execDraft.visible=3;execDraft.limit=v==='person:'?1:Math.min(10,orderMax());renderOrder()}
+function openOrder(key,id=null,type='exec'){
+ if(!canQueue()||!canGov()||type==='illegal'&&(w.system!==3||!Object.hasOwn(ILLEGAL,key))||type==='exec'&&!allowedExecutive(w,key)||type==='orderBill'&&!canLegislateEnforcement(w,key))return;
+ let opts=orderTargets(key,type),target=id?'person:'+id:opts[0][0];if(['suppress','disperse'].includes(key))target='everyone';
+ if(key==='sabotage'&&!id)target='business';if(key==='release'&&!id)target='everyone';
+ execDraft={key,type,target,limit:target.startsWith('person:')?1:Math.min(10,type==='illegal'?Math.max(1,Math.min(100,Math.floor(privateAvailable()/ILLEGAL[key][2]))):orderLimit(w,key,type==='orderBill')),search:'',visible:3};renderOrder();
+}
+function renderOrder(){
+ let {key,type,target,limit}=execDraft,illegal=type==='illegal',law=type==='orderBill',x=governmentAction(w,key,type),opts=orderTargets(key,type),person=target.startsWith('person:'),riot=['suppress','disperse'].includes(key),n=orderCandidates().length,max=orderMax(),count=Math.min(limit,n),cost=illegal?illegalCost(w,key,target,limit):0,reason=illegal&&cost>privateAvailable()?'Insufficient Private Funds.':'';
+ let selection=riot?'<p>'+n+' riot participants.</p>':'<div class="field"><label for="orderTarget">Target</label><select id="orderTarget" onchange="setOrderTarget(this.value)">'+opts.map(([v,label])=>'<option value="'+E(v)+'" '+((person?v==='person:':target===v)?'selected':'')+'>'+E(label)+'</option>').join('')+'</select></div>'+
+ (person?'<div class="field"><label for="orderSearch">Find a resident</label><input id="orderSearch" value="'+E(execDraft.search)+'" oninput="searchOrderPeople(this.value)" placeholder="Search names"></div><div class="stack order-people" id="orderPeople">'+personChoices()+'</div>':'<div class="field"><label for="orderCount">Number to target</label><div class="row"><input id="orderCount" type="number" min="1" max="'+max+'" value="'+limit+'" oninput="updateOrderCount(this.value)" onchange="this.value=execDraft.limit">'+(max>1&&n>0?'<button class="mini" onclick="execDraft.limit=Math.max(1,Math.min(orderMax(),orderCandidates().length));renderOrder()">'+(max>=n?'All eligible':'Maximum')+'</button>':'')+'</div></div><small id="orderSelected">'+n+' eligible residents · '+count+' selected</small>');
+ let f=law&&n?enforcementForecast(w,key,target,limit):null,forecastHtml=f?'<div class="card" id="orderForecast"><div class="split"><small>Parliament forecast</small><small>'+ (Math.floor(f.votes.length/2)+1)+' votes needed</small></div><div class="split"><small id="orderYes" class="green">'+f.yes+' support</small><small id="orderMaybe" class="gold">'+f.undecided+' undecided</small><small id="orderNo" class="red">'+f.no+' oppose</small></div><small>Only an approved bill authorizes the operation.</small></div>':'';
+ modal(govMarkup('<div class="split"><h2>'+E(x[0])+'</h2><button class="ghost" onclick="closeModal()">✕</button></div><p>'+E(x[1])+'</p>'+selection+(illegal?'<div class="card"><div class="split"><small>Private cost</small><strong id="orderPrivateCost">'+money(cost)+'</strong></div><div class="split"><small>Available Private Funds</small><strong>'+money(privateAvailable())+'</strong></div></div>':'')+(reason?'<p class="red">'+reason+'</p>':'')+forecastHtml+'<button class="'+(illegal||MASS_ORDERS.includes(key)||key==='suppress'?'danger':'primary')+'" id="confirmOrderButton" onclick="confirmOrder()" '+(!n||reason?'disabled':'')+'>'+(illegal?'Plan illegal action':law?'Propose to Parliament':w.system===2?'Issue Party decree':'Issue order')+'</button>'));
+}
+function updateOrderCount(v){
+ execDraft.limit=Math.round(clamp(+v||1,1,orderMax()));
+ let {key,type,target,limit}=execDraft,n=orderCandidates().length;
+ if($('orderSelected'))$('orderSelected').textContent=n+' eligible residents · '+Math.min(n,limit)+' selected';
+ if(type==='orderBill'&&$('orderYes')){let f=enforcementForecast(w,key,target,limit);$('orderYes').textContent=f.yes+' support';$('orderMaybe').textContent=f.undecided+' undecided';$('orderNo').textContent=f.no+' oppose'}
+ if(type==='illegal'&&$('orderPrivateCost'))$('orderPrivateCost').textContent=money(illegalCost(w,key,target,limit));
+ if($('confirmOrderButton'))$('confirmOrderButton').disabled=!n||(type==='illegal'&&illegalCost(w,key,target,limit)>privateAvailable());
+}
+function confirmOrder(){
+ let {type,key,target,limit}=execDraft;
+ if(!canGov()||!canAct()||!applyCommand({type,key,target,limit}))return toast('Action unavailable.');
+ closeModal();renderAll();save();toast(type==='illegal'?'Illegal action planned.':type==='orderBill'?'Enforcement bill planned. Parliament votes during Resolve.':w.system===2?'Party decree planned.':'Executive order planned.');showMap()
+}
+function citizenExtras(p){let l=p.historical?LEADERS.find(q=>q[0]===p.historical):null,r=w.religions?.find(r=>r.id===p.religion),out=l?'<div class="card leader-card"><strong>Historical Leader</strong><small>'+E(l[2])+'</small></div>':'';if(r)out+='<div class="card"><small>Religion</small><strong>'+E(r.name)+'</strong><small>'+E(r.type||'')+'</small></div>';let ph=w.philosophies.find(r=>r.id===p.philosophy);if(ph)out+='<div class="card"><small>Philosophy</small><strong>'+E(ph.name)+'</strong></div>';if(p.detainedUntil>w.month||p.isolatedUntil>w.month||p.taxUntil>w.month)out+='<div class="card"><strong>'+ (p.detainedUntil>w.month?'Jailed until '+fmtMonth(p.detainedUntil):p.isolatedUntil>w.month?'Isolated until '+fmtMonth(p.isolatedUntil):'Tax break until '+fmtMonth(p.taxUntil))+'</strong></div>';if(canGov()&&canAct()&&liveResident(p)&&p.age>=18){
+ let type=w.system===3?'illegal':'exec',keys=type==='illegal'?Object.keys(ILLEGAL).filter(k=>eligibleIllegal(w,k,'person:'+p.id).length):['jail','isolate','deport','taxbreak','release','confiscate','military'].filter(k=>eligibleExecutive(w,k,'person:'+p.id).length);
+ if(keys.length)out+='<details class="disclosure"><summary>'+(type==='illegal'?'Illegal Actions':'Executive orders')+'</summary><div class="card row">'+keys.map(k=>'<button class="mini" onclick="openOrder(\''+k+'\','+p.id+',\''+type+'\')">'+E(governmentTitle(w,k,type))+'</button>').join('')+'</div></details>';
+ }return out}
 let leaderDraft={id:'smith',strength:75,duration:0};
 function historicalPicker(){panelMode='leaders';leaderDraft={id:'smith',strength:75,duration:0};renderPanel();$('panel').scrollTop=0}
 function historicalPanel(){let l=LEADERS.find(x=>x[0]===leaderDraft.id),exists=w.people.some(p=>liveResident(p)&&p.historical===l[0])||actionQueue().some(c=>c.type==='stimulus'&&c.s.leader===l[0]);return stimulusBack()+title('Create Stimulus')+stimulusCategory('Historical Leader')+'<div class="card leader-card"><div class="field"><label>Leader</label><select onchange="leaderDraft.id=this.value;renderPanel()">'+LEADERS.map(q=>'<option value="'+q[0]+'" '+(q[0]===l[0]?'selected':'')+'>'+E(q[1])+'</option>').join('')+'</select></div><h3>'+E(l[1])+'</h3><p>'+E(l[2])+'</p><button class="primary" onclick="introduceLeader()" '+(exists||!canQueue()||w.people.length>=MAX_CITIZEN_RECORDS?'disabled':'')+'>'+(exists?'Already selected or present':'Plan introduction')+'</button></div>'}
 function introduceLeader(){if(!canAct()||!canDeity())return;let l=LEADERS.find(x=>x[0]===leaderDraft.id);if(applyCommand({type:'stimulus',s:{name:l[1],type:'Historical Leader',leader:l[0],strength:100,duration:0,effects:[]}})){panelMode='';renderAll();save();toast(l[1]+' introduction planned.');showMap()}}
 function govPreview(){let k=policyDraft.key,v=policyDraft.value;if(v===policyValue(w,k))return '<div class="alert">Choose a different policy to see Parliament’s expected vote.</div>';let f=forecast(w,k,v),n=f.votes.length;return '<div class="split"><small>Current '+formatPolicy(k,policyValue(w,k))+'</small><strong>Proposed '+formatPolicy(k,v)+'</strong></div><div class="split"><small>Parliament forecast</small><small>'+ (k==='system'?Math.ceil(n*2/3):Math.floor(n/2)+1)+' votes needed</small></div><div class="seatgrid">'+f.votes.map(x=>'<button class="seat '+(x.score>8?'yes':x.score<-8?'no':'maybe')+'" title="'+E(x.p.name)+'" style="border:0;padding:0" onclick="inspectCitizen('+x.p.id+')"></button>').join('')+'</div><div class="split"><small class="green">'+f.yes+' support</small><small class="gold">'+f.undecided+' undecided</small><small class="red">'+f.no+' oppose</small></div>'}
-function govKey(k){if(k==='animal'&&w.system!==3){policyDraft={key:'animal',value:0};animalDraft={key:'cow',count:12,actor:'President'}}else{policyDraft.key=k;policyDraft.value=policyValue(w,k)}renderPanel()}
-function govVal(v){policyDraft.value=+v;$('govPreview').innerHTML=govPreview();$('govRangeVal').textContent=formatPolicy(policyDraft.key,+v);$('estimate').innerHTML=policyEstimate();if($('proposeBtn'))$('proposeBtn').disabled=!canQueue()||+v===policyValue(w,policyDraft.key);}
+function govKey(k){if(k.startsWith('order:')){if($('policyKey'))$('policyKey').value=policyDraft.key;openOrder(k.slice(6),null,'orderBill');return}if(k==='animal'&&w.system!==3){policyDraft={key:'animal',value:0};animalDraft={key:'cow',count:12,actor:'President'}}else{policyDraft.key=k;policyDraft.value=policyValue(w,k)}renderPanel()}
+function govVal(v){policyDraft.value=+v;$('govPreview').innerHTML=govMarkup(govPreview());$('govRangeVal').textContent=formatPolicy(policyDraft.key,+v);$('estimate').innerHTML=policyEstimate();if($('proposeBtn'))$('proposeBtn').disabled=!canQueue()||+v===policyValue(w,policyDraft.key);}
 function billCard(b){let status=b.status==='Pending'?'Awaiting vote':billStatus(b),cls=b.status==='Passed'||b.status==='Override passed'?'green':b.status==='Rejected'||b.status==='Veto upheld'?'red':'gold';return '<div class="card bill"><div class="split"><strong>'+E(billLabel(b))+'</strong><span class="tag '+cls+'">'+E(status)+'</span></div><p>'+E(b.author)+' · '+billValue(b)+(b.result?' · '+b.result.yes+'/'+b.result.total+' votes in favor':' · Parliament votes during the next turn')+(b.vetoed?' · Presidential veto':'')+'</p>'+(w.system===2&&b.status==='Pending'&&b.author==='Parliament'&&!b.vetoed&&canAct()?'<button class="danger" onclick="vetoBill('+b.id+')">Veto bill · two-thirds can override</button>':'')+'<button class="linkish" onclick="openEvent('+b.cause+')">Bill history ›</button></div>'}
 function policyEstimate(){let k=policyDraft.key,v=policyDraft.value,old=policyValue(w,k),n=k==='benefit'?w.people.filter(p=>liveResident(p)&&p.age>=18).length:w.stats.population;if(['benefit','health','education','housing','environment','police'].includes(k)&&v!==old){let delta=(v-old)*n;return '<p class="policy-estimate">Estimated direct public spending '+(delta>0?'increase':'decrease')+': <strong>'+money(Math.abs(delta))+'/month</strong></p>'}return ''}
 function billStatus(b){return b.key==='animal'&&b.status==='Passed'&&b.fulfilled===false?'Passed · not implemented':b.status}
@@ -1265,13 +1521,13 @@ function submitAnimalBill(){
  if(applyCommand({type:'animalBill',key,count})){renderAll();save();toast('Animal purchase bill planned. Parliament votes during Resolve.');showMap()}
 }
 function governmentPanel(){let k=policyDraft.key;if(!(k==='animal'&&w.system!==3)&&!availablePolicies().some(([key])=>key===k)){k=availablePolicies()[0][0];policyDraft={key:k,value:policyValue(w,k)}}let pol=POLICIES[k],pending=w.bills.filter(b=>b.status==='Pending'),recent=w.bills.filter(b=>b.status!=='Pending').slice(-8).reverse(),disabled=!canQueue()?'disabled':'',noChange=policyDraft.value===policyValue(w,k)?'disabled':'';
-return title('Government','Propose a law or issue an executive order.')+queuedPanel()+
-'<div class="subheading">Policy</div><div class="card policy-editor"><h3>Propose a law</h3><div class="field"><label for="policyKey">Policy</label><select id="policyKey" onchange="govKey(this.value)">'+availablePolicies().map(([key,x])=>'<option value="'+key+'" '+(k===key?'selected':'')+'>'+E(x.label)+'</option>').join('')+(w.system!==3?'<option value="animal" '+(k==='animal'?'selected':'')+'>Introduce animals</option>':'')+'</select></div>'+
+return title('Government',w.system===3?'Propose a law or plan a private action.':(w.system===2?'Lead the Party and issue decrees.':'Propose a law or issue an executive order.'))+queuedPanel()+
+'<div class="subheading">Policy</div><div class="card policy-editor"><h3>'+(w.system===2?'Propose a Party directive':w.system===3?'Propose a contract reform':'Propose a law')+'</h3><div class="field"><label for="policyKey">Policy</label><select id="policyKey" onchange="govKey(this.value)">'+availablePolicies().map(([key,x])=>'<option value="'+key+'" '+(k===key?'selected':'')+'>'+E(x.label)+'</option>').join('')+(w.system!==3?'<option value="animal" '+(k==='animal'?'selected':'')+'>Introduce animals</option>':'')+(w.system<2?'<optgroup label="Enforcement legislation">'+Object.entries(ENFORCEMENT_BILLS).filter(([key])=>canLegislateEnforcement(w,key)).map(([key,x])=>'<option value="order:'+key+'" '+(hasAction('orderBill',key)||w.bills.some(b=>b.key==='enforcement'&&b.order===key&&b.status==='Pending')?'disabled':'')+'>'+E(x[0])+'</option>').join('')+'</optgroup>':'')+'</select></div>'+
 (k==='animal'?animalLawEditor():'<small>'+E(pol.why)+'</small><div class="split"><label class="label" for="policyLevel">Proposed policy level</label><strong id="govRangeVal">'+formatPolicy(k,policyDraft.value)+'</strong></div>'+policyControl(k,pol)+'<div id="estimate">'+policyEstimate()+'</div><div id="govPreview" class="stack">'+govPreview()+'</div><div class="row"><button id="proposeBtn" class="primary fill" onclick="submitBill()" '+disabled+' '+noChange+'>Propose to Parliament</button></div><small>The final vote may differ from the forecast.</small>')+'</div>'+
-'<div class="card"><small>Government system</small><h3>'+SYSTEMS[w.system]+'</h3><p>'+SYSTEM_INFO[w.system]+'</p><small>Economic system</small><h3>'+ECONOMIES[w.economy]+'</h3><p>'+ECON_INFO[w.economy]+'</p></div>'+
+'<div class="card"><small>Your role</small><h3>'+GOVERNMENT_TITLES[w.system].leader+'</h3><small>Government system</small><h3>'+SYSTEMS[w.system]+'</h3><p>'+SYSTEM_INFO[w.system]+'</p><small>Economic system</small><h3>'+ECONOMIES[w.economy]+'</h3><p>'+ECON_INFO[w.economy]+'</p></div>'+
 '<div class="grid2"><div class="card"><small>Government Funds</small><h3 class="'+(w.treasury<0?'red':'green')+'">'+money(w.treasury)+'</h3></div><div class="card"><small>Next election</small><h3>'+(48-w.month%48)+' months</h3></div></div>'+
 (pending.length?'<div class="subheading">Pending legislation · '+pending.length+'</div><div class="stack">'+pending.map(billCard).join('')+'</div>':'')+
-(w.system!==3?'<div class="subheading">Executive authority</div><div class="card"><h3>Emergency relief</h3><p>Give $120 to low-income residents directly from Government Funds. Once every six months, without a new law.</p><button onclick="executiveAid()" '+(w.month<w.executiveUntil||!canQueue()||hasAction('aid')?'disabled':'')+'>Release '+money(w.people.filter(p=>liveResident(p)&&p.wealth<5000).length*120)+'</button></div>'+executivePanel():'<div class="card"><h3>Private governance</h3><p>Central executive orders are unavailable under this system.</p></div>')+
+(w.system!==3?'<div class="subheading">'+(w.system===2?'Party decrees':'Executive authority')+'</div><div class="card"><h3>'+(w.system===2?'Emergency solidarity payment':'Emergency relief')+'</h3><p>Give $120 to low-income residents directly from Government Funds. Once every six months, without a new law.</p><button onclick="executiveAid()" '+(w.month<w.executiveUntil||!canQueue()||hasAction('aid')?'disabled':'')+'>Release '+money(w.people.filter(p=>liveResident(p)&&p.wealth<5000).length*120)+'</button></div>'+executivePanel():illegalPanel())+
 '<details class="disclosure"><summary>Parliament composition · '+w.parliament.length+' seats</summary><div class="card">'+(w.parties||[]).map(q=>{let seats=w.parliament.filter(id=>getPerson(w,id)?.party===q.key).length;return '<div class="party-line"><div class="split"><small style="color:'+q.color+'">● '+E(partyDisplay(q))+'</small><small>'+seats+' seats · '+q.members.length+' supporters</small></div>'+(q.leader&&getPerson(w,q.leader)?'<button class="linkish" onclick="inspectCitizen('+q.leader+')">'+E(getPerson(w,q.leader).name)+'</button>':'')+(q.agenda?'<small>'+E(POLICIES[q.agenda.key].label)+': '+E(formatPolicy(q.agenda.key,q.agenda.value))+(q.agenda.fulfilled?' · Fulfilled':'')+'</small>':'')+(w.coalition.includes(q.key)?'<small class="green">Governing coalition</small>':'')+'</div>'}).join('')+'</div></details>'+
 '<details class="disclosure"><summary>Previous legislation · '+recent.length+'</summary><div class="stack">'+(recent.length?recent.map(billCard).join(''):'<p class="muted">No resolved bills yet.</p>')+'</div></details>'+
 '<details class="disclosure"><summary>Current policies</summary><div class="card">'+availablePolicies().map(([key,x])=>'<div class="split"><small>'+E(x.label)+'</small><strong>'+formatPolicy(key,policyValue(w,key))+'</strong></div>').join('')+'</div></details>'+
@@ -1285,27 +1541,32 @@ function canQueue(){return canAct()&&(tutorial<0||!reportPending)&&actionCount()
 function applyCommand(c,record=true){
  if(!record)return !!commitCommand(c);
  if(!canQueue()){toast('Two actions maximum per turn.');return false}
- if(c.type==='exec'&&(!canGov()||w.system===3||w.month<(w.cooldowns[c.key]||0)||!eligibleExecutive(w,c.key,c.target).length||hasAction('exec',c.key)))return false;
+ if(c.type==='exec'&&(!canGov()||!validOrder(w,c.key,c.target,c.limit)||hasAction('exec',c.key)))return false;
+ if(c.type==='orderBill'&&(!canGov()||!validOrder(w,c.key,c.target,c.limit,true)||hasAction('orderBill',c.key)||w.bills.some(b=>b.key==='enforcement'&&b.order===c.key&&b.status==='Pending')))return false;
+ if(c.type==='illegal'&&(!canGov()||!validIllegal(w,c.key,c.target,c.limit,privateAvailable())||hasAction('illegal',c.key)))return false;
  if(c.type==='stimulus'&&(!canDeity()||c.s.type==='Historical Leader'&&(w.people.some(p=>liveResident(p)&&p.historical===c.s.leader)||actionQueue().some(a=>a.type==='stimulus'&&a.s.leader===c.s.leader))))return false;
  if(c.type==='animal'&&(!ANIMALS[c.key]||!canDeity()||c.actor!=='Deity'||!Number.isInteger(c.count)||c.count<1||c.count>100))return false;
  if(c.type==='animalBill'&&(!canGov()||animalBillReason(w,c.key,c.count)||hasAction('animalBill',c.key)||w.treasury<ANIMALS[c.key][1]*c.count))return false;
  if(c.type==='bill'&&(!canGov()||hasAction('bill',c.key)))return false;
  if(c.type==='aid'&&(!canGov()||w.system===3||w.month<w.executiveUntil||hasAction('aid')))return false;
  if(c.type==='veto'&&(!canGov()||w.system!==2||!w.bills.some(b=>b.id===c.bill&&b.status==='Pending'&&b.author==='Parliament'&&!b.vetoed)||actionQueue().some(a=>a.type==='veto'&&a.bill===c.bill)))return false;
- let cmd=JSON.parse(JSON.stringify(c));reportPending=false;actionQueue().push(cmd);if(!network)planActions.push(actionLabel(cmd));sfx(c.type==='bill'||c.type==='animalBill'||c.type==='veto'?'bill':'commit');return true
+ let cmd=JSON.parse(JSON.stringify(c));reportPending=false;actionQueue().push(cmd);if(!network)planActions.push(actionLabel(cmd));sfx(c.type==='bill'||c.type==='animalBill'||c.type==='orderBill'||c.type==='veto'?'bill':'commit');return true
 }
 function commitCommand(c){
- let before=w.eventId,id=0,billId=0,detail='',label=actionLabel(c);
+ let before=w.eventId,id=0,billId=0,detail='',outcomeId=0,status='',label=actionLabel(c);
  if(c.type==='exec'){if(!executeOrder(w,c.key,c.target,c.limit))return null;id=before+1}
+ else if(c.type==='illegal'){let result=executeIllegal(w,c.key,c.target,c.limit);if(!result)return null;({id,result:outcomeId,status,detail}=result)}
  else if(c.type==='stimulus'){let s=addStimulus(w,{...c.s,strength:100,duration:c.s.type==='Disease'?6:0});if(!s)return null;id=s.cause;detail=s.type==='Historical Leader'?'Arrived in society.':'Now available to residents.';if(tutorial===9)tutorialStimId=s.id}
+ else if(c.type==='orderBill'){let b=proposeEnforcement(w,c.key,c.target,c.limit);if(!b)return null;id=b.cause;billId=b.id}
  else if(c.type==='animalBill'){let b=proposeAnimalBill(w,c.key,c.count);if(!b)return null;id=b.cause;billId=b.id}
  else if(c.type==='animal'){if(c.actor==='President')return null;id=animalIntro(w,c.key,c.count,'Deity');if(!id)return null;detail=c.count+' animals introduced.'}
  else if(c.type==='bill'){let b=propose(w,c.key,c.value);if(!b)return null;id=b.cause;billId=b.id;if(tutorial===17)tutorialBillId=b.id}
  else if(c.type==='veto'){if(w.system!==2)return null;let b=w.bills.find(x=>x.id===c.bill&&x.status==='Pending'&&x.author==='Parliament'&&!x.vetoed);if(!b)return null;b.vetoed=true;b.vetoCause=log(w,'President vetoes '+billLabel(b),'Parliament may override with two-thirds support.','government',[b.cause]);id=b.vetoCause;billId=b.id}
- else if(c.type==='aid'){if(w.system===3||w.month<w.executiveUntil)return null;w.executiveUntil=w.month+6;let recipients=w.people.filter(p=>liveResident(p)&&p.wealth<5000);for(let p of recipients)p.wealth+=120;w.treasury-=recipients.length*120;id=w.executiveCause=log(w,'Emergency relief distributed',recipients.length+' low-income residents receive $120 each.','government');w.operations.push({id,key:'taxbreak',ids:recipients.slice(0,8).map(p=>p.id),month:w.month});compute(w)}
+ else if(c.type==='aid'){if(w.system===3||w.month<w.executiveUntil)return null;w.executiveUntil=w.month+6;let recipients=w.people.filter(p=>liveResident(p)&&p.wealth<5000);for(let p of recipients)p.wealth+=120;w.treasury-=recipients.length*120;id=w.executiveCause=log(w,w.system===2?'Emergency solidarity payment distributed':'Emergency relief distributed',recipients.length+' low-income residents receive $120 each.','government');addOperation(w,{id,key:'relief',ids:recipients.slice(0,8).map(p=>p.id),month:w.month});compute(w)}
  else return null;
- return {label,id,billId,type:c.type,detail}
+ return {label,id,billId,type:c.type,detail,outcomeId,status}
 }
+function enforcementStage(b){let e=w.events.find(e=>e.id===b.executionCause),op=w.operations.find(o=>o.id===b.executionCause);if(!e)return null;return {id:e.id,label:EXECUTIVE[b.order][0],status:b.executionStatus,detail:e.detail,kind:'exec',command:{type:'exec',key:b.order,target:b.target,limit:b.value},operationId:op?.id,source:'Government',origin:'Authorized by Parliament',regime:e.regime??b.regime}}
 function resolveCommands(commands,months=MONTHS_PER_TURN,oldActions=[],actionSource='You'){
  let before={...w.stats},startId=w.eventId,startMonth=w.month,actions=[],stages=[],planned=[];w.turnEnd=startMonth+months;
  for(let c of commands){
@@ -1315,18 +1576,18 @@ function resolveCommands(commands,months=MONTHS_PER_TURN,oldActions=[],actionSou
  }
  for(let i=0;i<months&&!w.ended;i++)monthStep(w);delete w.turnEnd;
  for(let {a,c} of planned){
-  let event=w.events.find(e=>e.id===a.id),b=a.billId?w.bills.find(b=>b.id===a.billId):null,children=w.events.filter(e=>e.parents.includes(a.id)&&e.type==='government'),outcome=children.find(e=>/thwarted|suppressed/i.test(e.title)),op=w.operations.find(o=>o.id===outcome?.id)||w.operations.find(o=>o.id===a.id);
+  let event=w.events.find(e=>e.id===a.id),b=a.billId?w.bills.find(b=>b.id===a.billId):null,children=w.events.filter(e=>e.parents.includes(a.id)&&e.type==='government'),outcome=w.events.find(e=>e.id===a.outcomeId)||children.find(e=>/thwarted|suppressed|riot dispersed/i.test(e.title)),op=w.operations.find(o=>o.id===outcome?.id)||w.operations.find(o=>o.id===a.id);
   if(a.unavailable){stages.push({id:a.id,label:a.label,status:'Unavailable',detail:'Conditions changed before this action could be completed.',kind:c.type,command:c,source:actionSource});continue}
-  if(b){let vote=w.events.find(e=>e.parents.includes(b.cause)&&e.type==='government'&&/approved|rejected|overridden|upheld/.test(e.title));stages.push({id:vote?.id||a.id,label:billLabel(b),status:billStatus(b),detail:vote?.detail||'Parliament votes independently.',bill:b.result,kind:'vote',proposed:billValue(b),command:c,source:'Parliament',origin:c.type==='veto'?(actionSource==='You'?'Your veto':'Other player’s veto'):(actionSource==='You'?'Your proposal':'Other player’s proposal')});if(b.key==='animal'&&b.introductionCause){let e=w.events.find(e=>e.id===b.introductionCause);stages.push({id:b.introductionCause,label:ANIMALS[b.species][0]+' introduced',status:'Introduced',detail:e?.detail||'The animals arrive.',kind:'animal',command:{type:'animal',key:b.species,count:b.value,actor:'President'},source:'Government',origin:'Authorized by Parliament'});}}
+  if(b){let vote=w.events.find(e=>e.parents.includes(b.cause)&&e.type==='government'&&/approved|rejected|overridden|upheld/.test(e.title));stages.push({id:vote?.id||a.id,label:billLabel(b),status:billStatus(b),detail:vote?.detail||'Parliament votes independently.',bill:b.result,kind:'vote',proposed:billValue(b),command:c,source:'Parliament',origin:c.type==='veto'?(actionSource==='You'?'Your veto':'Other player’s veto'):(actionSource==='You'?'Your proposal':'Other player’s proposal')});if(b.key==='animal'&&b.introductionCause){let e=w.events.find(e=>e.id===b.introductionCause);stages.push({id:b.introductionCause,label:ANIMALS[b.species][0]+' introduced',status:'Introduced',detail:e?.detail||'The animals arrive.',kind:'animal',command:{type:'animal',key:b.species,count:b.value,actor:'President'},source:'Government',origin:'Authorized by Parliament'});}if(b.key==='enforcement'&&b.executionCause){let stage=enforcementStage(b);if(stage)stages.push(stage);}}
   else{
    let detail=outcome?.detail||event?.detail||a.detail||'Action completed.';
-   let status=outcome?/thwarted/.test(outcome.title)?'Thwarted':'Succeeded':a.type==='stimulus'||a.type==='animal'?'Introduced':'Completed';
-   stages.push({id:outcome?.id||a.id,label:a.label,status,detail,kind:c.type,command:c,operationId:op?.id,source:actionSource,origin:c.type==='stimulus'||c.type==='animal'?'Deity':'President'});
+   let status=a.status||(outcome?/thwarted/i.test(outcome.title)?'Thwarted':'Succeeded':a.type==='stimulus'||a.type==='animal'?'Introduced':'Completed');
+   stages.push({id:outcome?.id||a.id,label:a.label,status,detail,kind:c.type,command:c,operationId:op?.id,source:actionSource,origin:c.type==='stimulus'||c.type==='animal'?'Deity':c.type==='illegal'?'Private action':'President'});
   }
  }
  let recorded=new Set(stages.map(s=>s.id));
  for(let b of w.bills.filter(b=>b.resolvedMonth>startMonth&&b.resolvedMonth<=w.month&&!actions.some(a=>a.billId===b.id))){
-  let vote=w.events.find(e=>e.parents.includes(b.cause)&&e.type==='government'&&/approved|rejected|overridden|upheld/.test(e.title));if(vote&&!recorded.has(vote.id))stages.push({id:vote.id,label:billLabel(b),status:billStatus(b),detail:vote.detail,bill:b.result,kind:'vote',proposed:billValue(b),source:'Parliament',origin:b.author==='Parliament'?'Parliament’s own proposal':'Earlier presidential proposal'});
+  let vote=w.events.find(e=>e.parents.includes(b.cause)&&e.type==='government'&&/approved|rejected|overridden|upheld/.test(e.title));if(vote&&!recorded.has(vote.id))stages.push({id:vote.id,label:billLabel(b),status:billStatus(b),detail:vote.detail,bill:b.result,kind:'vote',proposed:billValue(b),source:'Parliament',origin:b.author==='Parliament'?'Parliament’s own proposal':'Earlier presidential proposal'});if(b.key==='enforcement'&&b.executionCause&&!stages.some(s=>s.id===b.executionCause)){let stage=enforcementStage(b);if(stage)stages.push(stage);}
  }
  // Walk through each immediate incident; multi-month multiplayer turns group
  // recurring animal incidents by species, with all events retained in History.
@@ -1344,10 +1605,11 @@ function resolveCommands(commands,months=MONTHS_PER_TURN,oldActions=[],actionSou
  for(const b of w.bills.filter(b=>b.cause>startId&&b.author==='Parliament'&&b.status==='Pending')){
   let e=w.events.find(e=>e.id===b.cause);if(e)stages.push({id:e.id,label:billLabel(b),status:'Proposed',detail:'Parliament proposes '+policyProposal(b.key,b.value)+'. A vote is pending.',kind:'proposal',source:'Parliament',origin:'Independent proposal'});
  }
- let independent=w.events.filter(e=>e.id>startId&&!stages.some(s=>s.id===e.id)&&!e.confidence&&/^(A riot breaks out|Workers launch a strike|President (wins re-election|loses election)|Parliamentary coalition forms|Coalition breaks down|A new Parliament is elected)$/.test(e.title));
+ let independent=w.events.filter(e=>e.id>startId&&!stages.some(s=>s.id===e.id)&&!e.confidence&&/^(A riot breaks out|Workers launch a strike|President (wins re-election|loses election)|A new Parliament is elected)$/.test(e.title));
  // One stage per kind per turn; avoid overwhelming the player with background developments.
- for(let e of independent.slice(0,4)){let ballot=/election|elected/.test(e.title),parliament=/coalition/i.test(e.title);stages.push({id:e.id,label:e.title,status:ballot?'Election result':parliament?'Coalition changed':'Occurred',detail:e.detail,kind:'independent',source:ballot?'Voters':parliament?'Political parties':/Workers/.test(e.title)?'Workers':'Residents'});}
+ let announced=new Set();for(let e of independent){let ballot=/election|elected/.test(e.title),group=ballot?'election':/Workers/.test(e.title)?'strike':'riot';if(announced.has(group)||ballot&&e.title==='A new Parliament is elected'&&independent.some(q=>/^President (wins|loses)/.test(q.title)))continue;announced.add(group);stages.push({id:e.id,label:e.title,status:ballot?'Election result':'Occurred',detail:e.detail,kind:'independent',source:ballot?'Voters':group==='strike'?'Workers':'Residents'});}
  for(let e of w.events.filter(e=>e.id>startId&&e.discovery))stages.push({id:e.id,label:e.title,status:'Rare discovery',detail:e.detail,kind:'discovery',source:'Society'});
+ for(let stage of stages)stage.regime??=w.events.find(e=>e.id===stage.id)?.regime??w.system;
  stages.sort((a,b)=>a.id-b.id);
  if(!stages.length)stages.push({id:0,label:'Society advances',status:'Turn resolved',detail:(w.month-startMonth)+' months of decisions, trade and relationships.',kind:'month',source:'Society'});
  let report=makeReport(before,startId,[...oldActions,...actions]);report.resolution=stages;report.startMonth=startMonth;report.actionSource=actionSource;return report
@@ -1378,7 +1640,8 @@ function resolutionPrompt(ss){
  if(ss.kind==='incident')return 'An incident occurs in the city';
  if(c?.type==='stimulus')return c.s.type==='Historical Leader'?'A new resident arrives':'The stimulus enters society';
  if(c?.type==='animal')return 'Animals enter the city';
- if(c?.type==='exec')return c.key==='suppress'?'Government forces confront the riot':c.key==='jail'?'Police carry out the arrests':c.key==='deport'?'Authorities carry out the deportations':c.key==='isolate'?'Authorities isolate the selected residents':c.key==='release'?'Authorities release the selected residents':'Tax relief is applied';
+ if(c?.type==='exec')return ({military:'Military forces confront the selected group',suppress:'Government forces confront the riot',disperse:'Officials attempt to disperse the crowd',jail:'Police carry out the arrests',purge:'Authorities remove political rivals',confiscate:'Authorities confiscate private wealth',deport:(ss.regime===2?'Authorities send selected residents to the gulag':'Authorities carry out the deportations'),isolate:'Authorities isolate the selected residents',release:'Authorities release the selected residents',taxbreak:'Tax relief is applied'})[c.key]||'Executive order is carried out';
+ if(c?.type==='illegal')return 'The private action is attempted';
  if(c?.type==='aid')return 'Relief is distributed to low-income residents';
  return 'Residents go about their lives';
 }
@@ -1386,7 +1649,7 @@ function resolutionVisual(ss){
  let c=ss.command;if(ss.kind==='discovery')return '<div class="discovery-seal" aria-hidden="true"><div class="discovery-rays"></div><div class="discovery-ring"><span>✦</span></div><i></i><i></i><i></i><i></i></div>';if(ss.status==='Unavailable')return '<div class="resolve-check"><i></i>Checking conditions…</div>';
  if(ss.bill){
   let total=ss.bill.total,yes=ss.bill.yes,forecast=ss.bill.forecastYes,oppose=ss.bill.forecastNo;
-  if(!total)return '<div class="resolve-process">Parliament cannot hold this vote.</div>';
+  if(!total)return '<div class="resolve-process">'+stageWords(ss,'Parliament cannot hold this vote.')+'</div>';
   let seats=Array.from({length:total},(_,i)=>{let vote=Math.floor((i+1)*yes/total)>Math.floor(i*yes/total);return '<i class="'+(vote?'yes':'no')+'" style="--delay:'+Math.round(i*1050/Math.max(1,total-1))+'ms"></i>'}).join('');
   return '<div class="resolve-vote">'+(Number.isFinite(forecast)?'<div class="resolve-forecast"><span>Before the vote</span><b>'+forecast+' expected in favor · '+Math.max(0,total-forecast-oppose)+' undecided · '+oppose+' opposed</b></div>':'')+'<div class="resolve-seats" aria-label="Animated aggregate vote tally">'+seats+'</div><div id="voteCounter" class="resolve-count"><span class="muted">Counting votes…</span></div></div>';
  }
@@ -1399,6 +1662,8 @@ function resolutionVisual(ss){
   right=person(0,'#9db9a3',ss.kind==='incident'?'incident-target':'');
  }else if(c?.type==='stimulus'&&c.s.leader){
   let l=LEADERS.find(x=>x[0]===c.s.leader);left=person(l?.[9]??1,l?.[8]||'#d3bd79','arrival',c.s.leader);right=person(4,'#a2b4c9')+person(7,'#bd9678');
+ }else if(c?.type==='illegal'){
+  left=person(2,'#51484a','arrival')+person(2,'#6e655d','arrival follower');right=person(5,'#b7a08c',ss.status==='Thwarted'?'resists':'');middle=c.key==='steal'||c.key==='bribe'?'<span class="resolve-pulse cash">$</span>':'';
  }else if(c?.type==='exec'){
   left=person(3,'#465e7f','arrival')+person(3,'#465e7f','arrival follower');right=person(5,'#b7a08c',ss.status==='Thwarted'?'resists':'')+person(8,'#a8b7a0');
  }else if(c?.type==='aid'){left=person(3,'#6d9c73','arrival');right=person(5,'#b7a08c')+person(8,'#a8b7a0');middle='<span class="resolve-pulse cash">$</span>'}
@@ -1413,8 +1678,8 @@ function showResolution(){
  resolutionDuration=ss.kind==='discovery'?2600:ss.bill?1850:op||ss.kind==='animal'||ss.kind==='incident'?2800:1450;
  const error=/Rejected|Thwarted|Unavailable|Veto upheld|Incident/.test(ss.status),status=ss.status; $('resolveOverlay').classList.toggle('discovery-reveal',ss.kind==='discovery');
  $('resolveOverlay').innerHTML='<div class="resolve-head"><h2>Resolve</h2><span>'+(resolutionIndex+1)+' of '+rows.length+'</span></div><div class="resolve-progress">'+rows.map((_,i)=>'<i class="'+(i<resolutionIndex?'filled':i===resolutionIndex?'active':'')+'"></i>').join('')+'</div>'+
- '<div class="resolve-story">'+resolutionSource(ss)+'<h3>'+E(resolutionHeadline(ss))+'</h3>'+(ss.proposed?'<p class="resolve-proposal">Proposed: '+E(ss.proposed)+'</p>':'')+'<p id="resolvePrompt" class="resolve-prompt">'+E(resolutionPrompt(ss))+'</p>'+resolutionVisual(ss)+'</div>'+
- '<div id="resolveOutcome" class="resolve-outcome pending" aria-live="polite"><strong class="resolve-status '+(error?'red':'green')+'">'+E(status)+'</strong><p>'+E(ss.detail)+'</p></div>'+
+ '<div class="resolve-story">'+resolutionSource(ss)+'<h3>'+E(stageWords(ss,resolutionHeadline(ss)))+'</h3>'+(ss.proposed?'<p class="resolve-proposal">Proposed: '+E(ss.proposed)+'</p>':'')+'<p id="resolvePrompt" class="resolve-prompt">'+E(stageWords(ss,resolutionPrompt(ss)))+'</p>'+resolutionVisual(ss)+'</div>'+
+ '<div id="resolveOutcome" class="resolve-outcome pending" aria-live="polite"><strong class="resolve-status '+(error?'red':'green')+'">'+E(stageWords(ss,status))+'</strong><p>'+E(stageWords(ss,ss.detail))+'</p></div>'+
  '<button id="resolutionNext" class="primary full" onclick="nextResolution()" disabled>Resolving…</button>';
  sfx(ss.kind==='discovery'?'discovery':ss.bill?'bill':'turn');resolutionTimer=setTimeout(revealResolution,resolutionDuration);
 }
@@ -1473,10 +1738,10 @@ function interventionPanel(){if(panelMode==='leaders')return historicalPanel();
 
 let eventSel=0,chronFilter='all';
 function openEvent(id){tab='chronicle';eventSel=id;panelMode='event';drawerVisible=true;renderAll();$('panel').scrollTop=0}
-function eventCard(ev){return '<div class="event"><div class="label">'+fmtMonth(ev.month)+' · '+E(ev.type==='intervention'?'Stimulus':ev.type)+'</div><button onclick="openEvent('+ev.id+')">'+E(ev.title)+'</button><p>'+E(ev.detail)+'</p>'+(ev.parents.length?'<small>'+ev.parents.length+' contributing event'+(ev.parents.length>1?'s':'')+' ↗</small>':'')+'</div>'}
+function eventCard(ev){return '<div class="event"><div class="label">'+fmtMonth(ev.month)+' · '+E(ev.type==='intervention'?'Stimulus':ev.type)+'</div><button onclick="openEvent('+ev.id+')">'+E(eventWords(ev,'title'))+'</button><p>'+E(eventWords(ev,'detail'))+'</p>'+(ev.parents.length?'<small>'+ev.parents.length+' contributing event'+(ev.parents.length>1?'s':'')+' ↗</small>':'')+'</div>'}
 function societalEvent(e){return !!e.discovery||!e.person&&(['government','economy','movement','society','intervention','milestone'].includes(e.type)||e.type==='human'&&/children are born|trample residents|cause injuries/.test(e.title))}
 function chainPriority(e){if(e.type==='intervention')return 6;if(e.type==='economy')return 5;if(e.type==='government'&&!e.person)return 4;if(e.type==='society'&&!e.person)return 3;if(e.type==='movement')return 2;return 1}
-function chainNode(e){return '<button class="chain-node" onclick="openEvent('+e.id+')"><small>'+fmtMonth(e.month)+'</small><strong>'+E(e.title)+'</strong><small>'+E(e.detail)+'</small></button>'}
+function chainNode(e){return '<button class="chain-node" onclick="openEvent('+e.id+')"><small>'+fmtMonth(e.month)+'</small><strong>'+E(eventWords(e,'title'))+'</strong><small>'+E(eventWords(e,'detail'))+'</small></button>'}
 let chainLists=new Map(),chainListSeq=0;
 function chainExpand(label,items,render){
  if(!items.length)return '';
@@ -1494,20 +1759,20 @@ function chainSummary(ev){
  let social=links.filter(q=>societalEvent(q.event)).sort((a,b)=>chainPriority(b.event)-chainPriority(a.event)||a.depth-b.depth||a.event.id-b.event.id);
  let personal=links.filter(q=>!societalEvent(q.event)),seen=new Set,first=[],rest=[];
  for(let q of social){if(first.length<3&&!seen.has(q.event.title)){first.push(q);seen.add(q.event.title)}else rest.push(q)}
- function effect(q){let parent=lookup.get(q.parent);return '<div class="chain-branch"><div class="chain-arrow">'+(q.parent===ev.id?'↓ Contributed directly':'↓ Through '+(parent?'<button class="linkish" onclick="openEvent('+parent.id+')">'+E(parent.title)+'</button>':'an earlier linked event'))+'</div>'+chainNode(q.event)+'</div>'}
+ function effect(q){let parent=lookup.get(q.parent);return '<div class="chain-branch"><div class="chain-arrow">'+(q.parent===ev.id?'↓ Contributed directly':'↓ Through '+(parent?'<button class="linkish" onclick="openEvent('+parent.id+')">'+E(eventWords(parent,'title'))+'</button>':'an earlier linked event'))+'</div>'+chainNode(q.event)+'</div>'}
 
- return '<div class="chain-box"><h3>Chain Reaction</h3>'+(parents.length?'<div class="chain-section-label">Causes</div>'+parents.slice(0,3).map(chainNode).join('')+chainExpand('More causes',parents.slice(3),chainNode)+'<div class="chain-arrow">↓ Contributed to</div>':'')+'<div class="chain-node origin"><small>'+fmtMonth(ev.month)+'</small><strong>'+E(ev.title)+'</strong><small>'+E(ev.detail)+'</small></div><div class="chain-section-label">Societal effects</div>'+(first.length?first.map(effect).join(''):'<small>No society-wide effects recorded yet.</small>')+chainExpand('More societal effects',rest,effect)+chainExpand('Individual events',personal,effect)+(!links.length?'<small>Advance time to see new consequences.</small>':'')+'</div>';
+ return '<div class="chain-box"><h3>Chain Reaction</h3>'+(parents.length?'<div class="chain-section-label">Causes</div>'+parents.slice(0,3).map(chainNode).join('')+chainExpand('More causes',parents.slice(3),chainNode)+'<div class="chain-arrow">↓ Contributed to</div>':'')+'<div class="chain-node origin"><small>'+fmtMonth(ev.month)+'</small><strong>'+E(eventWords(ev,'title'))+'</strong><small>'+E(eventWords(ev,'detail'))+'</small></div><div class="chain-section-label">Societal effects</div>'+(first.length?first.map(effect).join(''):'<small>No society-wide effects recorded yet.</small>')+chainExpand('More societal effects',rest,effect)+chainExpand('Individual events',personal,effect)+(!links.length?'<small>Advance time to see new consequences.</small>':'')+'</div>';
 }
-function retrospectiveView(e){let d=e.retrospective,first=Math.floor(d.start/12)+1,last=Math.ceil(d.end/12),before=d.before,after=d.after;return '<div class="retro"><h3>Years '+first+'–'+last+'</h3><p>'+E(d.government)+' · '+E(d.economy)+'</p>'+statGrid([statMetric('Developments',d.events.toLocaleString()),statMetric('Goals achieved',d.goals.toLocaleString())])+statSection('Society then and now',METRICS.map(([k,label,format,dir])=>'<div class="retro-row"><small>'+label+'</small><strong>'+format(before[k]??0)+' → '+format(after[k])+'</strong>'+metricDelta(k,after[k],before[k],dir)+'</div>').join(''))+(d.chains.length?statSection('Most consequential developments',d.chains.map(q=>'<button class="reportline" onclick="openEvent('+q.id+')"><span><strong>'+E(q.title)+'</strong><small>'+q.count+' linked developments</small></span><span>›</span></button>').join('')):'')+(d.person?statSection('Influential citizen','<button class="full" onclick="inspectCitizen('+d.person.id+')">'+E(d.person.name)+'</button>'):'')+'</div>'}
+function retrospectiveView(e){let d=e.retrospective,first=Math.floor(d.start/12)+1,last=Math.ceil(d.end/12),before=d.before,after=d.after;return '<div class="retro"><h3>Years '+first+'–'+last+'</h3><p>'+E(d.government)+' · '+E(d.economy)+'</p>'+statGrid([statMetric('Developments',d.events.toLocaleString()),statMetric('Goals achieved',d.goals.toLocaleString())])+statSection('Society then and now',METRICS.map(([k,label,format,dir])=>'<div class="retro-row"><small>'+label+'</small><strong>'+format(before[k]??0)+' → '+format(after[k])+'</strong>'+metricDelta(k,after[k],before[k],dir)+'</div>').join(''))+(d.chains.length?statSection('Most consequential developments',d.chains.map(q=>'<button class="reportline" onclick="openEvent('+q.id+')"><span><strong>'+E(eventWords(w.events.find(e=>e.id===q.id)||q,'title'))+'</strong><small>'+q.count+' linked developments</small></span><span>›</span></button>').join('')):'')+(d.person?statSection('Influential citizen','<button class="full" onclick="inspectCitizen('+d.person.id+')">'+E(d.person.name)+'</button>'):'')+'</div>'}
 
-function chroniclePanel(){let ev=w.events.find(e=>e.id===eventSel);if(panelMode==='event'&&ev?.retrospective)return '<button class="linkish" onclick="panelMode=\'\';renderPanel()">← History</button>'+title(E(ev.title))+retrospectiveView(ev);if(panelMode==='event'&&ev){return '<button class="linkish" onclick="panelMode=\'\';renderPanel()">← History</button>'+chainSummary(ev)}return title('History','Discover the consequences of a changing world.')+(w.discoveries?.length?'<details class="disclosure"><summary>Rare discoveries</summary>'+w.discoveries.slice().reverse().map(d=>'<button class="full discovery-record" onclick="openEvent('+d.id+')"><strong>'+E(d.title)+'</strong><small>'+fmtMonth(d.month)+'</small></button>').join('')+'</details>':'')+(w.retrospectives.length?'<details class="disclosure"><summary>Five-year retrospectives</summary>'+w.retrospectives.slice().reverse().map(id=>w.events.find(e=>e.id===id)).filter(Boolean).map(e=>'<button class="full" onclick="openEvent('+e.id+')">Years '+(Math.floor(e.retrospective.start/12)+1)+'–'+Math.ceil(e.retrospective.end/12)+'</button>').join('')+'</details>':'')+'<div class="row"><button class="mini '+(chronFilter==='all'?'selected':'')+'" onclick="filterChron(\'all\')">All</button><button class="mini '+(chronFilter==='intervention'?'selected':'')+'" onclick="filterChron(\'intervention\')">Stimuli</button><button class="mini '+(chronFilter==='government'?'selected':'')+'" onclick="filterChron(\'government\')">Government</button><button class="mini '+(chronFilter==='human'?'selected':'')+'" onclick="filterChron(\'human\')">Lives</button></div><div class="divider"></div>'+w.events.filter(e=>chronFilter==='all'||e.type===chronFilter).slice(-70).reverse().map(eventCard).join('')}
+function chroniclePanel(){let ev=w.events.find(e=>e.id===eventSel);if(panelMode==='event'&&ev?.retrospective)return '<button class="linkish" onclick="panelMode=\'\';renderPanel()">← History</button>'+title(E(eventWords(ev,'title')))+retrospectiveView(ev);if(panelMode==='event'&&ev){return '<button class="linkish" onclick="panelMode=\'\';renderPanel()">← History</button>'+chainSummary(ev)}return title('History','Discover the consequences of a changing world.')+(w.discoveries?.length?'<details class="disclosure"><summary>Rare discoveries</summary>'+w.discoveries.slice().reverse().map(d=>'<button class="full discovery-record" onclick="openEvent('+d.id+')"><strong>'+E(d.title)+'</strong><small>'+fmtMonth(d.month)+'</small></button>').join('')+'</details>':'')+(w.retrospectives.length?'<details class="disclosure"><summary>Five-year retrospectives</summary>'+w.retrospectives.slice().reverse().map(id=>w.events.find(e=>e.id===id)).filter(Boolean).map(e=>'<button class="full" onclick="openEvent('+e.id+')">Years '+(Math.floor(e.retrospective.start/12)+1)+'–'+Math.ceil(e.retrospective.end/12)+'</button>').join('')+'</details>':'')+'<div class="row"><button class="mini '+(chronFilter==='all'?'selected':'')+'" onclick="filterChron(\'all\')">All</button><button class="mini '+(chronFilter==='intervention'?'selected':'')+'" onclick="filterChron(\'intervention\')">Stimuli</button><button class="mini '+(chronFilter==='government'?'selected':'')+'" onclick="filterChron(\'government\')">Government</button><button class="mini '+(chronFilter==='human'?'selected':'')+'" onclick="filterChron(\'human\')">Lives</button></div><div class="divider"></div>'+w.events.filter(e=>chronFilter==='all'||e.type===chronFilter).slice(-70).reverse().map(eventCard).join('')}
 function filterChron(f){chronFilter=f;panelMode='';renderPanel()}
 function objectiveCard(o){
  let v=o.status==='Active'?w.stats[o.metric]:(o.finalValue??w.stats[o.metric]),base=o.baseline,progress=Number.isFinite(base)&&base!==o.target?(v-base)/(o.target-base)*100:o.op==='>='?v/Math.max(1,o.target)*100:o.target===0?(v<=0?100:0):o.target/Math.max(1,v)*100;
  return '<div class="card '+(o.dynamic?'dynamic-goal':'')+'"><div class="split"><h3>'+E(o.title)+'</h3><span class="tag">'+E(o.status)+'</span></div>'+(o.dynamic?'<small class="goal-origin">Dynamic goal · '+fmtMonth(o.start)+'</small><p>'+E(o.reason)+'</p>':'')+'<p>'+E(o.description)+'</p><div class="split"><small>'+(o.status==='Active'?'Current ':'Final ')+goalMeasure(o.metric,v)+'</small><strong>'+E(o.op)+' '+goalMeasure(o.metric,o.target)+'</strong></div><div class="meter"><i style="width:'+clamp(o.status==='Complete'?100:progress)+'%"></i></div><small>Deadline: '+fmtMonth(o.deadline)+'</small>'+(o.dynamic&&o.source&&w.events.some(e=>e.id===o.source)?'<button class="linkish" onclick="openEvent('+o.source+')">View related development ›</button>':'')+'</div>';
 }
 function objectivePanel(){let all=w.objectives.slice().reverse(),dynamic=all.filter(o=>o.dynamic),regular=all.filter(o=>!o.dynamic);return title('Goals',w.goalDifficulty[0].toUpperCase()+w.goalDifficulty.slice(1)+' difficulty')+(w.ended?'<div class="alert">Your administration has ended. You can still investigate its history.</div>':'')+(dynamic.length?'<div class="subheading">Dynamic goals</div><div class="stack">'+dynamic.filter(o=>o.status==='Active').map(objectiveCard).join('')+(dynamic.some(o=>o.status!=='Active')?'<details class="disclosure"><summary>Previous dynamic goals</summary>'+dynamic.filter(o=>o.status!=='Active').map(objectiveCard).join('')+'</details>':'')+'</div><div class="subheading">Goals</div>':'')+'<div class="stack">'+regular.map(objectiveCard).join('')+'</div><div class="divider"></div><h3>Administration</h3><div class="grid2" style="margin-top:8px"><div class="card"><div class="label">Terms</div><h3>'+w.president.terms+'</h3></div><div class="card"><div class="label">Completed</div><h3>'+w.objectives.filter(o=>o.status==='Complete').length+'</h3></div></div>'}
-function resolutionSource(ss){let source=ss.source||(ss.kind==='vote'?'Parliament':ss.kind==='month'?'Society':ss.command?'You':'Society');return '<div class="resolve-source '+(source==='You'?'source-you':source==='Parliament'?'source-parliament':source==='Other player'?'source-other':'source-society')+'"><strong>'+E(source==='You'?'Your action':source)+'</strong>'+(ss.origin?'<span>'+E(ss.origin)+'</span>':'')+'</div>'}
+function resolutionSource(ss){let source=ss.source||(ss.kind==='vote'?'Parliament':ss.kind==='month'?'Society':ss.command?'You':'Society');return '<div class="resolve-source '+(source==='You'?'source-you':source==='Parliament'?'source-parliament':source==='Other player'?'source-other':'source-society')+'"><strong>'+E(stageWords(ss,source==='You'?'Your action':source))+'</strong>'+(ss.origin?'<span>'+E(stageWords(ss,ss.origin))+'</span>':'')+'</div>'}
 function step(){if(!w||resolving||networkBusy)return;if(!canAct()||tutorial>=0&&![9,17].includes(tutorial))return;reportPending=false;sfx('turn');if(network){endOnlineTurn();return}let old=planActions.slice(0,Math.max(0,planActions.length-pendingCommands.length));turnReport=resolveCommands(pendingCommands,MONTHS_PER_TURN,old);pendingCommands=[];planActions=[];reportPending=true;save();playResolution(turnReport)}
 function defaultZoom(){return matchMedia('(max-width:800px) and (orientation:portrait)').matches?1.4:1}
 $('menuBtn').onclick=()=>{if(network&&onlineDraft.length){modal('<h2>Leave this world?</h2><p>Unsubmitted actions will be discarded. Submitted turns are saved online.</p><div class="row"><button onclick="closeModal()">Stay</button><button class="primary" onclick="menu()">Leave</button></div>')}else menu()};$('stepBtn').onclick=step;
@@ -1888,18 +2153,88 @@ function drawMoodBubbles(ctx,world,candidates,time){
  }
 }
 
+// Small, original pixel-art objects. Cached at native resolution and sampled
+// without smoothing, using the same shaded palette as the residents.
+const scenePropCache=new Map();
+function sceneProp(kind){
+ if(scenePropCache.has(kind))return scenePropCache.get(kind);
+ let a=document.createElement('canvas');a.width=32;a.height=32;let c=a.getContext('2d');
+ function r(x,y,w,h,k){c.fillStyle=k;c.fillRect(x,y,w,h)}
+ function p(points,k){c.fillStyle=k;c.beginPath();points.forEach((v,i)=>i?c.lineTo(...v):c.moveTo(...v));c.closePath();c.fill()}
+ function crate(x,y,w=12,h=10,d=5,palette=['#c4aa76','#927650','#65563e']){let [a,b,c]=palette;p([[x,y],[x+w,y],[x+w+d,y-d],[x+d,y-d]],a);p([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],b);p([[x+w,y],[x+w+d,y-d],[x+w+d,y+h-d],[x+w,y+h]],c);r(x+1,y+1,w-2,1,a);r(x+2,y+2,1,h-2,c);r(x+w-3,y+2,1,h-2,c);r(x+2,y+h-3,w-4,1,c)}
+ if(kind==='crate'||kind==='parcel'||kind==='case'){let cols=kind==='case'?['#ad9e7e','#70654e','#4c483d']:['#c5b58c','#927752','#6e5d47'];crate(7,18,13,9,5,cols);if(kind==='parcel'){r(13,15,3,12,'#d9c9a3');r(10,20,3,3,'#e8dbb7')}if(kind==='case'){r(12,14,7,3,'#3c433e');r(13,14,5,1,'#939782');r(8,21,12,1,'#a4a38c')}}
+ if(kind==='terminal'){crate(6,21,15,6,6,['#adb5a5','#75847e','#51645f']);crate(9,11,10,10,4,['#c1c7b1','#798c86','#4e6863']);r(10,12,8,6,'#3c5a58');r(11,13,6,4,'#95c9b9');r(11,14,5,1,'#cee0b6');r(12,19,6,1,'#d5dfc8')}
+ if(kind==='ballot'){crate(6,15,14,12,5,['#c5c6b2','#929f90','#586b65']);r(11,12,9,2,'#374842');r(14,8,4,5,'#f0e6cc');r(15,9,2,1,'#b3a88c');r(8,18,9,5,'#e5ded0');r(9,19,7,1,'#718581')}
+ if(kind==='placard'){r(15,11,2,18,'#887451');r(16,12,1,16,'#493f35');r(5,3,21,10,'#574d3b');r(6,4,19,8,'#e2d1a8');r(7,5,17,1,'#f7e6bc');r(9,7,13,1,'#a25e4a');r(10,9,11,1,'#81715c')}
+ if(kind==='cash'){crate(9,21,11,4,4,['#a9be8d','#78966f','#526d54']);r(12,18,3,7,'#ded6ad');r(10,22,10,1,'#bccfac')}
+ if(kind==='barrier'){r(7,15,2,13,'#716a54');r(23,15,2,13,'#716a54');r(5,12,23,6,'#4f5147');r(6,13,21,4,'#d6ae73');for(let x=7;x<26;x+=6)p([[x,13],[x+3,13],[x+1,17],[x-2,17]],'#a05b45');r(4,27,7,1,'#484a3c');r(21,27,6,1,'#484a3c')}
+ if(kind==='book'){p([[5,15],[16,18],[26,14],[26,22],[16,26],[5,23]],'#6e5848');p([[6,14],[16,17],[25,13],[25,20],[16,24],[6,21]],'#e1d4b5');r(15,17,1,6,'#9c8b6f');r(9,17,4,1,'#978870');r(18,17,5,1,'#9c8b6f')}
+ scenePropCache.set(kind,a);return a;
+}
+function drawSceneProp(ctx,kind,pt,size,raise=0){let art=sceneProp(kind);ctx.save();ctx.imageSmoothingEnabled=false;if(!raise){ctx.fillStyle='#192e2859';ctx.beginPath();ctx.ellipse(pt[0],pt[1],size*.29,size*.09,0,0,Math.PI*2);ctx.fill()}ctx.drawImage(art,Math.round(pt[0]-size/2),Math.round(pt[1]-size*.86-raise),size,size);ctx.restore()}
+function sceneActor(ctx,proj,x,y,h,time,color,style,dir=3,still=false,leader=''){
+ let pt=proj(x,y),ww=h*SPRITE_W/SPRITE_H;ctx.save();clipOccluders(ctx,proj,x,y,h,9999,9999);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#172e2966';ctx.beginPath();ctx.ellipse(pt[0],pt[1],ww*.46,h*.085,0,0,Math.PI*2);ctx.fill();ctx.drawImage(pixelSprite(dir,still?0:Math.floor(time/130)%SPRITE_FRAMES,style%6,color,style%12,leader),Math.round(pt[0]-ww/2),Math.round(pt[1]-h),ww,h);ctx.restore();return pt;
+}
+const MAP_SCENES=[
+ [/reaches widespread adoption/i,'adoption','industry','Technology adoption',9],
+ [/Layoffs ripple| closes$/i,'layoff','industry','Job losses',8],
+ [/Employment opportunities expand| opens a business| expands$/i,'jobs','commerce','Employment growth',7],
+ [/Workers launch a strike|strike begins|strike spreads/i,'strike','government','Workers on strike',8],
+ [/new Parliament is elected|President wins|President loses/i,'vote','government','Election',9],
+ [/Movement emerges:/i,'march','government','New movement',5],
+ [/influences public opinion/i,'march','government','Political gathering',5],
+ [/helps a household|Emergency relief distributed|Emergency solidarity payment distributed/i,'aid','homes','Household support',3],
+ [/child is born|children are born/i,'family','homes','New families',4],
+ [/Cost-of-living hardship spreads/i,'hardship','encampment','Cost-of-living hardship',7]
+];
+function sceneFor(e){let row=MAP_SCENES.find(a=>a[0].test(e.title));if(e.discovery)return {event:e,kind:'research',district:'university',label:'Unusual discovery',priority:10};if(!row)return null;return {event:e,kind:row[1],district:row[2],label:row[3],priority:row[4]}}
+let sceneWorld=null,sceneMonth=-1,sceneQueue=[],activeScene=null,nextScene=0;
+function drawEventScenes(ctx,world,proj,time,s,W,H,hits){
+ if(sceneWorld!==world||sceneMonth!==world.month){sceneWorld=world;sceneMonth=world.month;activeScene=null;nextScene=time+1800;let choices=world.events.filter(e=>e.month>Math.max(0,world.month-MONTHS_PER_TURN)&&e.month<=world.month).map(sceneFor).filter(Boolean).sort((a,b)=>b.priority-a.priority||b.event.id-a.event.id);sceneQueue=[];for(let q of choices)if(!sceneQueue.some(o=>o.kind===q.kind))sceneQueue.push(q);sceneQueue=sceneQueue.slice(0,6)}
+ if(resolving||document.hidden||drawerVisible&&matchMedia('(max-width:800px)').matches||!$('modalback').classList.contains('hidden')){if(activeScene)sceneQueue.unshift(activeScene);activeScene=null;nextScene=time+1800;return}
+ if(activeScene&&time-activeScene.start>6200){activeScene=null;nextScene=time+3300}
+ if(!activeScene&&time>=nextScene&&sceneQueue.length){let index=sceneQueue.findIndex(q=>{let b=DISTRICTS[q.district].box,pt=proj((b[0]+b[2])/2,(b[1]+b[3])/2);return pt[0]>60&&pt[0]<W-60&&pt[1]>75&&pt[1]<H-40});if(index>=0)activeScene={...sceneQueue.splice(index,1)[0],start:time};else nextScene=time+2200}
+ if(!activeScene)return;
+ let {kind,district,event,label,start}=activeScene,b=DISTRICTS[district].box,x=(b[0]+b[2])/2,y=(b[1]+b[3])/2,t=clamp((time-start)/6200,0,1),base=Math.max(21,s*.91),alpha=Math.min(1,t*13,(1-t)*9),pt=proj(x,y),colors=['#8eaa9e','#ae8f74','#758a9c','#a99a7a'];
+ if(pt[0]<20||pt[0]>W-20||pt[1]<40||pt[1]>H-20)return;
+ ctx.save();ctx.globalAlpha=alpha;
+ let person=(dx,dy,i,still=false,scale=1)=>sceneActor(ctx,proj,x+dx,y+dy,base*scale,time,colors[i%4],i+2,dx<0?3:1,still);
+ let prop=(type,dx,dy,size=.75,raise=0)=>drawSceneProp(ctx,type,proj(x+dx,y+dy),base*size,raise);
+ if(kind==='adoption'||kind==='research'){prop(kind==='adoption'?'terminal':'book',.05,.03,1.32);person(-.55,.1,0,true);person(.38,.27,1,true);person(.8-t*.55,-.44,2,t>.7);if(kind==='adoption')prop('crate',.47,-.18,.84)}
+ else if(kind==='jobs'||kind==='layoff'){for(let i=0;i<3;i++){let dx=(kind==='jobs'?1-t*2:-1+t*2)+i*.24,dy=.08+i*.26;let a=person(dx,dy,i);drawSceneProp(ctx,'case',[a[0]+base*.19,a[1]-base*.02],base*.58,base*.22)}prop('crate',-.62,-.36,.83);if(kind==='layoff')prop('barrier',-.4,-.6,.81)}
+ else if(kind==='march'||kind==='strike'){for(let i=0;i<4;i++){let dx=-.9+t*1.25+i*.31,dy=i*.16-.3;let a=person(dx,dy,i);if(i%2===0)drawSceneProp(ctx,'placard',[a[0]+base*.12,a[1]],base*.83,base*.50)}}
+ else if(kind==='vote'){prop('ballot',.12,-.12,1.15);for(let i=0;i<3;i++)person(-.38-i*.35+t*.30,.23+i*.16,i,i!==0)}
+ else if(kind==='aid'){person(-.45,.0,0,true);person(.45,.25,1,true);prop('parcel',-.25+t*.55,.18,.85,base*.28)}
+ else if(kind==='family'){person(-.32,0,0,true);person(.16,.20,1,true);person(.05+.22*Math.sin(t*3),.5,2,false,.65)}
+ else if(kind==='hardship'){person(-.45,.45,0,true);person(.45,.18,1,true);prop('parcel',.02,.1,.8);person(.7-t*.5,-.2,2,t>.8)}
+ // One unobtrusive, clickable event label; omit it if it covers another label.
+ ctx.font='600 11px system-ui';let tw=ctx.measureText(label).width+18,px=clamp(pt[0],tw/2+4,W-tw/2-4),py=Math.max(5,pt[1]-base*1.95-20),rect=[px-tw/2,py,tw,20];
+ if(!hits.some(h=>h.rect&&rect[0]<h.rect[0]+h.rect[2]+3&&rect[0]+tw+3>h.rect[0]&&py<h.rect[1]+h.rect[3]+3&&py+20+3>h.rect[1])){ctx.fillStyle='#233c32ef';ctx.strokeStyle='#ddc58d';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(...rect,4);ctx.fill();ctx.stroke();ctx.fillStyle='#f2e5c8';ctx.textAlign='center';ctx.fillText(label,px,py+14);hits.push({rect,event:event.id})}
+ ctx.restore();
+}
+
 let visualOperations=[],visualWorld=null;
 function queueMapOperation(op){if(!op)return;visualOperations=visualOperations.filter(o=>o.id!==op.id);visualOperations.push({...op,start:performance.now()});visualOperations=visualOperations.slice(-12)}
-function drawOperations(ctx,world,proj,time,s,W,H){if(visualWorld!==world){visualWorld=world;visualOperations=[];if(!resolving)for(let op of (world.operations||[]).filter(o=>world.month-o.month<=1).slice(-3))visualOperations.push({...op,start:time})}
+function drawOperations(ctx,world,proj,time,s,W,H){if(visualWorld!==world){visualWorld=world;visualOperations=[];if(!resolving)for(let op of (world.operations||[]).filter(o=>world.month-o.month<=MONTHS_PER_TURN).slice(-3))visualOperations.push({...op,start:time})}
  visualOperations=visualOperations.filter(o=>time-o.start<(resolving?3100:15000));
  const base=Math.max(14,s*.76);
  function actor(x,y,dir,color,style,scale=1){let pt=proj(x,y),h=base*scale,ww=h*SPRITE_W/SPRITE_H;if(pt[0]<-20||pt[0]>W+20||pt[1]<-30||pt[1]>H+30)return pt;ctx.imageSmoothingEnabled=false;ctx.drawImage(pixelSprite(dir,Math.floor(time/120)%SPRITE_FRAMES,2,color,style),pt[0]-ww/2,pt[1]-h,ww,h);return pt}
- for(let op of visualOperations){let t=clamp((time-op.start)/(resolving?2500:12000),0,1),n=Math.min(8,op.ids.length);
+ for(let op of visualOperations){let t=clamp((time-op.start)/(resolving?2500:12000),0,1),n=Math.min(5,op.ids.length);
   for(let i=0;i<n;i++){let id=op.ids[i],p=getPerson(world,id),r=walkers.get(id),k=p?districtFor(world,p):'government',b=DISTRICTS[k].box;let sx=r?.x??(b[0]+b[2])/2,sy=r?.y??(b[1]+b[3])/2;
-   if(op.key==='jail'||op.key==='isolate'||op.key==='deport'){let tx=op.key==='jail'?18:op.key==='deport'?20.2:3.4,ty=op.key==='jail'?4:op.key==='deport'?7.95:11.7;let a=actor(sx+(tx-sx)*t,sy+(ty-sy)*t,3,'#344d75',3);if(op.key==='deport')actor(sx+(tx-sx)*t+.22,sy+(ty-sy)*t+.19,3,'#918b7b',2);if(t<.75&&i===0){ctx.fillStyle='#d6e9ff';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText(op.key==='jail'?'POLICE':op.key==='deport'?'DEPORTATION':'ISOLATION',a[0],a[1]-base-5)}}
+   if(['jail','isolate','deport','purge'].includes(op.key)){let jail=['jail','purge'].includes(op.key),tx=jail?18:op.key==='deport'?20.2:3.4,ty=jail?4:op.key==='deport'?7.95:11.7;
+    if(jail&&sx>16){sx=13.3+i*.25;sy=5.1+i*.12}
+    let x=sx+(tx-sx)*t,y=sy+(ty-sy)*t;actor(x,y,3,'#344d75',3);actor(x+.25,y+.24,3,'#b1a38d',i%12);
+   }
+   else if(['thugs','steal','bribe','sabotage','confiscate','disperse','relief'].includes(op.key)){
+    let x=sx+.12,y=sy+.12,pt=actor(x,y,2,op.key==='confiscate'||op.key==='disperse'?'#344d75':'#6b7065',3),other=actor(x+.65-t*.35,y+.36,6,'#a5987f',i%12);
+    if(op.key==='disperse'){actor(x+.8+t*.7,y+.45,3,'#9a8a79',i%12);drawSceneProp(ctx,'barrier',pt,base*.9)}
+    else if(op.key==='sabotage')drawSceneProp(ctx,'crate',other,base*.9);
+    else if(op.key==='thugs'){actor(x+.08,y-.34,3,'#4d514b',4);actor(x+.85+t*.35,y+.56,1,'#ac9d85',i%12)}
+    else {let q=op.success===false?pt:[pt[0]+(other[0]-pt[0])*t,pt[1]+(other[1]-pt[1])*t];drawSceneProp(ctx,op.key==='relief'?'parcel':'cash',q,base*.8,base*.35)}
+   }
    else if(op.key==='trample'){let victim=proj(sx,sy),im=animalSprite(op.animal,3,Math.floor(time/100)%SPRITE_FRAMES),sz=base*1.8;ctx.imageSmoothingEnabled=false;let dx=(-1+t*2)*sz*1.3;ctx.drawImage(im,victim[0]+dx-sz/2,victim[1]-sz,sz*1.2,sz);if(t>.32&&t<.84){let citizen=p&&pixelSprite(2,0,p.shade||0,'#a5a99a',p.id%12);if(citizen){ctx.save();ctx.translate(victim[0],victim[1]);ctx.rotate(Math.PI*.5);ctx.drawImage(citizen,-base/2,-base*.45,base*.6,base);ctx.restore()}moodSymbol(ctx,'sick',victim[0],victim[1]-base-8,14)}}
    else if(op.key==='resisted'){let x=12.4+i*.28,y=4.5,pt=actor(x-(t*.7),y+t*.7,6,'#556445',3,1.05);moodSymbol(ctx,'anger',pt[0],pt[1]-base-5,13)}
-   else if(op.key==='suppress'){let x=12.2+i*.26,y=4.2+Math.sin(i)*.3,pt=actor(x,y,1,'#556445',3,1.2);if(Math.floor(time/100+i*3)%13===0&&t<.7){ctx.fillStyle='#fff1ac';ctx.beginPath();ctx.arc(pt[0]+8,pt[1]-base*.55,2.6,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#f0c88b';ctx.beginPath();ctx.moveTo(pt[0]+8,pt[1]-base*.55);ctx.lineTo(pt[0]+17,pt[1]-base*.7);ctx.stroke()}let victim=proj(sx,sy);ctx.font='bold 10px system-ui';ctx.fillStyle='#f6b58e';ctx.fillText('✚',victim[0],victim[1]-base-2)}
+   else if(op.key==='suppress'||op.key==='military'){let x=op.key==='military'?sx-.4:12.2+i*.26,y=op.key==='military'?sy-.33:4.2+Math.sin(i)*.3,pt=actor(x,y,1,'#556445',3,1.2);if(Math.floor(time/100+i*3)%13===0&&t<.7){ctx.fillStyle='#fff1ac';ctx.beginPath();ctx.arc(pt[0]+8,pt[1]-base*.55,2.6,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#f0c88b';ctx.beginPath();ctx.moveTo(pt[0]+8,pt[1]-base*.55);ctx.lineTo(pt[0]+17,pt[1]-base*.7);ctx.stroke()}let victim=proj(sx,sy);ctx.font='bold 10px system-ui';ctx.fillStyle='#f6b58e';ctx.fillText('✚',victim[0],victim[1]-base-2)}
    else if(op.key==='taxbreak'||op.key==='release'||op.key==='stimulus'){let pt=proj(sx,sy);ctx.fillStyle='#e7e5a1';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText(op.key==='taxbreak'?'$':op.key==='stimulus'?'✳':'✓',pt[0],pt[1]-base-4-Math.sin(t*Math.PI)*8)}
   }
  }
@@ -2013,7 +2348,7 @@ function drawCity(canvas,time,world,menuMode=false){
    hits.push({x:lx,y:ly+labelHeight/2,r:Math.max(11,labelWidth/2),key:g.key,rect:[lx-labelWidth/2,ly,labelWidth,labelHeight]})
   }
   if(selected&&!getPerson(world,selected)?.historical){let h=hits.find(h=>h.id===selected);if(h){let p=getPerson(world,selected),label=p?.name||'';ctx.font='600 12px system-ui';let tw=ctx.measureText(label).width;ctx.fillStyle='#173026ed';ctx.beginPath();ctx.roundRect(h.x-tw/2-7,h.y-base*.8-12,tw+14,21,5);ctx.fill();ctx.strokeStyle='#d2c299';ctx.stroke();ctx.fillStyle='#f7dfac';ctx.fillText(label,h.x,h.y-base*.8+3)}}
-  drawOperations(ctx,world,proj,time,s,W,H);drawMoodBubbles(ctx,world,moodCandidates,time);
+  drawOperations(ctx,world,proj,time,s,W,H);drawEventScenes(ctx,world,proj,time,s,W,H,hits);let eventLabel=hits.find(h=>h.event)?.rect;drawMoodBubbles(ctx,world,eventLabel?moodCandidates.filter(o=>{let bx=o.x,by=o.y-o.ht*.92-22;return bx<eventLabel[0]-20||bx>eventLabel[0]+eventLabel[2]+20||by<eventLabel[1]-23||by>eventLabel[1]+eventLabel[3]+23}):moodCandidates,time);
   artist.hits=hits;
  }
 }
@@ -2022,7 +2357,7 @@ const pointOf=e=>{let r=mapCanvas.getBoundingClientRect();return{x:e.clientX-r.l
 function pair(){let a=[...pointers.values()];if(a.length<2)return null;let [p,q]=a;return{x:(p.x+q.x)/2,y:(p.y+q.y)/2,dist:Math.hypot(p.x-q.x,p.y-q.y)}}
 mapCanvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();let p=pointOf(e);if(!pointers.size){gestureMoved=false;initialPoint=p}pointers.set(e.pointerId,p);if(pointers.size>1)gestureMoved=true;try{mapCanvas.setPointerCapture(e.pointerId)}catch{}});
 mapCanvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;e.preventDefault();let p=pointOf(e),prev=pointers.get(e.pointerId),oldPair=pair();pointers.set(e.pointerId,p);let nextPair=pair();if(oldPair&&nextPair&&oldPair.dist>1){gestureMoved=true;zoomAt(oldPair.x,oldPair.y,zoom*nextPair.dist/oldPair.dist);panX+=nextPair.x-oldPair.x;panY+=nextPair.y-oldPair.y;clampPan()}else{if(initialPoint&&Math.hypot(p.x-initialPoint.x,p.y-initialPoint.y)>5)gestureMoved=true;if(gestureMoved){panX+=p.x-prev.x;panY+=p.y-prev.y;clampPan()}}if(gestureMoved)mapCanvas.classList.add('dragging')});
-function endPointer(e,cancel=false){if(!pointers.has(e.pointerId))return;let tap=!cancel&&!gestureMoved&&pointers.size===1,p=pointOf(e);pointers.delete(e.pointerId);try{mapCanvas.releasePointerCapture(e.pointerId)}catch{}if(!pointers.size){mapCanvas.classList.remove('dragging');initialPoint=null}else{gestureMoved=true;initialPoint=[...pointers.values()][0]}if(tap&&!resolving){let labels=artist.hits.filter(h=>h.rect&&p.x>=h.rect[0]&&p.x<=h.rect[0]+h.rect[2]&&p.y>=h.rect[1]&&p.y<=h.rect[1]+h.rect[3]);let best=labels.at(-1)||artist.hits.filter(h=>!h.rect).map(h=>({...h,d:Math.hypot(h.x-p.x,h.y-p.y)})).filter(h=>h.d<h.r+5).sort((a,b)=>a.d-b.d)[0];if(best){sfx('inspect');if(best.key)inspectGroup(best.key);else if(best.district)inspectDistrict(best.district);else if(best.animal)inspectAnimal(best.animal);else if(best.id)inspectCitizen(best.id)}else{selected=null;groupSel=null;if(['citizen','group','animal'].includes(panelMode)){panelMode='';showMap()}renderAll()}}}
+function endPointer(e,cancel=false){if(!pointers.has(e.pointerId))return;let tap=!cancel&&!gestureMoved&&pointers.size===1,p=pointOf(e);pointers.delete(e.pointerId);try{mapCanvas.releasePointerCapture(e.pointerId)}catch{}if(!pointers.size){mapCanvas.classList.remove('dragging');initialPoint=null}else{gestureMoved=true;initialPoint=[...pointers.values()][0]}if(tap&&!resolving){let labels=artist.hits.filter(h=>h.rect&&p.x>=h.rect[0]&&p.x<=h.rect[0]+h.rect[2]&&p.y>=h.rect[1]&&p.y<=h.rect[1]+h.rect[3]);let best=labels.at(-1)||artist.hits.filter(h=>!h.rect).map(h=>({...h,d:Math.hypot(h.x-p.x,h.y-p.y)})).filter(h=>h.d<h.r+5).sort((a,b)=>a.d-b.d)[0];if(best){sfx('inspect');if(best.event)openEvent(best.event);else if(best.key)inspectGroup(best.key);else if(best.district)inspectDistrict(best.district);else if(best.animal)inspectAnimal(best.animal);else if(best.id)inspectCitizen(best.id)}else{selected=null;groupSel=null;if(['citizen','group','animal'].includes(panelMode)){panelMode='';showMap()}renderAll()}}}
 mapCanvas.addEventListener('pointerup',e=>endPointer(e));mapCanvas.addEventListener('pointercancel',e=>endPointer(e,true));
 mapCanvas.addEventListener('wheel',e=>{e.preventDefault();let p=pointOf(e);let dy=clamp(e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?120:1),-160,160);zoomAt(p.x,p.y,zoom*Math.exp(-dy*.002))},{passive:false});
 mapCanvas.addEventListener('dblclick',e=>{let p=pointOf(e);zoomAt(p.x,p.y,zoom*1.45)});
