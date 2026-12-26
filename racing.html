@@ -188,7 +188,7 @@ body.screen-locked{overflow:hidden;overscroll-behavior:none}
 </style></head><body><div id="app"><div class="loading"><div class="stack"><div class="crest">♞</div><h2>International Aristocrats Horsey Racing Club</h2><span class="loader"></span></div></div></div><div id="layer"></div><div id="toast"></div>
 <script>
 'use strict';
-const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.16';
+const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.17';
 const $=s=>document.querySelector(s),app=$('#app'),layer=$('#layer'),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=n=>'$'+Number(n).toLocaleString(),clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),DAY=864e5,HOUR=36e5,LIVE=60000;
 const deviceZone=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Tokyo'}catch{return 'Asia/Tokyo'}})();
 function get(k,def){try{return JSON.parse(localStorage.getItem('rc-'+k))??def}catch{return def}}
@@ -663,7 +663,7 @@ function createClubVoice(){
  // Consonants: articulation, duration and resonant frequencies.
  const C={R:['liquid',.079,365,1280,1620],L:['liquid',.065,390,1190,2590],W:['liquid',.068,290,780,2220],Y:['liquid',.062,300,2280,2940],M:['nasal',.087,260,1110,2250],N:['nasal',.073,280,1650,2570],NG:['nasal',.086,290,1950,2620],S:['fricative',.105,3920,5140,0],Z:['voicedfricative',.096,3780,4950,0],SH:['fricative',.112,2450,3500,0],ZH:['voicedfricative',.108,2450,3500,0],F:['fricative',.086,1600,4900,0],V:['voicedfricative',.075,1600,4900,0],TH:['fricative',.082,2100,5200,0],DH:['voicedfricative',.065,1800,4700,0],HH:['aspirate',.070,850,1800,2700],P:['stop',.085,750,1450,2200],B:['voicedstop',.080,650,1450,2100],T:['stop',.073,1900,3600,5800],D:['voicedstop',.070,1800,3250,5200],K:['stop',.082,1200,2100,3400],G:['voicedstop',.080,1150,2050,2950],CH:['affricate',.101,2400,3800,0],JH:['voicedaffricate',.102,2250,3750,0]};
  const D={
-  "book":"B UH K","look":"L UH K","cook":"K UH K","took":"T UH K","good":"G UH D","wood":"W UH D","foot":"F UH T","hood":"HH UH D",
+  "prancing":"P R AE N S IH NG","derby":"D ER B IY","plap":"P L AE P","plop":"P L AA P","mooninya":"M UW N IH N Y AX","sassy":"S AE S IY","star":"S T AA R","sprint":"S P R IH N T","champ":"CH AE M P","lucky":"L AH K IY","banana":"B AX N AE N AX","coconut":"K OW K AX N AH T","jelly":"JH EH L IY","donut":"D OW N AH T","doughnut":"D OW N AH T","sugar":"SH UH G ER","ginger":"JH IH N JH ER","book":"B UH K","look":"L UH K","cook":"K UH K","took":"T UH K","good":"G UH D","wood":"W UH D","foot":"F UH T","hood":"HH UH D",
   "go":"G OW","today":"T AX D EY","takes":"T EY K S","taking":"T EY K IH NG","surprise":"S ER P R AY Z","independent":"IH N D IH P EH N D AX N T","volume":"V AA L Y UW M","works":"W ER K S",
   "closing":"K L OW Z IH NG","close":"K L OW S","bum":"B AH M","cheeks":"CH IY K S","poo":"P UW","pants":"P AE N T S","poopants":"P UW P AE N T S","brightwing":"B R AY T W IH NG","international":"IH N T ER N AE SH AX N AX L","aristocrats":"AX R IH S T AX K R AE T S","club":"K L AH B","race":"R EY S","racing":"R EY S IH NG","horseback":"HH AO R S B AE K","equestrian":"IH K W EH S T R IY AX N","hurricane":"HH ER IH K EY N","champion":"CH AE M P IY AX N","lightning":"L AY T N IH NG","light":"L AY T","black":"B L AE K","night":"N AY T","fire":"F AY ER","shadow":"SH AE D OW","rocket":"R AA K AX T","blue":"B L UW","red":"R EH D","sunshine":"S AH N SH AY N","and":"AE N D","they're":"DH EH R","off":"AO F","the":"DH AX","a":"AX","an":"AE N","is":"IH Z","are":"AA R","it":"IH T","in":"IH N","into":"IH N T UW","of":"AX V","on":"AA N","has":"HH AE Z","with":"W IH TH","to":"T UW","for":"F AO R","at":"AE T",
   "wins":"W IH N Z","winner":"W IH N ER","leads":"L IY D Z","lead":"L IY D","running":"R AH N IH NG","field":"F IY L D","neck":"N EH K","final":"F AY N AX L","stretch":"S T R EH CH","finishes":"F IH N IH SH IH Z","finish":"F IH N IH SH","did":"D IH D","not":"N AA T","across":"AX K R AO S","line":"L AY N","goose":"G UW S","wild":"W AY L D","appeared":"AX P IH R D","dodges":"D AA JH IH Z","bucks":"B AH K S","jockey":"JH AA K IY","oh":"OW","down":"D AW N","drifts":"D R IH F T S","surges":"S ER JH IH Z","forward":"F AO R W ER D","back":"B AE K","ahead":"AX HH EH D","stumbles":"S T AH M B AX L Z","rider":"R AY D ER","breaks":"B R EY K S","away":"AX W EY","first":"F ER S T","second":"S EH K AX N D","third":"TH ER D","fourth":"F AO R TH","fifth":"F IH F TH","sixth":"S IH K S TH","seventh":"S EH V AX N TH","eighth":"EY T TH","ninth":"N AY N TH","tenth":"T EH N TH","eleventh":"IH L EH V AX N TH","twelfth":"T W EH L F TH","thirteenth":"TH ER T IY N TH","fourteenth":"F AO R T IY N TH","fifteenth":"F IH F T IY N TH","sixteenth":"S IH K S T IY N TH",
@@ -714,17 +714,18 @@ function createClubVoice(){
    let words=/^\d/.test(token)?(/^\d+$/.test(token)?(token.length>4?token.split('').map(x=>number(+x)).join(' '):number(+token)).split(' '):[ord[parseInt(token)]||number(parseInt(token))]):[token];
    if(/^[A-Za-z]+$/.test(token)&&!Object.hasOwn(D,token.toLowerCase()))words=token.replace(/([a-z])([A-Z])/g,'$1 $2').split(' ');
    for(let word of words){let seq=/[ぁ-ゖァ-ヺー]/.test(word)?japanese(word):english(word);if(!seq.length)continue;
-    const stressByWord={professor:1,imperial:1,international:2,equestrian:1,express:1,appeared:1,away:1,ahead:1,decree:1,majesty:0,sovereign:0,independent:2,today:1};let vowels=seq.map((p,i)=>V[p]?i:-1).filter(i=>i>=0),vowelIndex=vowels[stressByWord[word.toLowerCase()]||0]??-1,weight=/^(and|they're|the|a|an|is|are|it|in|of|to|at|for|has|with)$/.test(word.toLowerCase())?.82:1;
+    const stressByWord={banana:1,professor:1,imperial:1,international:2,equestrian:1,express:1,appeared:1,away:1,ahead:1,decree:1,majesty:0,sovereign:0,independent:2,today:1};let vowels=seq.map((p,i)=>V[p]?i:-1).filter(i=>i>=0),vowelIndex=vowels[stressByWord[word.toLowerCase()]||0]??-1,weight=/^(and|they're|the|a|an|is|are|it|in|of|to|at|for|has|with)$/.test(word.toLowerCase())?.82:1;
     for(let i=0;i<seq.length;i++)if(V[seq[i]]||C[seq[i]])result.push({p:seq[i],stress:i===vowelIndex?weight:weight*.83,start:i===0,word});
     result.push({p:'PAUSE',d:.031})
    }
   }if(result.at(-1)?.p==='PAUSE'&&!result.at(-1)?.end)result.pop();return result
  }
- // Club Voice 4: an original source/filter synthesizer. One continuous
+ // Club Voice 5: Clear Articulation. an original source/filter synthesizer. One continuous
  // glottal cycle excites a moving four-resonance vocal tract. The phase of
  // each harmonic comes from the pulse and filter, not arbitrary offsets.
- // Breath is a separate, gated, band-shaped consonant source.
- const H=54,FRAME=72,LUT_N=8192,LUT_MASK=LUT_N-1;
+ // Consonants use deterministic, smoothly windowed acoustic carriers.
+ // No random, broadband white-noise, quantization or impulse source.
+ const H=42,FRAME=48,LUT_N=8192,LUT_MASK=LUT_N-1;
  const sinTable=new Float32Array(LUT_N+1);
  for(let i=0;i<=LUT_N;i++)sinTable[i]=Math.sin(i*TAU/LUT_N);
  const clamp01=x=>Math.max(0,Math.min(1,x)),smooth=x=>{x=clamp01(x);return x*x*(3-2*x)};
@@ -739,41 +740,83 @@ function createClubVoice(){
    const p=(j+.5)/512,g=p<.59?Math.PI/(2*.59)*Math.sin(Math.PI*p/.59):p<.83?-Math.PI/(2*.24)*Math.sin(Math.PI*(p-.59)/.24):0;
    let a=TAU*h*p;re+=g*Math.cos(a);im-=g*Math.sin(a)
   }
-  let a=Math.hypot(re,im),amp=Math.max(a/512,.018/Math.sqrt(h))/(1+.015*h);
+  let a=Math.hypot(re,im),amp=Math.max(a/512,.006/Math.sqrt(h))/(1+.020*h);
   srcMag[h]=amp;srcR[h]=a?re/a*amp:amp;srcI[h]=a?im/a*amp:0;
  }
  const emph={IY:[.65,.76,.23,.065],IH:[.72,.68,.21,.060],EH:[.77,.69,.21,.058],AE:[.83,.63,.20,.052],AA:[.94,.48,.18,.050],AH:[.87,.57,.20,.052],AX:[.85,.54,.19,.05],AO:[.90,.51,.17,.04],UW:[.74,.64,.16,.04],UH:[.83,.58,.17,.04],ER:[.72,.53,.49,.04]};
+ // Four overlapping but distinct acoustic articulation bands. The carrier
+ // is a deterministic sum of smooth periodic oscillations with low-crest
+ // quadratic phases. There is no random-sample excitation, hissing filter
+ // bank, hard transient or buzzy amplitude modulation; every constituent
+ // is below 3650 Hz. Its repeating period is exactly 1.5 s, with
+ // phase-continuous boundaries. It is only mixed under phoneme envelopes.
+ const BANK_N=36000;
+ let articulationBanks=null;
+ function getArticulationBanks(){
+  if(articulationBanks)return articulationBanks;
+  articulationBanks=[[770,1320],[1260,2050],[2100,2880],[2970,3650]].map(([lo,hi],k)=>{
+   const a=new Float32Array(BANK_N),count=24;
+   for(let m=0;m<count;m++){
+    let u=(m+.5)/count,frequency=lo+(hi-lo)*u+7.5*Math.sin((m+1)*2.173+k);
+    // Integral cycles over the entire table, so loop boundaries have no
+    // discontinuity. Irregular spacing avoids an audible repeat/buzz.
+    const cycles=Math.round(frequency*BANK_N/rate),ph=TAU*((m*m/(2*count)+k*.137)%1);
+    const amp=.40+.60*Math.sin(Math.PI*u);
+    const w=TAU*cycles/BANK_N;
+    for(let j=0;j<BANK_N;j++)a[j]+=amp*Math.sin(w*j+ph);
+   }
+   let peak=0;for(let j=0;j<BANK_N;j++)peak=Math.max(peak,Math.abs(a[j]));
+   for(let j=0;j<BANK_N;j++)a[j]/=peak||1;
+   return a
+  });return articulationBanks
+ }
  const airPatterns={
-  S:[.025,.09,.57,1],Z:[.025,.10,.57,.90],SH:[.09,.83,.65,.11],ZH:[.10,.84,.61,.10],
-  CH:[.13,.90,.58,.19],JH:[.12,.89,.55,.15],F:[.28,.45,.54,.25],V:[.40,.52,.38,.16],
-  TH:[.40,.75,.30,.10],DH:[.45,.58,.21,.09],HH:[.67,.45,.18,.022],
-  P:[.69,.42,.11,.02],B:[.73,.37,.12,.02],T:[.06,.30,.83,.70],D:[.09,.45,.71,.35],K:[.27,.89,.36,.09],G:[.37,.82,.28,.06]
+  S:[0,.025,.12,1],Z:[0,.04,.14,1],SH:[.02,.13,1,.10],ZH:[.03,.16,1,.10],
+  CH:[.04,.22,1,.19],JH:[.05,.25,1,.13],F:[.31,.60,.64,.18],V:[.42,.78,.39,.08],
+  TH:[.40,.84,.29,.06],DH:[.62,.66,.18,.03],HH:[.74,.46,.12,0],
+  P:[.75,.36,.06,0],B:[.81,.29,.04,0],T:[.04,.24,.64,1],D:[.12,.37,.81,.37],
+  K:[.29,.92,.42,.035],G:[.48,.83,.22,.015]
  };
  function plan(text){
-  const tokens=phonemes(text);let start=0;
+  const tokens=phonemes(text);let start=0,partStart=0;
   for(let i=0;i<tokens.length;i++){
-   const t=tokens[i],v=V[t.p],c=C[t.p],stress=t.stress||0,final=!!tokens[i+1]?.end;
-   let duration=t.p==='PAUSE'?(t.end?t.d:.047):v?v[3]*(stress>.90?1.23:1.03):c[1]*(c[0].includes('stop')?1.08:c[0].includes('fric')?1.10:1.08);
-   if(final&&t.p!=='PAUSE')duration*=1.14;
+   const t=tokens[i],v=V[t.p],c=C[t.p],stress=t.stress||0;
+   const next=tokens[i+1],prev=tokens[i-1],final=!!next?.end;
+   const wordGap=next?.word&&/^(and|they're|the|a|an|is|are|it|in|of|to|at|for|has|with)$/.test(next.word.toLowerCase())?.022:.031;
+   let duration=t.p==='PAUSE'?(t.end?(t.exclaim?.185:t.d*.87):wordGap):
+    v?v[3]*(stress>.90?1.27:1.00):c[1]*(c[0].includes('stop')?.93:c[0].includes('fric')?1.03:1.02);
+   if(final&&t.p!=='PAUSE')duration*=1.11;
+   // Lengthen the final vowel of an utterance, not the noisy consonant.
+   if(v&&tokens.slice(i+1,i+4).some(x=>x.end)&&!tokens.slice(i+1,i+4).some(x=>x.start&&x.word!==t.word))duration*=1.08;
    t.n=Math.max(1,Math.round(rate*duration));t.at=start;start+=t.n;
+   if(t.end||i===tokens.length-1){
+    for(let j=partStart;j<=i;j++){tokens[j].partAt=tokens[partStart].at;tokens[j].partEnd=start}
+    partStart=i+1
+   }
   }return tokens
  }
  function render(text,kind='lead'){return synthesize(plan(text),kind)}
  function synthesize(tok,kind){
   if(!tok.length)return new Float32Array(1);
   const len=tok.at(-1).at+tok.at(-1).n,tail=1440,out=new Float32Array(len+tail),excited=['start','goose','buck','finish'].includes(kind);
-  const base=excited?125:117, real=new Float64Array(H+1),imag=new Float64Array(H+1),tr=new Float64Array(H+1),ti=new Float64Array(H+1),dr=new Float64Array(H+1),di=new Float64Array(H+1);
+  const base=excited?124:117, real=new Float64Array(H+1),imag=new Float64Array(H+1),tr=new Float64Array(H+1),ti=new Float64Array(H+1),dr=new Float64Array(H+1),di=new Float64Array(H+1);
   const fr=new Float64Array(H+1),fi=new Float64Array(H+1),nr=new Float64Array(4),nt=new Float64Array(4),nd=new Float64Array(4);
-  // Four fixed, stable turbulent-air resonators. No turbulence is audible in
-  // a vowel: this path is gated only for articulated consonants.
-  const filters=[[1100,800],[2450,1050],[4100,1450],[5650,1800]].map(([f,bw])=>{
-   const w=TAU*f/rate,alpha=Math.sin(w)/(2*(f/bw)),den=1+alpha;
-   return {b:alpha/den,a1:2*Math.cos(w)/den,a2:(1-alpha)/den,y1:0,y2:0,norm:1/Math.sqrt(Math.max(.00001,(alpha/den)/3))}
-  });
-  let seed=0x715ba921,noise1=0,noise2=0,phase=0,pitch=base,phone=0;
+  const carriers=getArticulationBanks();
+  let phase=0,pitch=base,phone=0;
   const fallback=[450,1510,2550,3450];
   function formOf(p){let v=V[p],c=C[p];if(v)return [v[0],v[1],v[2],3450];if(c&&['liquid','nasal'].includes(c[0]))return [c[2],c[3],c[4],3450];return null}
   function context(q,dir,other){for(let j=q+dir;j>=0&&j<tok.length&&Math.abs(j-q)<=3;j+=dir){if(tok[j].p==='PAUSE')break;let f=formOf(tok[j].p);if(f)return f}return other}
+  function locus(p,f){
+   if(['P','B','M','F','V'].includes(p))return [255,1040,2300,3450];
+   if(['T','D','N','S','Z','TH','DH','L'].includes(p))return [280,1740,2670,3450];
+   if(['K','G','NG'].includes(p)){
+    const center=clamp01((f[1]-800)/1500)*850+1340;
+    return [275,center,center+470,3450]
+   }
+   if(['SH','ZH','CH','JH'].includes(p))return [310,1840,2630,3450];
+   if(p==='HH')return [f[0]*.78,f[1],f[2],3450];
+   return null
+  }
   function voiceSpectrum(f0,F,B,W,level){
    tr.fill(0);ti.fill(0);if(level<=1e-5)return;
    // Complex resonant response for each formant. Normalize individual
@@ -786,7 +829,7 @@ function createClubVoice(){
      let r=q*q/den,i=q*det/den;
      // Analog band-pass magnitude squared suppresses off-formant leakage,
      // with one resonator's actual minimum-phase response.
-     const mag=Math.sqrt(r),cut=smooth((6900-f)/1300),a=mag*cut;
+     const mag=Math.sqrt(r),cut=smooth((4300-f)/700),a=mag*cut;
      r*=a;i*=a;
      fr[h]=srcR[h]*r-srcI[h]*i;fi[h]=srcR[h]*i+srcI[h]*r;
      e+=fr[h]*fr[h]+fi[h]*fi[h];
@@ -801,27 +844,29 @@ function createClubVoice(){
   }
   function airSpectrum(pattern,level){
    nt.fill(0);if(!pattern||level<1e-5)return;
-   const norm=Math.sqrt(pattern.reduce((a,b)=>a+b*b,0))*1.23;
+   const norm=pattern.reduce((a,b)=>a+Math.abs(b),0);
    for(let j=0;j<4;j++)nt[j]=pattern[j]*level/Math.max(.001,norm)
   }
   for(let pos=0;pos<out.length;pos+=FRAME){
    const count=Math.min(FRAME,out.length-pos),at=Math.min(len,pos+count*.5);
    while(phone<tok.length-1&&at>=tok[phone].at+tok[phone].n)phone++;
    const t=tok[phone],p=t.p,v=V[p],c=C[p],type=v?'vowel':c?.[0]||'pause',u=clamp01((at-t.at)/t.n),cur=formOf(p)||fallback,prev=context(phone,-1,cur),next=context(phone,1,cur);
-   const ending=!!tok[phone+1]?.end,sec=at/rate,accent=v?Math.sin(Math.PI*u)*(t.stress>.90?1:.28):0;
-   let f0=base*(1-.065*at/Math.max(1,len))+accent*(excited?18:14)+1.4*Math.sin(2.2*sec)+.8*Math.sin(13.1*sec);
-   if(ending)f0*=1-.085*smooth(u);f0=Math.max(99,Math.min(160,f0));
+   const ending=!!tok[phone+1]?.end,sec=at/rate,accent=v?Math.sin(Math.PI*u)*(t.stress>.90?1:.24):0;
+   const phrase=clamp01((at-t.partAt)/Math.max(1,t.partEnd-t.partAt)),lift=t.start?.7:0;
+   let f0=base+4.2*Math.sin(Math.PI*phrase)-11.5*phrase+accent*(excited?17:13)+1.2*Math.sin(2.2*sec)+lift;
+   if(ending)f0-=6*smooth(u);f0=Math.max(100,Math.min(153,f0));
    let form=cur.slice(),width=[95,125,175,300],weights=[.84,.60,.22,.05],voice=0,air=0,pattern=null;
-   const edge=smooth(u/.12)*smooth((1-u)/.13);
+   const edge=smooth(u/.22)*smooth((1-u)/.23);
    if(at>=len||type==='pause'){voice=0;air=0}
    else if(v){
     const last=V[v[4]]||v,dip=v[4]?smooth((u-.27)/.57):0;
     let f=[blend(v[0],last[0],dip),blend(v[1],last[1],dip),blend(v[2],last[2],dip),3450];
-    const inT=(1-smooth(u/.26))*.24,outT=(1-smooth((1-u)/.24))*.16;
-    form=f.map((a,k)=>a*(1-inT-outT)+prev[k]*inT+next[k]*outT);
+    const inL=locus(tok[phone-1]?.p,f),outL=locus(tok[phone+1]?.p,f);
+    const inT=(1-smooth(u/.28))*(inL?.52:.24),outT=(1-smooth((1-u)/.23))*(outL?.32:.16);
+    form=f.map((a,k)=>a*(1-inT-outT)+(inL||prev)[k]*inT+(outL||next)[k]*outT);
     const w=emph[p]||emph[v[4]]||weights,wend=emph[v[4]]||w;weights=w.map((a,k)=>blend(a,wend[k],dip));
-    width=[88,122,172,310];
-    voice=(t.stress>.90?.152:.129)*(.84+.16*Math.sin(Math.PI*u));
+    width=[94,130,183,285];
+    voice=(t.stress>.90?.155:.129)*(.86+.14*Math.sin(Math.PI*u));
     if(tok[phone-1]?.p==='PAUSE'||phone===0)voice*=smooth(u/.10);
     if(tok[phone+1]?.p==='PAUSE'||phone===tok.length-1)voice*=1-.70*smooth((u-.82)/.18)
    }else if(type==='liquid'||type==='nasal'){
@@ -830,21 +875,21 @@ function createClubVoice(){
     else {weights=[.78,.57,p==='R'?.43:.23,.052];width=[90,125,173,300];voice=.119*(.85+.15*edge)}
    }else if(type==='aspirate'){
     // H is the following vowel's gentle turbulent onset, not a metallic tone.
-    pattern=airPatterns.HH;air=.036*edge;
+    pattern=airPatterns.HH;air=.086*edge;
    }else if(type.includes('fric')||type.includes('affricate')){
     const aff=type.includes('affricate'),voiced=type.startsWith('voiced');
-    let env=aff?smooth((u-.24)/.19)*smooth((1-u)/.20):edge;
+    let env=aff?smooth((u-.26)/.27)*smooth((1-u)/.27):edge;
     pattern=airPatterns[p];const sib=['S','Z','SH','ZH','CH','JH'].includes(p);
-    air=(sib?.061:.043)*env*(voiced?.74:1);
+    air=(sib?.116:.101)*env*(voiced?.80:1);
     if(voiced){form=[290,blend(prev[1],next[1],.5),2550,3450];weights=[.95,.37,.13,.025];width=[110,150,200,290];voice=(aff?.054:.066)*(.75+.25*edge)}
    }else if(type.includes('stop')){
     const voiced=type.startsWith('voiced');
     // Actual closure, a short release burst, then low aspiration. Prolonged
     // ringing on T/K/P was one of the old engine's intelligibility problems.
-    const release=.46,u2=(u-release)/.19;
-    if(voiced){form=[255,blend(prev[1],next[1],.62),2400,3450];weights=[1,.18,.07,.01];width=[100,185,220,300];voice=.036*(1-.65*smooth((u-.34)/.30))}
-    if(u2>0&&u2<1){pattern=airPatterns[p];air=.078*Math.sin(Math.PI*u2)**1.5}
-    else if(u>release+.19){pattern=airPatterns.HH;air=.025*Math.sin(Math.PI*clamp01((u-release-.19)/.35))*(voiced?.55:1)}
+    const release=.39,u2=(u-release)/.28;
+    if(voiced){form=[255,blend(prev[1],next[1],.62),2400,3450];weights=[1,.18,.07,.01];width=[100,185,220,300];voice=.034*(1-.70*smooth((u-.32)/.30))}
+    if(u2>0&&u2<1){pattern=airPatterns[p];air=(voiced?.124:.146)*Math.sin(Math.PI*u2)**2}
+    else if(u>release+.28){pattern=airPatterns.HH;air=.048*Math.sin(Math.PI*clamp01((u-release-.28)/.33))**2*(voiced?.55:1)}
    }
    voiceSpectrum(f0,form,width,weights,voice);airSpectrum(pattern,air);
    let dp=(f0-pitch)/count,anyVoice=false,anyAir=false;
@@ -860,11 +905,12 @@ function createClubVoice(){
      const sn=sinTable[k]+(sinTable[k+1]-sinTable[k])*t,cs=sinTable[q]+(sinTable[q+1]-sinTable[q])*t;
      y+=real[h]*cs-imag[h]*sn;
     }
-    // Deterministic turbulence is always filtered before use, is unpitched
-    // (unlike the old bank of metallic oscillators), and vanishes in pauses.
-    seed=(Math.imul(seed,1664525)+1013904223)>>>0;const white=seed/2147483648-1;
-    for(let k=0;k<4;k++){const z=filters[k],v=z.b*(white-noise2)+z.a1*z.y1-z.a2*z.y2;z.y2=z.y1;z.y1=v;nr[k]+=nd[k];if(anyAir)y+=v*z.norm*nr[k]}
-    noise2=noise1;noise1=white;
+    // Only phase-continuous band-limited carriers, never noise samples.
+    // Sum of carrier amplitudes is bounded by the smooth phoneme envelope.
+    if(anyAir){
+     const i=(pos+j)%BANK_N;
+     for(let k=0;k<4;k++){nr[k]+=nd[k];y+=carriers[k][(i+k*4219)%BANK_N]*nr[k]}
+    }
     out[pos+j]=y
    }
    real.set(tr);imag.set(ti);nr.set(nt);pitch=f0;
@@ -883,12 +929,12 @@ function createClubVoice(){
   }
   // One transparent global gain, plus a slow interpolated peak envelope
   // prevents high-amplitude closures from driving the game's mix limiter.
-  const rms=Math.sqrt(energy/out.length),nominal=peak?Math.min(.148/Math.max(.00001,rms),1.65):0;
-  const block=240,blocks=Math.ceil(out.length/block),limits=new Float64Array(blocks),gains=new Float64Array(blocks+1);
-  for(let k=0;k<blocks;k++){let pk=0;for(let i=k*block;i<Math.min(out.length,(k+1)*block);i++)pk=Math.max(pk,Math.abs(out[i])*nominal);limits[k]=Math.min(1,.66/Math.max(.00001,pk))}
+  const rms=Math.sqrt(energy/out.length),nominal=peak?Math.min(.141/Math.max(.00001,rms),1.65):0;
+  const block=360,blocks=Math.ceil(out.length/block),limits=new Float64Array(blocks),gains=new Float64Array(blocks+1);
+  for(let k=0;k<blocks;k++){let pk=0;for(let i=k*block;i<Math.min(out.length,(k+1)*block);i++)pk=Math.max(pk,Math.abs(out[i])*nominal);limits[k]=Math.min(1,.53/Math.max(.00001,pk))}
   for(let k=0;k<=blocks;k++)gains[k]=Math.min(limits[Math.max(0,k-1)],limits[Math.min(blocks-1,k)]);
-  for(let k=blocks-1;k>=0;k--)gains[k]=Math.min(gains[k],gains[k+1]+.075);
-  for(let k=1;k<=blocks;k++)gains[k]=Math.min(gains[k],gains[k-1]+.052);
+  for(let k=blocks-1;k>=0;k--)gains[k]=Math.min(gains[k],gains[k+1]+.065);
+  for(let k=1;k<=blocks;k++)gains[k]=Math.min(gains[k],gains[k-1]+.043);
   for(let i=0;i<out.length;i++){let k=Math.floor(i/block),u=(i%block)/block;out[i]*=nominal*blend(gains[k],gains[k+1],u)}
   return out
  }
@@ -897,6 +943,10 @@ function createClubVoice(){
 
 const ClubVoice=createClubVoice(),announcerBuffers=new Map();
 let clubVoiceWorker=null,clubVoiceWorkerURL=null,clubVoiceWorkerBroken=false,clubVoicePending=null,clubVoiceJob=0;
+let voiceGateContext=null,voiceSafeStart=0,voiceScheduledAt=0;
+function syncVoiceContext(){
+ if(voiceGateContext!==audioCtx){voiceGateContext=audioCtx;voiceSafeStart=0;voiceScheduledAt=0}
+}
 function getClubVoiceWorker(){
  if(clubVoiceWorker||clubVoiceWorkerBroken)return clubVoiceWorker;
  try{
@@ -918,13 +968,24 @@ function disableClubVoiceWorker(){
 function unlockCommentary(){if(commentaryOn&&clubVoiceVolume>0){ensureMix();getClubVoiceWorker()}}
 function stopCommentary(){
  speechTurn++;if(clubVoicePending){clearTimeout(clubVoicePending.timer);clubVoicePending=null}
- let node=voiceNode,env=voiceEnvelope;voiceNode=null;voiceEnvelope=null;voiceActive=false;
+ syncVoiceContext();
+ let node=voiceNode,env=voiceEnvelope,scheduledAt=voiceScheduledAt;voiceNode=null;voiceEnvelope=null;voiceActive=false;voiceScheduledAt=0;
  if(node){
   const cleanup=()=>{try{node.disconnect();env?.disconnect()}catch{}};
   node.onended=cleanup;
   if(env&&audioCtx?.state==='running'){
-   try{let t=audioCtx.currentTime,p=env.gain;let held=false;if(typeof p.cancelAndHoldAtTime==='function'){try{p.cancelAndHoldAtTime(t);held=true}catch{}}if(!held){let from=p.value;p.cancelScheduledValues(t);p.setValueAtTime(from,t)}p.linearRampToValueAtTime(0,t+.038);node.stop(t+.045)}
-   catch{try{node.stop()}catch{}cleanup()}
+   const t=audioCtx.currentTime;
+   // Cancel a not-yet-started call without producing audio. Otherwise
+   // fade the preceding call and reserve its full tail before another
+   // source can begin, including the cached-buffer fast path.
+   if(scheduledAt>t+.001){try{node.stop(t)}catch{}cleanup()}
+   else{
+    const end=t+.040;voiceSafeStart=Math.max(voiceSafeStart,end+.009);
+    try{let p=env.gain,held=false;if(typeof p.cancelAndHoldAtTime==='function'){try{p.cancelAndHoldAtTime(t);held=true}catch{}}
+     if(!held){let from=p.value;p.cancelScheduledValues(t);p.setValueAtTime(from,t)}
+     p.linearRampToValueAtTime(0,t+.034);node.stop(end)
+    }catch{try{node.stop()}catch{}cleanup()}
+   }
   }else{try{node.stop()}catch{}cleanup()}
  }
  mixMusic()
@@ -932,13 +993,16 @@ function stopCommentary(){
 function playClubVoiceBuffer(job,buffer){
  if(job.turn!==speechTurn||!commentaryOn||clubVoiceVolume===0||document.hidden)return;
  try{
-  let a=audioCtx.createBufferSource(),env=audioCtx.createGain(),t=audioCtx.currentTime;a.buffer=buffer;
-  env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(1,t+.014);
-  a.connect(env);env.connect(voiceGain);voiceNode=a;voiceEnvelope=env;voiceActive=true;mixMusic();
-  a.onended=()=>{try{a.disconnect();env.disconnect()}catch{}if(job.turn===speechTurn&&voiceNode===a){voiceNode=null;voiceEnvelope=null;voiceActive=false;mixMusic()}};
-  a.start();
-  if(job.session&&job.session.caption===job.line)job.session.captionUntil=performance.now()+Math.max(4200,buffer.duration*1000+400)
- }catch(e){voiceActive=false;voiceNode=null;voiceEnvelope=null;mixMusic();console.warn('Club announcer:',e)}
+  syncVoiceContext();
+  let a=audioCtx.createBufferSource(),env=audioCtx.createGain(),now=audioCtx.currentTime,t=Math.max(now+.012,voiceSafeStart);a.buffer=buffer;
+  // A scheduled start and mandatory silence between replacement calls
+  // prevent two PCM sources from summing/clipping on urgent commentary.
+  env.gain.setValueAtTime(0,now);env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(1,t+.019);
+  a.connect(env);env.connect(voiceGain);voiceNode=a;voiceEnvelope=env;voiceScheduledAt=t;voiceActive=true;mixMusic();
+  a.onended=()=>{try{a.disconnect();env.disconnect()}catch{}if(job.turn===speechTurn&&voiceNode===a){voiceNode=null;voiceEnvelope=null;voiceScheduledAt=0;voiceActive=false;mixMusic()}};
+  a.start(t);
+  if(job.session&&job.session.caption===job.line)job.session.captionUntil=performance.now()+Math.max(4200,buffer.duration*1000+400+(t-now)*1000)
+ }catch(e){voiceActive=false;voiceNode=null;voiceEnvelope=null;voiceScheduledAt=0;mixMusic();console.warn('Club announcer:',e)}
 }
 function playClubVoicePCM(job,pcm){
  if(job.turn!==speechTurn)return;
