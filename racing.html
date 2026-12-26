@@ -172,10 +172,18 @@ body.screen-locked{overflow:hidden;overscroll-behavior:none}
 .bet-range::-moz-range-track{height:9px;border-radius:9px;background:#35483e}.bet-range::-moz-range-progress{height:9px;border-radius:9px;background:#e6c47b}.bet-range::-moz-range-thumb{width:25px;height:25px;border:2px solid #f8e5b8;border-radius:50%;background:#dfbd79;box-shadow:0 2px 7px #0008}
 .bet-range:focus-visible{outline:2px solid #f8d787;outline-offset:2px;border-radius:7px}.bet-range:disabled{opacity:.55;cursor:default}
 
+ 
+.bet-mode{display:flex;flex-direction:row;align-items:center;gap:12px;padding:13px;border:1px solid rgba(216,183,113,.3);border-radius:11px;background:rgba(217,184,103,.055);cursor:pointer}
+.bet-mode input[type=checkbox]{flex:0 0 auto;width:21px;height:21px;min-height:21px;padding:0;accent-color:#c9a76a;margin:0}.bet-mode span{display:flex;flex-direction:column;gap:5px}.bet-mode b{font-size:.94rem;color:var(--text,#eee3cf)}.bet-mode small{font-size:.79rem;line-height:1.4}
+.race-horse-link{display:flex;align-items:center;text-align:left;gap:9px;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;color:inherit;min-height:36px;width:100%;cursor:pointer}.race-horse-link span:not(.race-horse-arrow){flex:1;min-width:0}.race-horse-link small{display:block}.race-horse-arrow{color:#d3b277;font-size:1.15rem}.race-horse-link:hover b{color:#e5c482}
+.bet-outcomes:has(> .bet-outcome:only-child){grid-template-columns:1fr}
+.last-race{border:1px solid rgba(214,184,112,.5)!important}
+.standings-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:14px}.standings-tabs button{padding:10px 5px;white-space:normal;font-size:.85rem;min-height:46px}
+.standing-row{padding:11px 8px}.standing-row .row{min-width:0}.standing-row b{overflow-wrap:anywhere}.standing-position{min-width:29px;text-align:center;font:1.5rem Georgia,serif}.standing-value{text-align:right;flex-shrink:0}.standing-value small{display:block}.standing-mine{border:1px solid rgba(218,180,111,.38);border-radius:8px;background:rgba(218,180,111,.06)}.standing-row .miniart{width:54px;flex:0 0 54px}
 </style></head><body><div id="app"><div class="loading"><div class="stack"><div class="crest">♞</div><h2>International Aristocrats Horsey Racing Club</h2><span class="loader"></span></div></div></div><div id="layer"></div><div id="toast"></div>
 <script>
 'use strict';
-const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.13';
+const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.15';
 const $=s=>document.querySelector(s),app=$('#app'),layer=$('#layer'),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=n=>'$'+Number(n).toLocaleString(),clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),DAY=864e5,HOUR=36e5,LIVE=60000;
 const deviceZone=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Tokyo'}catch{return 'Asia/Tokyo'}})();
 function get(k,def){try{return JSON.parse(localStorage.getItem('rc-'+k))??def}catch{return def}}
@@ -346,8 +354,25 @@ function decodeSound(key){
 }
 const isRaceTrack=k=>/^race/.test(k);
 function ensureMix(){unlockAudio();if(!audioCtx)return false;if(!musicGain){musicGain=audioCtx.createGain();musicGain.connect(mixBus||audioCtx.destination);voiceGain=audioCtx.createGain();voiceGain.connect(mixBus||audioCtx.destination);voiceGain.gain.value=1.04*clubVoiceVolume/100}return true}
-function mixMusic(){if(musicGain&&audioCtx)musicGain.gain.setTargetAtTime(clamp((attrs.includes(currentMusic)?.48:isRaceTrack(currentMusic)?.31:currentMusic==='title'?.33:.29)*musicVolume/100*(voiceActive?.39:1),0,1),audioCtx.currentTime,.08);if(sfxMaster&&audioCtx)sfxMaster.gain.setTargetAtTime(1.38*sfxVolume/100*(voiceActive&&isRaceTrack(currentMusic)?.76:1),audioCtx.currentTime,.055)}
-function audioBufferFor(key){if(audioBufferCache.has(key)){let p=audioBufferCache.get(key);audioBufferCache.delete(key);audioBufferCache.set(key,p);return p}let url=decodeSound(key);if(!url||!audioCtx)return Promise.resolve(null);let p=(async()=>{let bytes;if(url.startsWith('data:')){let raw=atob(url.slice(url.indexOf(',')+1));let a=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i);bytes=a.buffer}else bytes=await(await fetch(url)).arrayBuffer();return new Promise((resolve,reject)=>audioCtx.decodeAudioData(bytes,resolve,reject))})().catch(()=>{audioBufferCache.delete(key);return null});audioBufferCache.set(key,p);let musicKeys=[...audioBufferCache.keys()].filter(x=>!x.startsWith('voice_'));while(musicKeys.length>3){let x=musicKeys.shift();if(x!==key)audioBufferCache.delete(x)}return p}
+function mixMusic(){if(musicGain&&audioCtx)musicGain.gain.setTargetAtTime(clamp((attrs.includes(currentMusic)?.48:isRaceTrack(currentMusic)?.31:currentMusic==='title'?.38:.34)*musicVolume/100*(voiceActive?.39:1),0,1),audioCtx.currentTime,.08);if(sfxMaster&&audioCtx)sfxMaster.gain.setTargetAtTime(1.38*sfxVolume/100*(voiceActive&&isRaceTrack(currentMusic)?.76:1),audioCtx.currentTime,.055)}
+function prepareMusicBuffer(buffer,key){
+ // Targeted repair of the menu recording's irregular passage, not its ending.
+ // No resampling, re-encoding, or edits to any other recording. Seam windows
+ // bypass the observed 93.478s/93.803s/94.581s spectral spikes and 95.543s dip.
+ if(key!=='menu'||!buffer||buffer.duration<96||!buffer.numberOfChannels||!Number.isFinite(buffer.sampleRate))return buffer;
+ const rate=buffer.sampleRate,first=Math.round(93.232*rate),resume=Math.round(95.650*rate),fade=Math.round(.200*rate);
+ const removed=resume-first,len=buffer.length-removed;
+ if(fade<2||resume+fade>=buffer.length||first<0||len<=0)return buffer;
+ const repaired=audioCtx.createBuffer(buffer.numberOfChannels,len,rate);
+ for(let c=0;c<buffer.numberOfChannels;c++){
+   const src=buffer.getChannelData(c),dst=repaired.getChannelData(c);
+   dst.set(src.subarray(0,first),0);
+   for(let i=0;i<fade;i++){const angle=Math.PI*.5*i/(fade-1);dst[first+i]=src[first+i]*Math.cos(angle)+src[resume+i]*Math.sin(angle)}
+   dst.set(src.subarray(resume+fade),first+fade);
+ }
+ return repaired;
+}
+function audioBufferFor(key){if(audioBufferCache.has(key)){let p=audioBufferCache.get(key);audioBufferCache.delete(key);audioBufferCache.set(key,p);return p}let url=decodeSound(key);if(!url||!audioCtx)return Promise.resolve(null);let p=(async()=>{let bytes;if(url.startsWith('data:')){let raw=atob(url.slice(url.indexOf(',')+1));let a=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i);bytes=a.buffer}else bytes=await(await fetch(url)).arrayBuffer();return new Promise((resolve,reject)=>audioCtx.decodeAudioData(bytes,resolve,reject)).then(b=>prepareMusicBuffer(b,key))})().catch(()=>{audioBufferCache.delete(key);return null});audioBufferCache.set(key,p);let musicKeys=[...audioBufferCache.keys()].filter(x=>!x.startsWith('voice_'));while(musicKeys.length>3){let x=musicKeys.shift();if(x!==key)audioBufferCache.delete(x)}return p}
 function pauseMusic(){musicRequest++;musicPending=false;if(musicNode){let elapsed=musicStartedOffset+audioCtx.currentTime-musicStartedAt;musicPosition[currentMusic]=musicNode.loop?elapsed%musicDuration:Math.min(musicDuration,elapsed);try{musicNode.onended=null;musicNode.stop();musicNode.disconnect()}catch{}musicNode=null}}
 function playMusic(track=currentMusic,force=false){
  if(track==='title'&&titleEnded&&!force)track='menu';
@@ -423,8 +448,10 @@ function stablePage(){let m=me(),next=data.next[0],live=data.results.find(r=>r.l
 }
 function raceTile(r){return '<button class="race-tile '+(raceT===r.t?'selected':'')+'" data-act="selectRace" data-val="'+r.t+'"><span class="upper">'+new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric'}).format(r.t)+'</span><strong>'+clock(r.t)+'</strong><span class="timebar" data-count="'+r.t+'">'+countdown(r.t)+'</span>'+(r.entry?tag('Entered','good'):r.bet?tag('Bet placed','good'):'')+'</button>'}
 function racesPage(){let live=data.results.find(r=>r.live),r=data.next.find(x=>x.t===raceT)||data.next[0];raceT=r.t;let entry=r.entry,bet=r.bet,eligible=me().horses.filter(h=>h.stage==='Racer'&&h.fed!==false&&!ownListed(h.id));
- let resultRows=data.results.slice(0,16).map(x=>{let winner=x.finish.find(p=>!p.dnf);return '<div class="listrow"><div><b>'+esc(date(x.t))+'</b><small>'+esc(x.live?'Race in progress':winner?winner.name+' · '+winner.stable:'No finishers')+'</small></div><div class="row">'+(x.live?btn('Watch live','replay',x.t,'primary tiny'):x.canReplay?btn('Replay','replay',x.t,'secondary tiny'):'')+btn('Results','result',x.t,'ghost tiny')+'</div></div>'}).join('');
- return head('Races')+(live?'<div class="notice between" style="margin-bottom:17px"><div><span class="tag race-live blink">LIVE</span> Race in progress</div>'+btn('Watch live','replay',live.t,'primary')+'</div>':'')+'<div class="grid four">'+data.next.map(raceTile).join('')+'</div><div class="section panel"><div class="pad stack"><div class="between wrap"><div><h2>Race card</h2><p>'+esc(date(r.t))+'</p></div>'+tag(entry?'Your Horsey is entered':r.entries.filter(h=>!h.ai).length+' human entries',entry?'good':'')+'</div><div class="row wrap">'+(entry?btn('Withdraw Horsey','withdraw',r.t,'ghost',!!bet):eligible.length?btn('Enter Horsey','enter',r.t,'primary'):tag('No eligible Horseys','warn'))+(bet?'<span class="tag good">Bet: '+money(bet.amount)+' × '+bet.odds+'</span>':'')+'</div></div><div class="tablewrap"><table class="table"><thead><tr><th>Horsey</th><th>Stable</th><th>Odds</th><th></th></tr></thead><tbody>'+r.entries.map((h,i)=>'<tr class="'+(h.mine?'mine':'')+'"><td><div class="row">'+art(h,'miniart')+'<div><b>'+esc(h.name)+'</b><small style="display:block">'+(h.mine?'Your Horsey':'')+'</small></div></div></td><td>'+esc(h.stable)+'</td><td class="gold numbers">'+h.odds.toFixed(2)+'×</td><td>'+btn('Bet','bet',h.id,'secondary tiny',!me().cash||!!bet||!!entry&&entry!==h.id)+'</td></tr>').join('')+'</tbody></table></div></div><div class="section"><div class="sectionhead"><h2>Past races</h2></div><div class="panel">'+(resultRows||'<div class="empty">No races have finished yet.</div>')+'</div></div>';
+ let last=data.lastRace||data.results.find(x=>x.canReplay&&!x.live),personal=last?.yourFinish||last?.finish.find(p=>p.stable===me().name);
+ let personalRow=last?'<div class="section"><div class="sectionhead"><h2>Your last race</h2></div><div class="panel listrow last-race"><div><b>'+esc(date(last.t))+'</b><small>'+esc(last.live?'Race in progress':personal?personal.name+' · '+(personal.dnf?'DNF':ordinal(personal.place).replace(/^./,x=>x.toUpperCase())+' place'):'Your Horsey participated')+'</small></div><div class="row">'+(last.live?btn('Watch live','replay',last.t,'primary tiny'):last.canReplay?btn('Replay','replay',last.t,'primary tiny'):'')+btn('Results','result',last.t,'ghost tiny')+'</div></div></div>':'';
+ let resultRows=data.results.filter(x=>x.t!==last?.t).slice(0,16).map(x=>{let winner=x.finish.find(p=>!p.dnf);return '<div class="listrow"><div><b>'+esc(date(x.t))+'</b><small>'+esc(x.live?'Race in progress':winner?winner.name+' · '+winner.stable:'No finishers')+'</small></div><div class="row">'+(x.live?btn('Watch live','replay',x.t,'primary tiny'):x.canReplay?btn('Replay','replay',x.t,'secondary tiny'):'')+btn('Results','result',x.t,'ghost tiny')+'</div></div>'}).join('');
+ return head('Races')+(live?'<div class="notice between" style="margin-bottom:17px"><div><span class="tag race-live blink">LIVE</span> Race in progress</div>'+btn('Watch live','replay',live.t,'primary')+'</div>':'')+'<div class="grid four">'+data.next.map(raceTile).join('')+'</div><div class="section panel"><div class="pad stack"><div class="between wrap"><div><h2>Race card</h2><p>'+esc(date(r.t))+'</p></div>'+tag(entry?'Your Horsey is entered':r.entries.filter(h=>!h.ai).length+' human entries',entry?'good':'')+'</div><div class="row wrap">'+(entry?btn('Withdraw Horsey','withdraw',r.t,'ghost',!!bet):eligible.length?btn('Enter Horsey','enter',r.t,'primary'):tag('No eligible Horseys','warn'))+(bet?'<span class="tag good">Bet: '+money(bet.amount)+' · '+(bet.mode==='place'?'1st–3rd':'Win')+' · '+betMultiplier(bet.odds,bet.mode)+'×'+'</span>':'')+'</div></div><div class="tablewrap"><table class="table"><thead><tr><th>Horsey</th><th>Stable</th><th>Odds</th><th></th></tr></thead><tbody>'+r.entries.map((h,i)=>'<tr class="'+(h.mine?'mine':'')+'"><td><button type="button" class="race-horse-link" data-act="inspectRaceHorse" data-val="'+esc(h.id)+'">'+art(h,'miniart')+'<span><b>'+esc(h.name)+'</b>'+(h.mine?'<small>Your Horsey</small>':'')+'</span><span class="race-horse-arrow" aria-hidden="true">›</span></button></td><td>'+esc(h.stable)+'</td><td class="gold numbers">'+h.odds.toFixed(2)+'×</td><td>'+btn('Bet','bet',h.id,'secondary tiny',!me().cash||!!bet||!!entry&&entry!==h.id)+'</td></tr>').join('')+'</tbody></table></div></div>'+personalRow+'<div class="section"><div class="sectionhead"><h2>Past races</h2></div><div class="panel">'+(resultRows||'<div class="empty">No races have finished yet.</div>')+'</div></div>';
 }
 const drills={
  speed:'Drag the marker to stay inside the moving green zone. Follow it as it changes direction, speeds up and narrows.',
@@ -454,28 +481,42 @@ function betSlider(id,balance,amount,disabled=false){
 function updateBetSlider(el,balance,n,valid){
  if(!el)return;let max=Math.max(1,balance),fill=max>1?(n-1)/(max-1)*100:100;el.style?.setProperty('--bet-fill',clamp(Number.isFinite(fill)?fill:0,0,100)+'%');el.setAttribute?.('aria-valuetext',valid?money(n):money(0));let display=$('#'+el.id+'Display'),end=$('#'+el.id+'Max');if(display)display.textContent=valid?money(n):'—';if(end)end.textContent=money(balance)
 }
+const betReturn=(n,odds,mode='win')=>{let cents=Math.round(odds*100);return mode==='place'?n+Math.floor(n*(cents-100)/400):Math.floor(n*cents/100)};
+const betMultiplier=(odds,mode='win')=>mode==='place'?Number((1+(odds-1)/4).toFixed(4)).toString():Number(odds).toFixed(2);
+const betProfitText=n=>n>0?'+'+money(n)+' profit':n===0?'No profit': '−'+money(-n)+' net loss';
+const betCondition=mode=>mode==='place'?'If it finishes 1st–3rd':'If it wins';
+function betModeChoice(id,mode='win',disabled=false){return '<label class="bet-mode"><input type="checkbox" id="'+id+'" '+(mode==='place'?'checked ':'')+(disabled?'disabled ':'')+'><span><b>I’m not too confident in this Horsey</b><small>1st–3rd: get your stake back plus ¼ of the usual winning profit.</small></span></label>'}
 function syncLiveBet(){
  let el=$('#betAmount');if(!el)return;
- let balance=Math.max(0,Math.floor(me()?.cash||0)),r=data?.next?.find(r=>r.t===Number($('#betT')?.value)),h=r?.entries?.find(h=>h.id===$('#betHorse')?.value);
+ let balance=Math.max(0,Math.floor(me()?.cash||0)),r=data?.next?.find(r=>r.t===Number($('#betT')?.value)),h=r?.entries?.find(h=>h.id===$('#betHorse')?.value),choice=$('#livePlaceBet'),mode=choice?.checked?'place':'win';
  el.max=String(Math.max(1,balance));let n=clamp(Number(el.value)||1,1,Math.max(1,balance));el.value=String(n);
- let valid=Number.isSafeInteger(n)&&balance>=n&&!!h&&!r.bet&&(!r.entry||r.entry===h.id);el.disabled=!valid;
- let ret=valid?Math.floor(n*h.odds):0;updateBetSlider(el,balance,n,valid);
+ let valid=Number.isSafeInteger(n)&&balance>=n&&!!h&&!r.bet&&(!r.entry||r.entry===h.id);el.disabled=!valid;if(choice)choice.disabled=!valid;
+ let ret=valid?betReturn(n,h.odds,mode):0;updateBetSlider(el,balance,n,valid);
  const write=(id,t)=>{let a=$('#'+id);if(a)a.textContent=t};
- write('liveBetOdds',h?h.odds.toFixed(2)+'× odds':'—');write('liveBetBalance',money(balance));
- write('liveBetAfterStake',valid?money(balance-n):'—');write('liveBetReturn',valid?money(ret):'—');write('liveBetProfit',valid?'+'+money(ret-n):'—');write('liveBetLoss',valid?'−'+money(n):'—');
+ write('liveBetOdds',h?h.odds.toFixed(2)+'× win odds':'—');write('liveBetBalance',money(balance));
+ write('liveBetAfterStake',valid?money(balance-n):'—');write('liveBetReturn',valid?money(ret):'—');write('liveBetReturnLabel',mode==='place'?'Return if it finishes 1st–3rd':'Return if it wins');write('liveBetProfit',valid?betProfitText(ret-n):'—');write('liveBetFinal',valid?money(balance-n+ret)+' balance':'—');write('liveBetNetLabel',betCondition(mode));
  let submit=$('#betForm button[type="submit"],#betForm button.primary');if(submit)submit.disabled=!valid;
 }
 function liveBet(r,h){
  let balance=Math.max(0,Math.floor(me()?.cash||0));if(!balance||!h||!r||r.bet||r.entry&&r.entry!==h.id)return;
- let n=Math.min(20,balance),ret=Math.floor(n*h.odds);
- formModal('Bet on '+h.name,'<div class="between">'+art(h,'miniart')+'<span class="gold" id="liveBetOdds">'+h.odds.toFixed(2)+'× odds</span></div><div class="between"><span>Available balance</span><b id="liveBetBalance">'+money(balance)+'</b></div>'+betSlider('betAmount',balance,n)+'<div class="practice-card bet-lesson"><div class="between"><span>Balance after placing bet</span><b id="liveBetAfterStake">'+money(balance-n)+'</b></div><div class="between"><span>Return if it wins</span><b class="gold" id="liveBetReturn">'+money(ret)+'</b></div><div class="bet-outcomes"><div class="bet-outcome win"><b>Profit if it wins</b><strong id="liveBetProfit" class="pos">+'+money(ret-n)+'</strong></div><div class="bet-outcome lose"><b>Loss if it loses</b><strong id="liveBetLoss" class="danger">−'+money(n)+'</strong></div></div></div><input id="betHorse" type="hidden" value="'+esc(h.id)+'"><input id="betT" type="hidden" value="'+r.t+'">','betForm','Place bet');
+ let n=Math.min(20,balance),ret=betReturn(n,h.odds);
+ formModal('Bet on '+h.name,'<div class="between">'+art(h,'miniart')+'<span class="gold" id="liveBetOdds">'+h.odds.toFixed(2)+'× win odds</span></div><div class="between"><span>Available balance</span><b id="liveBetBalance">'+money(balance)+'</b></div>'+betSlider('betAmount',balance,n)+betModeChoice('livePlaceBet')+'<div class="practice-card bet-lesson"><div class="between"><span>Balance after placing bet</span><b id="liveBetAfterStake">'+money(balance-n)+'</b></div><div class="between"><span id="liveBetReturnLabel">Return if it wins</span><b class="gold" id="liveBetReturn">'+money(ret)+'</b></div><div class="bet-outcome win"><b id="liveBetNetLabel">If it wins</b><strong id="liveBetFinal">'+money(balance-n+ret)+' balance</strong><small id="liveBetProfit" class="pos">'+betProfitText(ret-n)+'</small></div></div><input id="betHorse" type="hidden" value="'+esc(h.id)+'"><input id="betT" type="hidden" value="'+r.t+'">','betForm','Place bet');
+}
+function inspectRaceHorse(id){
+ let r=data.next.find(x=>x.t===raceT),h=r?.entries.find(x=>x.id===id);if(!h)return;
+ openModal(h.name,'<div class="stack">'+art(h,'portrait')+'<div class="between"><span>'+esc(h.stable)+'</span><b class="gold">'+h.odds.toFixed(2)+'× win odds</b></div>'+stats(h)+'</div>');
+}
+function showStandings(tab='wins'){
+ let tabs=[['wins','Wins'],['cash','Richest Stables'],['stats','Top Thoroughbred']],rows=tab==='cash'?data.richest||[]:tab==='stats'?data.thoroughbreds||[]:data.ranks||[];
+ let body='<div class="standings-tabs" role="group" aria-label="Ranking">'+tabs.map(([id,name])=>btn(name,'rankTab',id,tab===id?'primary':'ghost')).join('')+'</div><div class="standings-list stack">'+(rows.length?rows.map((r,i)=>'<div class="listrow standing-row '+(r.mine?'standing-mine':'')+'"><div class="row"><span class="standing-position gold">'+(i+1)+'</span>'+(tab==='stats'?art(r,'miniart'):'')+'<div><b>'+esc(r.name)+'</b>'+(tab==='stats'?'<small>'+esc(r.stable)+'</small>':r.mine?'<small>Your stable</small>':'')+'</div></div><div class="standing-value">'+(tab==='cash'?'<b class="gold">'+money(r.cash)+'</b>':tab==='stats'?'<b class="gold">'+r.total+'</b><small>Total stats</small>':'<b class="gold">'+r.wins+' wins</b><small>'+r.runs+' races</small>')+'</div></div>').join(''):'<div class="empty">No rankings yet.</div>')+'</div>';
+ openModal('Club standings',body,true)
 }
 function formModal(title,body,id,submit){openModal(title,'<form class="stack" id="'+id+'">'+body+'<button class="primary">'+submit+'</button></form>')}
 function confirmModal(title,body,a,v,label='Confirm'){openModal(title,'<div class="stack"><p>'+body+'</p><div class="row">'+btn('Cancel','close','','ghost')+btn(label,a,v,'primary')+'</div></div>')}
 function raceDetails(t){let r=data.results.find(r=>r.t===Number(t));if(!r)return;if(r.live&&now()<r.t+LIVE){toast('Results will appear when the race ends.');return}openModal('Race results','<div class="stack"><p>'+date(r.t)+'</p>'+r.finish.map(p=>'<div class="listrow" style="padding:8px 4px"><div class="row"><b class="gold" style="min-width:25px">'+(p.dnf?'—':p.place)+'</b><div><b>'+esc(p.name)+'</b><small>'+esc(p.stable)+'</small></div></div><b>'+(p.dnf?'DNF':p.time.toFixed(2)+'s')+'</b></div>').join('')+'</div>')}
 /* Original pixel-art renderer: scaled integer coordinates, animated articulated sprites. */
 const coatColors={bay:['#795032','#b17645','#4d3526','#30251e'],chestnut:['#b85d36','#d78a48','#803c2b','#5a3221'],black:['#292d32','#555858','#161d22','#171816'],grey:['#b4b5ae','#dcd9c7','#7d8986','#565d5b'],cream:['#e6d0a0','#f2e1ba','#bd9d70','#9b7b4f'],roan:['#946752','#be927a','#69504a','#483a32'],palomino:['#c49a56','#e6bb72','#96703d','#f1d8a3'],dapple:['#8b9a9a','#c3cac0','#596969','#394b4c']};
-const silk=['#b34445','#3864aa','#d6bb56','#6f8760','#a768a5','#d9dbca','#347f84','#d9834f'],skins=['#f6cfaa','#e7b18d','#bd865c','#9d6547','#70452f','#4b3327'],hair=['#272b27','#5a3b23','#ad6d3a','#d3ad61','#a5a39b','#663a30'];
+const silk=['#b34445','#3864aa','#d6bb56','#6f8760','#a768a5','#d9dbca','#347f84','#d9834f'],skins=['#f6cfaa','#e7b18d','#bd865c','#9d6547','#70452f','#4b3327'];
 function rect(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))}
 function poly(c,points,color){c.fillStyle=color;c.beginPath();c.moveTo(Math.round(points[0][0]),Math.round(points[0][1]));for(let i=1;i<points.length;i++)c.lineTo(Math.round(points[i][0]),Math.round(points[i][1]));c.closePath();c.fill()}
 const assets={};const makeImage=(key,src)=>{let im=new Image();assets[key]=im;im.onload=()=>{if(typeof paint==='function')paint();paintIntroPanels()};im.src=src};
@@ -514,31 +555,36 @@ function horseLayer(i,coat='bay'){
 }
 const bootsPalette=['#202125','#63412e','#785840','#383c4e','#eee5d7'],breechesPalette=['#efede4','#ddd2b3','#b8c2c2','#313a43','#573a2f'],lensPalette=['#241c18','#a68b4d','#4e9bbc','#a9b4ad'];
 function riderLayer(raw={}){
- let j={...jockeyDefaults,...raw},key=Object.keys(jockeyDefaults).map(k=>j[k]).join('|');if(riderLayers.has(key))return riderLayers.get(key);
+ let j={...jockeyDefaults,...raw},key=Object.keys(jockeyDefaults).filter(k=>k!=='hair').map(k=>j[k]).join('|');if(riderLayers.has(key))return riderLayers.get(key);
  const superFat=j.build===4,index=superFat?(j.helmet?1:0):([[0,1],[3,4],[2,5],[7,6]][j.build]?.[j.helmet]??0),cv=layerFrame(superFat?'riderSuper':'rider03',index);if(!cv)return null;let c=cv.getContext('2d'),w=cv.width,h=cv.height,id=c.getImageData(0,0,w,h),d=id.data;
- let colors={shirt:rgb(silk[j.shirt]),cap:rgb(silk[j.cap]),trim:rgb(silk[j.trim]),boot:rgb(bootsPalette[j.boots]),pants:rgb(breechesPalette[j.breeches]),hair:rgb(hair[j.hair]),skin:rgb(skins[j.skin]),lens:rgb(lensPalette[j.goggles])};
+ let colors={shirt:rgb(silk[j.shirt]),cap:rgb(silk[j.cap]),trim:rgb(silk[j.trim]),boot:rgb(bootsPalette[j.boots]),pants:rgb(breechesPalette[j.breeches]),skin:rgb(skins[j.skin]),lens:rgb(lensPalette[j.goggles])};
  for(let k=0;k<d.length;k+=4){if(d[k+3]<12)continue;let n=k/4,x=(n%w)/w,y=Math.floor(n/w)/h,R=d[k],G=d[k+1],B=d[k+2],L=(R+G+B)/3,spread=Math.max(R,G,B)-Math.min(R,G,B),target=null,m=1;
- const warm=R>G+8&&G>B+5,skin=R>G+13&&G>B+12&&R>92,cream=R>G+3&&G>B+4&&L>87;
- if(y<.208&&x>.51&&L>85&&cream){target=colors.cap;m=L/192}
- else if(y>.17&&y<.34&&x>.62&&x<.86&&L<90&&spread<52){target=colors.lens;m=.55+L/125}
- else if(L<112&&warm&&!skin&&((index===1||index===4)?(x>.43&&x<.615&&y>.125&&y<.238)||(x>.59&&x<.66&&y>.18&&y<.27):(x>(index===0?.63:.59)&&x<(index===0?.71:.68)&&y>.183&&y<.285))){target=colors.hair;m=.60+L/117}
- else if(skin&&((x>.60&&y>.20&&y<.36)||(x>.75&&y>.40&&y<.60)||(superFat||index===2||index===7)&&x>.52&&y>.26&&y<.61)){target=colors.skin;m=L/164}
- else if(y>.62&&L<120){target=colors.boot;m=.42+L/110}
- else if(x<(superFat?.48:.55)&&y>.34&&y<.71&&L>85&&(!cream||spread<45)){target=colors.pants;m=L/185}
- else if(y>.15&&y<(superFat?.80:.64)&&cream&&!(skin&&x>.70&&y>.42)){
+ const warm=R>G+5&&G>B+4,skin=R>G+10&&G>B+8&&R>76,cream=R>G+2&&G>B+3&&L>65;
+ // Skin is a small semantic face/hand mask, never a generic warm-color mask
+ // across the body. Bare forearms on the athletic and heavyweight source
+ // sheets are dyed as sleeves, so they cannot show through custom silks.
+ const face=superFat?(x>.605+Math.max(0,y-.19)*.57&&x<.85&&y>.145&&y<.315+Math.max(0,x-.64)*.16):(x>.625+Math.max(0,y-.205)*.35&&x<.90&&y>.165&&y<.345);
+ const hand=superFat?(x>.823&&y>.405&&y<.575):(x>.775&&y>.425&&y<.575);
+ const pants=superFat?(x<.47&&y>.345&&y<.72&&spread<45):(x<.53&&y>.345&&y<.71&&spread<45);
+ if((y<.155&&x>.56||y<.178&&x>.64)&&L>85&&cream){target=colors.cap;m=L/192}
+ else if(face&&L<90&&spread<52&&x>.67){target=colors.lens;m=.55+L/125}
+ else if((face||hand)&&skin){target=colors.skin;m=L/161}
+ else if(y>.62&&x<(superFat?.49:.61)&&L<120){target=colors.boot;m=.42+L/110}
+ else if(pants&&L>75&&(!warm||spread<34)){target=colors.pants;m=L/185}
+ else if(y>(superFat?.106:.133)&&y<(superFat?.80:.64)&&(cream||warm||skin)&&!face&&!hand&&!(y<.23&&x>.43&&x<.66&&L<95)){
  let pattern=j.pattern,band=(pattern===1&&x>.29&&x<.37)||(pattern===2&&y>.32&&y<.39)||(pattern===3&&((Math.floor(x*14)+Math.floor(y*14))%2===0))||(pattern===4&&((x+y*.8)% .18<.06))||(pattern===5&&Math.abs(x-.37)<.12&&Math.abs(y-.30)<.10);
  let sleeve=(j.sleeves===1&&x>.56)||(j.sleeves===2&&x>.69)||(j.sleeves===3&&x>.48&&((Math.floor(y*15)+Math.floor(x*8))%2===0));
  target=band||sleeve?colors.trim:colors.shirt;m=L/191;
  }
- if(target){let strength=target===colors.skin?.76:target===colors.boot?.80:.91;for(let q=0;q<3;q++)d[k+q]=lerp(d[k+q],target[q]*m,strength)}
+ if(target){let strength=target===colors.skin?.92:target===colors.boot?.80:target===colors.shirt||target===colors.trim?.985:.94;for(let q=0;q<3;q++)d[k+q]=lerp(d[k+q],target[q]*m,strength)}
  }
  c.putImageData(id,0,0);let source=cv;if(j.build===3){let rounded=document.createElement('canvas');rounded.width=w;rounded.height=h;let rc=rounded.getContext('2d'),ri=rc.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let yn=y/h,xn=x/w,dy=(yn-.39)/.34,strength=.59*Math.exp(-Math.pow((xn-.34)/.26,2)),sy=Math.round(clamp((.39+(yn-.39)*(1-strength*Math.max(0,1-dy*dy)))*h,0,h-1));let from=(sy*w+x)*4,to=(y*w+x)*4;for(let q=0;q<4;q++)ri.data[to+q]=d[from+q]}rc.putImageData(ri,0,0);let fat=document.createElement('canvas');fat.width=Math.ceil(w*1.4);fat.height=h;let fc=fat.getContext('2d'),anchor=w*.74,margin=w*.24;for(let row=0;row<h;row++){let y=row/h,scale=1+.30*Math.exp(-Math.pow((y-.40)/.20,2));let dw=w*scale;fc.drawImage(rounded,0,row,w,1,margin+anchor-anchor*scale,row,dw,1)}source=fat}let out=trimmed(source);if(riderLayers.size>90)riderLayers.delete(riderLayers.keys().next().value);riderLayers.set(key,out);return out;
 }
 let creatorAnim=null,jockeyTab='rider',creatorRunning=true;
-const jockeyTabs={rider:['build','skin','hair','helmet','goggles'],silks:['shirt','trim','pattern','sleeves','cap'],gear:['breeches','boots']};
-const jockeyLabels={build:'Build',skin:'Skin tone',hair:'Hair color',helmet:'Helmet style',goggles:'Goggles',shirt:'Silks',trim:'Accent color',pattern:'Pattern',sleeves:'Sleeves',cap:'Helmet color',breeches:'Breeches',boots:'Boots'};
-const jockeyOptions={build:['Classic','Compact','Athletic','Very large','Super fat'],skin:['Fair','Light','Golden','Tan','Brown','Dark brown'],hair:['Black','Brown','Auburn','Blond','Grey','Red'],helmet:['Traditional','Vented'],goggles:['Dark','Amber','Blue','Silver'],shirt:['Crimson','Royal blue','Gold','Green','Purple','White','Teal','Orange'],trim:['Crimson','Royal blue','Gold','Green','Purple','White','Teal','Orange'],pattern:['Plain','Vertical stripe','Chest band','Checks','Diagonal stripe','Diamond'],sleeves:['Match silks','Contrast sleeves','Contrast cuffs','Patterned'],cap:['Crimson','Royal blue','Gold','Green','Purple','White','Teal','Orange'],breeches:['White','Cream','Silver','Charcoal','Brown'],boots:['Black','Brown','Tan','Navy','White']};
-function jockeyControls(){let el=$('#jockeyControls');if(!el)return;el.innerHTML=jockeyTabs[jockeyTab].map(k=>{let v=jockeyDraft[k]??0,opts=jockeyOptions[k],palette=['shirt','trim','cap'].includes(k)?silk:k==='skin'?skins:k==='hair'?hair:k==='boots'?bootsPalette:k==='breeches'?breechesPalette:k==='goggles'?lensPalette:null;
+const jockeyTabs={rider:['build','skin','helmet','goggles'],silks:['shirt','trim','pattern','sleeves','cap'],gear:['breeches','boots']};
+const jockeyLabels={build:'Build',skin:'Skin tone',helmet:'Helmet style',goggles:'Goggles',shirt:'Silks',trim:'Accent color',pattern:'Pattern',sleeves:'Sleeves',cap:'Helmet color',breeches:'Breeches',boots:'Boots'};
+const jockeyOptions={build:['Classic','Compact','Athletic','Very large','Super fat'],skin:['Fair','Light','Golden','Tan','Brown','Dark brown'],helmet:['Traditional','Vented'],goggles:['Dark','Amber','Blue','Silver'],shirt:['Crimson','Royal blue','Gold','Green','Purple','White','Teal','Orange'],trim:['Crimson','Royal blue','Gold','Green','Purple','White','Teal','Orange'],pattern:['Plain','Vertical stripe','Chest band','Checks','Diagonal stripe','Diamond'],sleeves:['Match silks','Contrast sleeves','Contrast cuffs','Patterned'],cap:['Crimson','Royal blue','Gold','Green','Purple','White','Teal','Orange'],breeches:['White','Cream','Silver','Charcoal','Brown'],boots:['Black','Brown','Tan','Navy','White']};
+function jockeyControls(){let el=$('#jockeyControls');if(!el)return;el.innerHTML=jockeyTabs[jockeyTab].map(k=>{let v=jockeyDraft[k]??0,opts=jockeyOptions[k],palette=['shirt','trim','cap'].includes(k)?silk:k==='skin'?skins:k==='boots'?bootsPalette:k==='breeches'?breechesPalette:k==='goggles'?lensPalette:null;
  return '<div class="jockey-control"><label>'+jockeyLabels[k]+'</label><div class="jockey-picker">'+btn('‹','jCycle',k+'|-1','ghost')+'<span>'+ (palette?'<i class="silk-swatch" style="background:'+palette[v]+'"></i>':'')+esc(opts[v])+'</span>'+btn('›','jCycle',k+'|1','ghost')+'</div></div>'}).join('');document.querySelectorAll('[data-act="jTab"]').forEach(b=>b.classList.toggle('active',b.dataset.val===jockeyTab))}
 
 function creatorLoop(t){let cv=$('#jockeyCanvas');if(!cv)return;let c=cv.getContext('2d'),w=cv.width,h=cv.height;drawCourse(c,w,h,creatorRunning?t*.18:0,1.25,t);let h0={coat:me()?.horses?.[0]?.coat||'bay',jockey:jockeyDraft},scale=Math.min(w*.70,h*.96);raceSprite(c,w*.48,h*.83,scale,h0,jockeyDraft,t*.013,creatorRunning,false);creatorAnim=requestAnimationFrame(creatorLoop)}
@@ -554,35 +600,35 @@ const demo=practiceHorses[0],practiceStock=[
  {id:'better',name:'Velvet Comet',coat:'grey',sex:'Female',stats:{speed:62,acceleration:60,stamina:61,temperament:61},price:360}
 ];
 const tutorialTitles=['Start your stable','Inspect a Horsey','Enter a race','How betting works','Place a bet','Watch the race','Collect your winnings','Horsey Supply Store','Training power','Practice training','Breeding','Auction House','Horsey retirement','Daily upkeep'];
-const freshPractice=()=>({inspected:false,entered:false,stake:10,bet:false,finished:false,bought:null,trained:false,drills:{},powerTrial:0,powerRank:'A',powerFlow:false,male:false,female:false,bred:false,auction:null,retired:false});
+const freshPractice=()=>({inspected:false,entered:false,stake:10,mode:'win',bet:false,finished:false,bought:null,trained:false,drills:{},powerTrial:0,powerRank:'A',powerFlow:false,male:false,female:false,bred:false,auction:null,retired:false});
 let practice=freshPractice();
-const practiceMoney=()=>40-(practice.bet?practice.stake:0)+(practice.finished?400+practice.stake*4:0)-(practice.bought?.price||0);
+const practiceMoney=()=>40-(practice.bet?practice.stake:0)+(practice.finished?400+betReturn(practice.stake,demo.odds,practice.mode):0)-(practice.bought?.price||0);
 function tutorialFrame(title,body,next='',back=true){
  let n=tutorialStep;fullModal(title,'<div class="tutorial-content"><div class="tutorial-inner">'+body+'</div></div>','<div class="tutorial-footer"><div class="tutorial-footer-progress"><small>'+ (n+1)+' / '+tutorialTitles.length+'</small><div class="tutorial-steps"><i style="width:'+((n+1)/tutorialTitles.length*100)+'%"></i></div></div><div class="between">'+btn('Back','tutorialPrev','','ghost',!back||n===0)+next+'</div></div>','tutorial-full');
 }
 function showTutorial(i=0,reset=false){if(reset)practice=freshPractice();if(raceSession){if(anim){cancelAnimationFrame(anim);anim=null}stopHorseAudio('race');stopCommentary();raceSession=null;returnMenuMusic()}tutorialStep=clamp(i,0,tutorialTitles.length-1);let n=tutorialStep,can=true,body='',nextLabel=n===13?'Finish tutorial':'Continue';
- if(n===0)body='<div class="tutorial-picture" data-intro-art="estate"></div><h3>Build a winning stable</h3><p>Everyone plays in the same online Racing Club. Race and bet against real players, compete in the standings, and trade Horseys with other stables. Win races to earn money and build your stable.</p><div class="tutorial-metrics"><div><strong>1</strong><span>Starter Horsey</span></div><div><strong>$40</strong><span>Starting funds</span></div><div><strong>4</strong><span>Daily races</span></div></div>';
+ if(n===0)body='<div class="tutorial-picture" data-intro-art="estate"></div><h3>Build a winning stable</h3><p>Everyone plays in the same online Racing Club. Race and bet against real players, compete in the standings, and buy and sell Horseys through the Auction House. Win races to earn money and build your stable.</p><div class="tutorial-metrics"><div><strong>1</strong><span>Starter Horsey</span></div><div><strong>$40</strong><span>Starting funds</span></div><div><strong>4</strong><span>Daily races</span></div></div>';
  if(n===1){body='<p>Select Thunder Biscuit to inspect its abilities.</p><button class="tutorial-horse '+(!practice.inspected?'practice-highlight':'')+'" data-act="practiceInspect">'+art(demo,'miniart')+'<div><b>Thunder Biscuit</b><small>Male</small></div><span>›</span></button>'+(practice.inspected?'<div class="practice-card">'+stats(demo)+'<p class="guide-caption">Temperament affects how reliably a Horsey behaves during a race. A low score can cause it to panic, drift wide or buck off its jockey.</p></div>':'<div class="tutorial-picture" data-intro-art="estate"></div>');can=practice.inspected}
  if(n===2){body='<p>Enter one Horsey in any scheduled race within the next 24 hours. Empty positions are filled by computers.</p><div class="practice-card"><div class="between"><b>Next practice race</b>'+tag(practice.entered?'Entered':'Open',practice.entered?'good':'')+'</div><div class="row">'+art(demo,'miniart')+'<b>Thunder Biscuit</b></div>'+btn(practice.entered?'Entered ✓':'Enter Horsey','practiceEntry','','primary guide-action '+(!practice.entered?'practice-highlight':''),practice.entered)+'</div>';can=practice.entered}
- if(n===3){body='<p>Bet on the Horsey you think will finish first. Your <b>stake</b> is the money you put down. The odds tell you what you will get back if it wins.</p><div class="practice-card bet-lesson"><div class="between"><b>Example: bet $10</b><span class="gold">Starting balance $40</span></div><div class="bet-formula"><div><small>Stake</small><strong>$10</strong></div><b>×</b><div><small>Odds</small><strong>4.00</strong></div><b>=</b><div><small>Total return</small><strong class="gold">$40</strong></div></div><div class="bet-outcomes"><div class="bet-outcome win"><b>If it wins</b><span>$40 − $10 + $40</span><strong>$70 balance</strong><small>+$30 profit</small></div><div class="bet-outcome lose"><b>If it loses</b><span>$40 − $10 + $0</span><strong>$30 balance</strong><small>−$10 loss</small></div></div><p>The $40 return includes your original $10. You make $30, not $40.</p></div><div class="practice-card bet-odds-compare"><b>How the odds change your return</b><div class="bet-comparison"><div><small>3.20× odds</small><strong>$32 return</strong><span class="pos">+$22 profit</span></div><div><small>5.60× odds</small><strong>$56 return</strong><span class="pos">+$46 profit</span></div></div><p>Same $10 stake. Higher odds pay more if you win, but usually mean a less likely winner.</p></div><p><b>Entered a Horsey?</b> Bet only on your own. Otherwise, you can bet on any entrant.</p>'}
+ if(n===3){body='<p>Choose a Horsey to back before the race. Your <b>stake</b> is the money you put down. The odds tell you what you will get back if it wins.</p><div class="practice-card bet-lesson"><div class="between"><b>Example: bet $10</b><span class="gold">Starting balance $40</span></div><div class="bet-formula"><div><small>Stake</small><strong>$10</strong></div><b>×</b><div><small>Odds</small><strong>4.00</strong></div><b>=</b><div><small>Total return</small><strong class="gold">$40</strong></div></div><div class="bet-outcomes"><div class="bet-outcome win"><b>If it wins</b><span>$40 − $10 + $40</span><strong>$70 balance</strong><small>+$30 profit</small></div><div class="bet-outcome lose"><b>If it loses</b><span>$40 − $10 + $0</span><strong>$30 balance</strong><small>−$10 loss</small></div></div><p>The $40 return includes your original $10. You make $30, not $40.</p></div><div class="practice-card bet-odds-compare"><b>How the odds change your return</b><div class="bet-comparison"><div><small>3.20× odds</small><strong>$32 return</strong><span class="pos">+$22 profit</span></div><div><small>5.60× odds</small><strong>$56 return</strong><span class="pos">+$46 profit</span></div></div><p>Same $10 stake. Higher odds pay more if you win, but usually mean a less likely winner.</p></div><div class="practice-card bet-lesson"><b>I’m not too confident in this Horsey</b><p>Finish anywhere in the top three and get your stake back, plus a quarter of the normal winning profit.</p><div class="bet-formula"><div><small>Stake</small><strong>$10</strong></div><b>+</b><div><small>¼ of $8 profit</small><strong>$2</strong></div><b>=</b><div><small>Total return</small><strong class="gold">$12</strong></div></div><p>Example: at 1.80× odds, a normal $10 winning bet returns $18. This option returns $12 if the Horsey finishes first, second or third. Check Horsey stats to look for good odds.</p></div><p><b>Entered a Horsey?</b> Bet only on your own. Otherwise, you can bet on any entrant.</p>'}
 
- if(n===4){let n=practice.stake,odds=demo.odds,ret=Math.floor(n*odds);body='<p>Thunder Biscuit is entered, so it is the only Horsey you can bet on. Slide to choose your bet, then place it.</p><div class="between"><b>Race card</b><span class="gold">Balance '+money(practiceMoney())+'</span></div><div class="practice-card betting-compact">'+practiceHorses.map((h,i)=>'<div class="practice-row"><div class="row">'+art(h,'miniart')+'<div><b>'+h.name+'</b><small style="display:block">'+(i===0?'Your Horsey':'Computer')+' · '+h.odds.toFixed(2)+'×</small></div></div>'+tag(i===0?'Eligible':'Unavailable',i===0?'good':'')+'</div>').join('')+'</div><div class="practice-card bet-lesson">'+betSlider('practiceBetAmount',40,n,practice.bet)+'<div class="between"><span>Balance after placing bet</span><b id="practiceAfterStake">'+money(40-n)+'</b></div><div class="bet-formula"><div><small>Your stake</small><strong id="practiceStakePreview">'+money(n)+'</strong></div><b>×</b><div><small>Odds</small><strong>'+odds.toFixed(2)+'</strong></div><b>=</b><div><small>Win return</small><strong id="practiceReturn" class="gold">'+money(ret)+'</strong></div></div><div class="bet-outcomes"><div class="bet-outcome win"><b>If it wins</b><strong id="practiceWinBalance">'+money(40-n+ret)+'</strong><small id="practiceProfit">+'+money(ret-n)+' profit</small></div><div class="bet-outcome lose"><b>If it loses</b><strong id="practiceLoseBalance">'+money(40-n)+'</strong><small id="practiceLoss">−'+money(n)+' loss</small></div></div><p class="guide-caption">Balances above are from betting alone. Race prizes are paid separately.</p>'+btn(practice.bet?'Bet placed ✓':'Place bet','practiceConfirm','','primary guide-action '+(!practice.bet?'practice-highlight':''),practice.bet)+'</div>';can=practice.bet}
+ if(n===4){let n=practice.stake,odds=demo.odds,ret=betReturn(n,odds,practice.mode);body='<p>Thunder Biscuit is entered, so it is the only Horsey you can bet on. Slide to choose your bet, then place it.</p><div class="between"><b>Race card</b><span class="gold">Balance '+money(practiceMoney())+'</span></div><div class="practice-card betting-compact">'+practiceHorses.map((h,i)=>'<div class="practice-row"><div class="row">'+art(h,'miniart')+'<div><b>'+h.name+'</b><small style="display:block">'+(i===0?'Your Horsey':'Computer')+' · '+h.odds.toFixed(2)+'×</small></div></div>'+tag(i===0?'Eligible':'Unavailable',i===0?'good':'')+'</div>').join('')+'</div><div class="practice-card bet-lesson">'+betSlider('practiceBetAmount',40,n,practice.bet)+betModeChoice('practicePlaceBet',practice.mode,practice.bet)+'<div class="between"><span>Balance after placing bet</span><b id="practiceAfterStake">'+money(40-n)+'</b></div><div class="bet-formula"><div><small>Your stake</small><strong id="practiceStakePreview">'+money(n)+'</strong></div><b>×</b><div><small>Return multiplier</small><strong id="practiceOdds">'+betMultiplier(odds,practice.mode)+'</strong></div><b>=</b><div><small>Total return</small><strong id="practiceReturn" class="gold">'+money(ret)+'</strong></div></div><div class="bet-outcomes"><div class="bet-outcome win"><b id="practiceCondition">'+betCondition(practice.mode)+'</b><strong id="practiceWinBalance">'+money(40-n+ret)+' balance</strong><small id="practiceProfit">'+betProfitText(ret-n)+'</small></div></div><p class="guide-caption">Balances above are from betting alone. Race prizes are paid separately.</p>'+btn(practice.bet?'Bet placed ✓':'Place bet','practiceConfirm','','primary guide-action '+(!practice.bet?'practice-highlight':''),practice.bet)+'</div>';can=practice.bet}
 
- if(n===5){body='<div class="tutorial-picture" data-intro-art="introGate"></div><h3>Hear Club Voice in action</h3><p>Club Voice is our bespoke speech engine. It synthesizes live commentary and even your custom Horsey names right inside the game. One distinctive voice on every device — no external speech engines or downloads.</p><p>Watch the race and see how your bet pays out.</p>'+btn('Watch practice race','practiceRace','','primary guide-action practice-highlight');can=false}
- if(n===6){let n=practice.stake,ret=Math.floor(n*demo.odds),profit=ret-n;body='<div class="practice-win"><small>1st place</small><h2>Thunder Biscuit</h2><strong>+$400</strong></div><div class="practice-card bet-lesson"><div class="between"><span>Starting funds</span><b>$40</b></div><div class="between"><span>Stake paid before the race</span><b>−'+money(n)+'</b></div><div class="between"><span>Winning bet ('+money(n)+' × '+demo.odds.toFixed(2)+')</span><b class="pos">+'+money(ret)+'</b></div><div class="between bet-subtotal"><span>Balance after betting</span><b>'+money(40-n+ret)+'</b></div><div class="between"><span>First-place race prize</span><b class="pos">+$400</b></div><div class="divider"></div><div class="between"><b>Final balance</b><b class="gold">'+money(40+profit+400)+'</b></div></div><p>You made <b class="pos">'+money(profit)+' profit</b> from your bet, plus the $400 prize for winning the race.</p><p>Live races are open to everyone. You can replay a missed race only if your Horsey entered.</p>'}
+ if(n===5){body='<div class="tutorial-picture" data-intro-art="introGate"></div><h3>Hear Club Voice in action</h3><p>Club Voice is the bespoke speech engine. It synthesizes live commentary and even your custom Horsey names right inside the game.</p><p>Watch the race and see how your bet pays out.</p>'+btn('Watch practice race','practiceRace','','primary guide-action practice-highlight');can=false}
+ if(n===6){let n=practice.stake,ret=betReturn(n,demo.odds,practice.mode),profit=ret-n;body='<div class="practice-win"><small>1st place</small><h2>Thunder Biscuit</h2><strong>+$400</strong></div><div class="practice-card bet-lesson"><div class="between"><span>Starting funds</span><b>$40</b></div><div class="between"><span>Stake paid before the race</span><b>−'+money(n)+'</b></div><div class="between"><span>Winning bet ('+money(n)+' × '+betMultiplier(demo.odds,practice.mode)+')</span><b class="pos">+'+money(ret)+'</b></div><div class="between bet-subtotal"><span>Balance after betting</span><b>'+money(40-n+ret)+'</b></div><div class="between"><span>First-place race prize</span><b class="pos">+$400</b></div><div class="divider"></div><div class="between"><b>Final balance</b><b class="gold">'+money(40+profit+400)+'</b></div></div><p>Your bet returned <b class="pos">'+money(ret)+'</b> ('+betProfitText(profit)+'), plus the $400 prize for winning the race.</p><p>Live races are open to everyone. You can replay a missed race only if your Horsey entered.</p>'}
  if(n===7){body='<p>Supply Horseys have modest starting stats. New stock arrives after every race.</p><div class="practice-store">'+practiceStock.map(h=>'<div class="practice-offer">'+art(h,'miniart')+'<div><b>'+h.name+'</b><small>Average stat '+Math.round(Object.values(h.stats).reduce((a,b)=>a+b,0)/4)+'</small><b class="gold">'+money(h.price)+'</b></div>'+btn(practice.bought?.id===h.id?'Bought ✓':'Buy','practiceShop',h.id,'primary tiny',!!practice.bought)+'</div>').join('')+'</div><div class="between"><span>Practice balance</span><b class="gold">'+money(practiceMoney())+'</b></div>';can=!!practice.bought}
 
 
  if(n===8){
   let p=[5,3,1][Math.min(practice.powerTrial,2)];
   if(practice.powerTrial<3){
-   body='<h3>Training power is how much your training improves a Horsey.</h3><p>All Horseys and all four trainings share one daily power pool. Start a session to spend its power.</p><div class="power-sequence">'+[5,3,1].map((v,j)=>'<div class="'+(practice.powerTrial===j?'selected':practice.powerTrial>j?'spent':'')+'"><small>'+['First','Second','Later'][j]+'</small><strong>'+v+'</strong></div>').join('')+'</div><div class="power-demo"><div class="power-orb">'+p+'</div><div><b>Next training: '+p+' power</b><p>'+(['Your biggest boost today','Your second-biggest boost','Every remaining training today'][practice.powerTrial])+'</p></div></div><div class="practice-card"><div class="between"><span>Speed 55 · A rank example</span><b class="gold">≈ '+(55+p)+'</b></div><div class="between"><span>Speed 89 · same power</span><b>89 <small>(progress saved)</small></b></div><p>The higher a stat, the more power it takes to improve. Even without a visible increase, progress carries over.</p>'+btn('Use '+p+' power','practicePower','','primary practice-highlight')+'</div><p>Training power resets daily. An interrupted session loses its power.</p>';can=false;
+   body='<h3>Training power is how much your training improves a Horsey.</h3><p>All Horseys and all four trainings share one daily power pool. Start a session to spend its power.</p><div class="power-sequence">'+[5,3,1].map((v,j)=>'<div class="'+(practice.powerTrial===j?'selected':practice.powerTrial>j?'spent':'')+'"><small>'+['First','Second','Later'][j]+'</small><strong>'+v+'</strong></div>').join('')+'</div><div class="power-demo"><div class="power-orb">'+p+'</div><div><b>Next training: '+p+' power</b><p>'+(['Your biggest boost today','Your second-biggest boost','Every remaining training today'][practice.powerTrial])+'</p></div></div><div class="practice-card"><div class="between"><span>Speed 55 · A rank example</span><b class="gold">≈ '+(55+p)+'</b></div><div class="between"><span>Speed 89 · same power</span><b>89 <small>(progress saved)</small></b></div><p>The higher a stat, the more power it takes to improve. Even without a visible increase, progress carries over.</p>'+btn('Use '+p+' power','practicePower','','primary practice-highlight')+'</div>';can=false;
   }else{
    const ranks=[['S','95–100',1.2],['A','85–94',1],['B','70–84',.82],['C','55–69',.6],['D','40–54',.35],['F','0–39',0]],r=ranks.find(x=>x[0]===practice.powerRank)||ranks[1],flow=practice.powerFlow&&r[2]>=.6,effective=5*r[2]*(flow?2:1);
    body='<h3>Your score multiplies your training power.</h3><p>Choose a rank to see how a first session with 5 power changes. Better scores mean more power and faster improvement.</p><div class="rank-demo">'+ranks.map(x=>'<button class="rank-choice '+(practice.powerRank===x[0]?'selected':'')+'" data-act="practiceRank" data-val="'+x[0]+'"><b>'+x[0]+'</b><small>'+x[1]+'</small><strong>×'+x[2]+'</strong></button>').join('')+'</div><div class="training-equation"><div><small>Base</small><b>5</b></div><span>×</span><div><small>'+r[0]+' rank</small><b>'+r[2]+'</b></div>'+(flow?'<span>×</span><div><small>Flow</small><b>2</b></div>':'')+'<span>=</span><div class="result"><small>Power used</small><b>'+fmtPower(effective)+'</b></div></div><div class="practice-card"><b>HORSEY FLOW STATE</b><p>Rank C or better has a 15% chance of doubling your final training power.</p>'+btn(flow?'Flow State active ×2':'Try Flow State ×2','practiceFlow','','secondary',r[2]<.6)+'</div>';can=true;
   }
  }
- if(n===9){body='<p>Try each training using its real controls. Your real sessions last one minute. Aim for a high score and earn a rank from F to S.</p><div class="tutorial-drills">'+attrs.map(k=>'<button class="training-card tutorial-drill" data-act="practiceDrill" data-val="'+k+'"><div><b>'+labels[k]+'</b><p>'+drills[k]+'</p></div><span class="gold">'+(practice.drills[k]===undefined?'Try →':practice.drills[k]+' / 100 ✓')+'</span></button>').join('')+'</div>';can=attrs.every(k=>practice.drills[k]!==undefined)}
+ if(n===9){body='<p>Try any training using its real controls, or continue. Your real sessions last one minute. Aim for a high score and earn a rank from F to S.</p><div class="tutorial-drills">'+attrs.map(k=>'<button class="training-card tutorial-drill" data-act="practiceDrill" data-val="'+k+'"><div><b>'+labels[k]+'</b><p>'+drills[k]+'</p></div><span class="gold">'+(practice.drills[k]===undefined?'Try →':practice.drills[k]+' / 100 ✓')+'</span></button>').join('')+'</div>';can=true}
 
  if(n===10){body='<p>Breed two mature opposite-sex Horseys for $350. Foals inherit traits from both parents and need a free stable slot.</p><div class="practice-card"><div class="practice-row"><div class="row">'+art(demo,'miniart')+'<div><b>Thunder Biscuit</b><small>Male</small></div></div>'+btn(practice.male?'Selected ✓':'Select','practiceParent','male','secondary tiny',practice.male)+'</div><div class="practice-row"><div class="row">'+art(practice.bought||practiceStock[0],'miniart')+'<div><b>'+esc((practice.bought||practiceStock[0]).name)+'</b><small>Female</small></div></div>'+btn(practice.female?'Selected ✓':'Select','practiceParent','female','secondary tiny',practice.female)+'</div>'+btn(practice.bred?'Foal bred ✓':'Practice breeding · $350','practiceBreed','','primary',!practice.male||!practice.female||practice.bred)+'</div>';can=practice.bred}
  if(n===11){body='<p>Only real players buy and sell here. A seller can accept the highest bid, offer buy now, or cancel at any time.</p><div class="practice-card"><div class="between"><b>Practice listing</b>'+tag('No expiry')+'</div><div class="stake-row">'+btn('Bid','practiceAuction','bid',practice.auction==='bid'?'primary':'secondary')+btn('Buy now','practiceAuction','buy',practice.auction==='buy'?'primary':'secondary')+btn('Both','practiceAuction','both',practice.auction==='both'?'primary':'secondary')+'</div>'+(practice.auction?'<div class="between"><span>Listing fee</span><b>−$25</b></div><div class="between"><span>Example sale price</span><b>$400</b></div><div class="between"><span>15% commission</span><b>−$60</b></div><div class="between"><b>Seller receives</b><b class="gold">$340</b></div>':'<small>Choose how to list your Horsey.</small>')+'</div>';can=!!practice.auction}
@@ -594,8 +640,8 @@ function showTutorial(i=0,reset=false){if(reset)practice=freshPractice();if(race
 function practiceRace(){unlockCommentary();let f=practiceHorses,paths=f.map((h,i)=>Array.from({length:121},(_,j)=>j<3?0:Math.min(1000,Math.round(Math.max(0,j-3)*[10.8,10.3,9.9,9.45][i]+Math.sin(j*.09+i)*Math.min(j,10)*1.1)))),finish=f.map((h,i)=>({id:h.id,name:h.name,stable:h.stable,place:i+1,dnf:false,time:[47.3,50.2,52.9,54.8][i]}));startPlayback({t:now(),field:f,paths,finish,events:[{tick:34,name:f[2].name,text:'drifts wide!'}],live:false,practice:true})}
 
 function quickGuide(){
- const cards=[['introRace','Race together','Enter scheduled live races against players worldwide. Win prize money and climb the club standings.'],['introGate','Bet on the winner','Back a Horsey before the race. If your own Horsey is entered, bet only on yours.'],['introEye','Improve your Horseys','Play short training games to build abilities. Manage daily training power and keep Horseys fed.'],['estate','Grow your stable','Spend winnings on breeding or Supply Horseys. Buy and sell with other players at the Auction House.']];
- openModal('Quick start guide','<div class="stack quick-guide"><div class="quick-hero" data-intro-art="estate"><h3>One shared online Racing Club</h3></div><p>Start with one Horsey and $40. Your goal is to build a successful stable through racing, betting, training, breeding and trading.</p><div class="quick-overview">'+cards.map(([asset,title,copy])=>'<article class="guide-tile"><div class="guide-thumb" data-intro-art="'+asset+'"></div><div><h3>'+title+'</h3><p>'+copy+'</p></div></article>').join('')+'</div>'+btn('Interactive tutorial','fullTutorial','','primary guide-action')+'</div>',true);paintIntroPanels()
+ const cards=[['introRace','Race together','Enter scheduled live races against players worldwide. Win prize money and climb the club standings.'],['introGate','Bet on a Horsey','Back the winner or choose a smaller return for a top-three finish. If your own Horsey is entered, bet only on yours.'],['introEye','Improve your Horseys','Play short training games to build abilities. Manage daily training power and keep Horseys fed.'],['estate','Grow your stable','Spend winnings on breeding or Supply Horseys. Buy and sell with other players at the Auction House.']];
+ openModal('Quick start guide','<div class="stack quick-guide"><div class="quick-hero" data-intro-art="estate"><h3>One shared online Racing Club</h3></div><p>Start with one Horsey and $40. Your goal is to build a successful stable through racing, betting, training, breeding and the Auction House.</p><div class="quick-overview">'+cards.map(([asset,title,copy])=>'<article class="guide-tile"><div class="guide-thumb" data-intro-art="'+asset+'"></div><div><h3>'+title+'</h3><p>'+copy+'</p></div></article>').join('')+'</div>'+btn('Interactive tutorial','fullTutorial','','primary guide-action')+'</div>',true);paintIntroPanels()
 }
 /* Race presentation: server paths remain authoritative; visual timing is normalized to the actual moving portion. */
 let raceSession=null,raceCamera='auto';
@@ -612,7 +658,7 @@ function createClubVoice(){
  // First three formants, vowel duration, optional diphthong target.
  const V={AA:[730,1090,2440,.113],AE:[660,1720,2410,.114],AH:[560,1350,2480,.090],AO:[480,875,2580,.124],EH:[510,1830,2520,.095],ER:[485,1370,1680,.112],IH:[390,1990,2550,.080],IY:[280,2290,3000,.105],UH:[420,1120,2330,.083],UW:[300,850,2240,.113],AX:[440,1510,2500,.064],EY:[500,1880,2570,.133,'IY'],AY:[730,1210,2440,.151,'IH'],OW:[530,1000,2500,.145,'UW'],AW:[730,1260,2450,.150,'UH'],OY:[480,890,2550,.153,'IY']};
  // Consonants: articulation, duration and resonant frequencies.
- const C={R:['liquid',.075,360,1250,1630],L:['liquid',.065,390,1190,2590],W:['liquid',.068,290,780,2220],Y:['liquid',.062,300,2280,2940],M:['nasal',.087,260,1110,2250],N:['nasal',.073,280,1650,2570],NG:['nasal',.086,290,1950,2620],S:['fricative',.099,4800,6800,0],Z:['voicedfricative',.089,4700,6500,0],SH:['fricative',.108,2700,4200,0],ZH:['voicedfricative',.104,2700,4200,0],F:['fricative',.086,1600,4900,0],V:['voicedfricative',.075,1600,4900,0],TH:['fricative',.082,2100,5200,0],DH:['voicedfricative',.065,1800,4700,0],HH:['aspirate',.070,850,1800,2700],P:['stop',.085,750,1450,2200],B:['voicedstop',.080,650,1450,2100],T:['stop',.073,1900,3600,5800],D:['voicedstop',.070,1800,3250,5200],K:['stop',.082,1200,2100,3400],G:['voicedstop',.080,1150,2050,2950],CH:['affricate',.101,2400,3800,0],JH:['voicedaffricate',.102,2250,3750,0]};
+ const C={R:['liquid',.075,360,1250,1630],L:['liquid',.065,390,1190,2590],W:['liquid',.068,290,780,2220],Y:['liquid',.062,300,2280,2940],M:['nasal',.087,260,1110,2250],N:['nasal',.073,280,1650,2570],NG:['nasal',.086,290,1950,2620],S:['fricative',.105,3920,5140,0],Z:['voicedfricative',.096,3780,4950,0],SH:['fricative',.112,2450,3500,0],ZH:['voicedfricative',.108,2450,3500,0],F:['fricative',.086,1600,4900,0],V:['voicedfricative',.075,1600,4900,0],TH:['fricative',.082,2100,5200,0],DH:['voicedfricative',.065,1800,4700,0],HH:['aspirate',.070,850,1800,2700],P:['stop',.085,750,1450,2200],B:['voicedstop',.080,650,1450,2100],T:['stop',.073,1900,3600,5800],D:['voicedstop',.070,1800,3250,5200],K:['stop',.082,1200,2100,3400],G:['voicedstop',.080,1150,2050,2950],CH:['affricate',.101,2400,3800,0],JH:['voicedaffricate',.102,2250,3750,0]};
  const D={
   "closing":"K L OW Z IH NG","close":"K L OW S","bum":"B AH M","cheeks":"CH IY K S","poo":"P UW","pants":"P AE N T S","poopants":"P UW P AE N T S","brightwing":"B R AY T W IH NG","international":"IH N T ER N AE SH AX N AX L","aristocrats":"AX R IH S T AX K R AE T S","club":"K L AH B","race":"R EY S","racing":"R EY S IH NG","horseback":"HH AO R S B AE K","equestrian":"IH K W EH S T R IY AX N","hurricane":"HH ER IH K EY N","champion":"CH AE M P IY AX N","lightning":"L AY T N IH NG","light":"L AY T","black":"B L AE K","night":"N AY T","fire":"F AY ER","shadow":"SH AE D OW","rocket":"R AA K AX T","blue":"B L UW","red":"R EH D","sunshine":"S AH N SH AY N","and":"AE N D","they're":"DH EH R","off":"AO F","the":"DH AX","a":"AX","an":"AE N","is":"IH Z","are":"AA R","it":"IH T","in":"IH N","into":"IH N T UW","of":"AX V","on":"AA N","has":"HH AE Z","with":"W IH TH","to":"T UW","for":"F AO R","at":"AE T",
   "wins":"W IH N Z","winner":"W IH N ER","leads":"L IY D Z","lead":"L IY D","running":"R AH N IH NG","field":"F IY L D","neck":"N EH K","final":"F AY N AX L","stretch":"S T R EH CH","finishes":"F IH N IH SH IH Z","finish":"F IH N IH SH","did":"D IH D","not":"N AA T","across":"AX K R AO S","line":"L AY N","goose":"G UW S","wild":"W AY L D","appeared":"AX P IH R D","dodges":"D AA JH IH Z","bucks":"B AH K S","jockey":"JH AA K IY","oh":"OW","down":"D AW N","drifts":"D R IH F T S","surges":"S ER JH IH Z","forward":"F AO R W ER D","back":"B AE K","ahead":"AX HH EH D","stumbles":"S T AH M B AX L Z","rider":"R AY D ER","breaks":"B R EY K S","away":"AX W EY","first":"F ER S T","second":"S EH K AX N D","third":"TH ER D","fourth":"F AO R TH","fifth":"F IH F TH","sixth":"S IH K S TH","seventh":"S EH V AX N TH","eighth":"EY T TH","ninth":"N AY N TH","tenth":"T EH N TH","eleventh":"IH L EH V AX N TH","twelfth":"T W EH L F TH","thirteenth":"TH ER T IY N TH","fourteenth":"F AO R T IY N TH","fifteenth":"F IH F T IY N TH","sixteenth":"S IH K S T IY N TH",
@@ -684,13 +730,13 @@ function createClubVoice(){
  const bell=x=>{const q=1+x*x;return 1/(q*q)};
  function plan(text){
   const tokens=phonemes(text);let start=0;
-  for(let t of tokens){const v=V[t.p],c=C[t.p],dur=t.p==='PAUSE'?(t.end?t.d:.024):(v?v[3]*(t.stress>=.99?1.12:.94):c[1]);
+  for(let t of tokens){const v=V[t.p],c=C[t.p],dur=t.p==='PAUSE'?(t.end?t.d:.038):(v?v[3]*(t.stress>=.99?1.23:1.02):c[1]*1.04);
    t.n=Math.max(1,Math.round(rate*dur));t.at=start;start+=t.n;
   }return tokens
  }
  function render(text,kind='lead'){
   const tok=plan(text);if(!tok.length)return new Float32Array(1);
-  const len=tok.at(-1).at+tok.at(-1).n,tail=960,out=new Float32Array(len+tail),urgent=['start','goose','buck','finish'].includes(kind),basePitch=urgent?129:116;
+  const len=tok.at(-1).at+tok.at(-1).n,tail=960,out=new Float32Array(len+tail),urgent=['start','goose','buck','finish'].includes(kind),basePitch=urgent?119:109;
   const amp=new Float64Array(H+1),ampD=new Float64Array(H+1),ampTo=new Float64Array(H+1);
   const air=new Float64Array(B),airD=new Float64Array(B),airTo=new Float64Array(B);
   let pitch=basePitch,phase=0,phone=0;
@@ -701,16 +747,16 @@ function createClubVoice(){
   function voiceTarget(f0,F,W,weight,level){
    let energy=0;
    for(let h=1;h<=H;h++){
-    let f=h*f0,taper=smooth((6250-f)/850);
-    let a=taper*(.13/(1+f/350)+weight[0]*bell((f-F[0])/W[0])+weight[1]*bell((f-F[1])/W[1])+weight[2]*bell((f-F[2])/W[2])+weight[3]*bell((f-F[3])/W[3]))/Math.sqrt(1+f/2100);
+    let f=h*f0,taper=smooth((5200-f)/1200);
+    let a=taper*(.18/(1+f/480)+weight[0]*bell((f-F[0])/W[0])+weight[1]*bell((f-F[1])/W[1])+weight[2]*bell((f-F[2])/W[2])+weight[3]*bell((f-F[3])/W[3]))/Math.pow(1+f/1650,.74);
     ampTo[h]=a;energy+=a*a
    }
    let scale=level>0?level*Math.sqrt(2/Math.max(1e-10,energy)):0;
    for(let h=1;h<=H;h++)ampTo[h]*=scale
   }
-  function airTarget(center1,center2,width1,width2,level,mix=.38){
+  function airTarget(center1,center2,width1,width2,level,mix=.23){
    let energy=0;
-   for(let k=0;k<B;k++){let f=airFreq[k],a=(bell((f-center1)/width1)+mix*bell((f-center2)/width2))*smooth((6650-f)/550);airTo[k]=a;energy+=a*a}
+   for(let k=0;k<B;k++){let f=airFreq[k],a=(bell((f-center1)/width1)+mix*bell((f-center2)/width2))*smooth((5400-f)/1000);airTo[k]=a;energy+=a*a}
    let scale=level>0?level*Math.sqrt(2/Math.max(1e-10,energy)):0;
    for(let k=0;k<B;k++)airTo[k]*=scale
   }
@@ -718,36 +764,36 @@ function createClubVoice(){
    const count=Math.min(FRAME,out.length-pos),at=Math.min(len,pos+count*.5);
    while(phone<tok.length-1&&at>=tok[phone].at+tok[phone].n)phone++;
    const t=tok[phone],p=t.p,v=V[p],c=C[p],type=v?'vowel':c?.[0]||'pause',u=clamp01((at-t.at)/t.n),prev=neighboring(phone,-1,v||[440,1510,2500]),next=neighboring(phone,1,v||[440,1510,2500]);
-   let form=[440,1510,2500,3550],band=[100,145,175,260],weights=[1,.78,.52,.19],voice=0,breath=0,center1=3500,center2=5050,width1=900,width2=1250;
+   let form=[440,1510,2500,3550],band=[114,153,200,320],weights=[1,.70,.33,.075],voice=0,breath=0,center1=3500,center2=5050,width1=900,width2=1250;
    const seconds=at/rate,finish=tok[phone+1]?.end||tok[phone+2]?.end&&tok[phone+1]?.p==='PAUSE';
    // Pitch follows phrase contour and stressed syllables, not a repeated
    // hard reset at each phoneme. Vibrato is intentionally very small.
    const accent=v?(t.stress>=.99?1:.33)*Math.sin(Math.PI*u):0;
-   let f0=(basePitch*(1-.09*at/Math.max(1,len))+accent*(urgent?23:19)+2.1*Math.sin(seconds*6.2)+1.0*Math.sin(seconds*11.8))*(finish?1-.065*smooth(u):1);
-   f0=Math.max(101,Math.min(180,f0));
+   let f0=(basePitch*(1-.09*at/Math.max(1,len))+accent*(urgent?16:13)+1.6*Math.sin(seconds*6.2)+.65*Math.sin(seconds*11.8))*(finish?1-.065*smooth(u):1);
+   f0=Math.max(93,Math.min(158,f0));
    if(at>=len||type==='pause'){voice=0;breath=0}
    else if(v){
     const end=v[4]?V[v[4]]:v,dip=v[4]?smooth((u-.25)/.68):0,into=(1-smooth(u/.23))*.20,exit=(1-smooth((1-u)/.22))*.17;
     form=[0,1,2].map(k=>(v[k]*(1-dip)+end[k]*dip)*(1-into-exit)+prev[k]*into+next[k]*exit).concat(3550);
-    voice=(t.stress>=.99?.202:.169)*(.82+.18*Math.sin(Math.PI*u));band=[93,132,165,240];
+    voice=(t.stress>=.99?.202:.169)*(.82+.18*Math.sin(Math.PI*u));band=[111,146,192,290];
    }else if(type==='liquid'||type==='nasal'){
     form=[c[2],c[3],c[4],3450];
     const a=smooth((u-.42)/.58)*.28;for(let k=0;k<3;k++)form[k]=form[k]*(1-a)+next[k]*a;
     voice=type==='nasal'?.116:.146;
-    if(type==='nasal'){weights=[1,.36,.16,.04];band=[100,175,240,300]}else{weights=[1,.74,.46,.13];band=[95,140,185,260]}
+    if(type==='nasal'){weights=[1,.36,.16,.04];band=[100,175,240,300]}else{weights=[1,.67,.30,.06];band=[110,156,205,290]}
    }else if(type==='aspirate'){
     center1=next[1];center2=next[2];width1=650;width2=850;breath=.031*Math.sin(Math.PI*u);
    }else if(type.includes('fric')||type.includes('affricate')){
     const aff=type.includes('affricate'),voiced=type.startsWith('voiced'),release=aff?smooth((u-.31)/.23):smooth(u/.13),end=smooth((1-u)/.13);
     center1=c[2];center2=c[3];width1=p==='F'||p==='V'||p==='TH'||p==='DH'?1250:730;width2=1050;
     const sibilant=['S','Z','SH','ZH','CH','JH'].includes(p);
-    breath=(sibilant?.058:.036)*release*end*(voiced?.76:1);
+    breath=(sibilant?.043:.034)*release*end*(voiced?.76:1);
     if(voiced){form=[355,prev[1]*.55+next[1]*.45,2500,3450];weights=[1,.52,.28,.075];voice=(aff?.060:.083)*(.75+.25*Math.sin(Math.PI*u))}
    }else if(type.includes('stop')){
     const voiced=type.startsWith('voiced'),release=.40,du=(u-release)/.28;
     if(voiced){form=[260,prev[1]*.40+next[1]*.60,2400,3350];weights=[1,.36,.17,.05];voice=u<release?.052:.042}
     // Shaped burst rises and falls continuously. No impulse or white-noise pop.
-    if(du>0&&du<1){breath=(p==='T'||p==='D'?.062:p==='K'||p==='G'?.054:.043)*Math.sin(Math.PI*du)**1.2;center1=c[3];center2=c[4];width1=880;width2=1150}
+    if(du>0&&du<1){breath=(p==='T'||p==='D'?.047:p==='K'||p==='G'?.046:.038)*Math.sin(Math.PI*du)**1.2;center1=Math.min(3300,c[3]);center2=Math.min(4200,c[4]);width1=820;width2=1000}
     else if(u>=release+.28){breath=.013*(1-smooth((u-release-.28)/.32));center1=next[1];center2=next[2];width1=750;width2=950}
    }
    voiceTarget(f0,form,band,weights,voice);
@@ -774,14 +820,22 @@ function createClubVoice(){
   }
   // No nonlinear pulse distortion or hard clipping. Preserve consonant/vowel
   // balance and cap peak once for the entire utterance, with smooth endpoints.
+  // Smooth low-pass with a critically damped response, then compensate the
+  // intelligibility band with gentle formant emphasis above. No added noise,
+  // abrupt spectral gates, or clipping. The filter softens consonant spikes.
+  const a=1-Math.exp(-TAU*4400/rate);let lp1=0,lp2=0;
+  for(let i=0;i<out.length;i++){lp1+=a*(out[i]-lp1);lp2+=a*(lp1-lp2);out[i]=.84*lp2+.16*out[i]}
+  // Keep the defined silence at utterance end (the filter's natural tail is
+  // already effectively zero long before this point).
+  out.fill(0,Math.max(0,out.length-480));
   let peak=0,energy=0;
   for(let i=0;i<out.length;i++){const e=smooth(i/192)*smooth((out.length-1-i)/384);out[i]*=e;peak=Math.max(peak,Math.abs(out[i]));energy+=out[i]*out[i]}
-  const rms=Math.sqrt(energy/out.length),nominal=peak?Math.min(.174/Math.max(.00001,rms),1.5):0;
+  const rms=Math.sqrt(energy/out.length),nominal=peak?Math.min(.162/Math.max(.00001,rms),1.5):0;
   // Look-ahead peak envelope over 5 ms blocks. A boundary cannot exceed the
   // limit of either adjacent block. Slow release recovers loudness without
   // adding clipping distortion or sudden gain jumps.
   const block=120,blocks=Math.ceil(out.length/block),limits=new Float64Array(blocks),gains=new Float64Array(blocks+1);
-  for(let b=0;b<blocks;b++){let p=0;for(let i=b*block;i<Math.min(out.length,(b+1)*block);i++)p=Math.max(p,Math.abs(out[i])*nominal);limits[b]=Math.min(1,.70/Math.max(.00001,p))}
+  for(let b=0;b<blocks;b++){let p=0;for(let i=b*block;i<Math.min(out.length,(b+1)*block);i++)p=Math.max(p,Math.abs(out[i])*nominal);limits[b]=Math.min(1,.64/Math.max(.00001,p))}
   for(let b=0;b<=blocks;b++)gains[b]=Math.min(limits[Math.max(0,b-1)],limits[Math.min(blocks-1,b)]);
   for(let b=blocks-1;b>=0;b--)gains[b]=Math.min(gains[b],gains[b+1]+.09);
   for(let b=1;b<=blocks;b++)gains[b]=Math.min(gains[b],gains[b-1]+.035);
@@ -1137,7 +1191,7 @@ function breedCelebration(){
  }requestAnimationFrame(frame)
 }
 function onError(e){toast(e?.message||String(e),true)}
-const clubVoiceExplanation='Club Voice is a bespoke speech synthesizer made specifically for the Racing Club. It turns text into audible speech in real time, so the announcer can call your own custom Horsey names. Its own harmonic synthesis engine generates speech on the fly — no device voices, recordings, external speech engine or giant model. The same distinctive voice on every device.';
+const clubVoiceExplanation='Club Voice is a bespoke speech synthesizer made specifically for the Racing Club. It turns text into audible speech in real time, so the announcer can call your own custom Horsey names. Its own harmonic synthesis engine generates speech on the fly.';
 function openSettings(){
  stopCommentary();return openModal('Stable settings','<div class="stack"><h3>'+esc(me().name)+'</h3><label class="volume-label"><span class="between">Music <output id="musicVolumeValue">'+musicVolume+'%</output></span><input id="musicVolume" type="range" min="0" max="100" value="'+musicVolume+'"></label><label class="volume-label"><span class="between">Sound effects <output id="sfxVolumeValue">'+sfxVolume+'%</output></span><input id="sfxVolume" type="range" min="0" max="100" value="'+sfxVolume+'"></label><div class="volume-label voice-settings"><div class="between"><div class="voice-heading"><label for="clubVoiceVolume">Club Voice</label><button class="voice-help" data-act="voiceHelp" aria-label="About Club Voice">?</button></div><output id="clubVoiceVolumeValue">'+clubVoiceVolume+'%</output></div><input id="clubVoiceVolume" aria-label="Club Voice volume" type="range" min="0" max="100" value="'+clubVoiceVolume+'">'+btn('Club Voice: '+(commentaryOn?'On':'Off'),'commentaryToggle','','secondary')+'</div>'+btn('Show stable recovery key','showKey','','secondary')+'<div class="divider"></div>'+btn('Delete stable','deleteStable','','dangerbtn')+'</div>');
 }
@@ -1162,7 +1216,7 @@ document.addEventListener('click',async e=>{
  if(a==='practiceInspect'){horseCue('inspect','ui',.48);practice.inspected=true;return showTutorial(1)}
  if(a==='practiceEntry'){horseCue('gate','ui',.43);practice.entered=true;return showTutorial(2)}
 
- if(a==='practiceConfirm'){let n=Number($('#practiceBetAmount')?.value);if(!Number.isInteger(n)||n<1||n>40)return;practice.stake=n;practice.bet=true;sfx('cash');return showTutorial(4)}
+ if(a==='practiceConfirm'){let n=Number($('#practiceBetAmount')?.value);if(!Number.isInteger(n)||n<1||n>40)return;practice.stake=n;practice.mode=$('#practicePlaceBet')?.checked?'place':'win';practice.bet=true;sfx('cash');return showTutorial(4)}
  if(a==='practiceRace')return practiceRace();
  if(a==='raceCamera')return switchRaceCamera();
  if(a==='practiceResults'||a==='skipPracticeRace'){if(!raceSession?.practiceMode||!practice.bet)return;practice.finished=true;return showTutorial(6)}
@@ -1185,7 +1239,9 @@ document.addEventListener('click',async e=>{
 if(a==='sound'){soundOn=!soundOn;set('sound',soundOn);if(soundOn){unlockAudio();sfx('success')}else stopHorseAudio();b.textContent='Sound effects: '+(soundOn?'On':'Off');return}
  if(a==='copyKey'){try{await navigator.clipboard.writeText(token);toast('Stable recovery key copied.')}catch{let input=$('#recoveryKeyValue');if(input){input.focus();input.select();input.setSelectionRange(0,input.value.length);try{if(document.execCommand('copy')){toast('Stable recovery key copied.');return}}catch{}toast('Stable recovery key selected. Copy it to save it.')}}return}
  if(a==='deleteStable')return formModal('Delete stable','<p>This permanently deletes your Horseys, balance, race entries and auctions.</p><label>Type '+esc(me().name)+'<input id="confirmName" required autocomplete="off"></label>','deleteForm','Delete stable');
- if(a==='rank')return openModal('Club standings','<div class="stack">'+data.ranks.map((s,i)=>'<div class="listrow"><div class="row"><span class="gold" style="font:1.6rem Georgia;width:28px">'+(i+1)+'</span><div><b>'+esc(s.name)+'</b></div></div><span>'+s.wins+' wins · '+s.runs+' races</span></div>').join('')+'</div>');
+ if(a==='rank')return showStandings();
+ if(a==='rankTab')return showStandings(v);
+ if(a==='inspectRaceHorse')return inspectRaceHorse(v);
  if(a==='horse')return showHorse(horse(v));
  if(a==='rename')return formModal('Rename Horsey','<label>Name<div class="row"><input id="renameName" maxlength="32" required value="'+esc(horse(v).name)+'">'+btn('Generate','gen','renameName','secondary')+'</div></label><input type="hidden" id="renameId" value="'+esc(v)+'">','renameForm','Save name');
  if(a==='gen'){let x=document.getElementById(v);if(x)x.value=randomName();return}
@@ -1235,13 +1291,20 @@ document.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;l
  else if(f==='deleteForm'){if(await act('delete',{confirm:V('confirmName')},'Stable deleted.')){page='stable';render()}}
  else if(f==='renameForm'){await act('rename',{horse:V('renameId'),name:V('renameName')},'Horsey renamed.')}
  else if(f==='entryForm'){if(!V('entryHorse'))throw Error('Select a Horsey.');await act('entry',{horse:V('entryHorse'),t:Number(V('entryT'))},'Horsey entered.')}
- else if(f==='betForm'){let amount=Number(V('betAmount'));if(!Number.isSafeInteger(amount)||amount<1||amount>me().cash)throw Error('Choose a bet within your balance.');await act('bet',{horse:V('betHorse'),t:Number(V('betT')),amount},'Bet placed.')}
+ else if(f==='betForm'){let amount=Number(V('betAmount'));if(!Number.isSafeInteger(amount)||amount<1||amount>me().cash)throw Error('Choose a bet within your balance.');await act('bet',{horse:V('betHorse'),t:Number(V('betT')),amount,mode:$('#livePlaceBet')?.checked?'place':'win'},'Bet placed.')}
  else if(f==='breedForm'){if(!V('male')||!V('female'))throw Error('Select both parents.');await act('breed',{male:V('male'),female:V('female'),name:V('foalName')},'A new foal has arrived!')}
  else if(f==='listForm'){await act('list',{horse:V('listId'),start:Number(V('startPrice')),buy:Number(V('buyPrice'))},'Listing posted.')}
  else if(f==='auctionBidForm'){await act('bid',{id:V('auctionId'),amount:Number(V('auctionAmount'))},'Bid placed.')}
  else if(f==='noop')closeModal();
  }catch(err){onError(err)}});
-document.addEventListener('input',e=>{let t=e.target;if(['musicVolume','sfxVolume','clubVoiceVolume'].includes(t.id)){setVolume(t.id==='musicVolume'?'music':t.id==='clubVoiceVolume'?'voice':'sfx',t.value);$('#'+t.id+'Value').textContent=t.value+'%'}if(t.id==='betAmount')syncLiveBet();if(t.id==='practiceBetAmount'){let n=Number(t.value),valid=Number.isInteger(n)&&n>=1&&n<=40,ret=Math.floor(n*demo.odds),setAmount=(id,v)=>{$('#'+id).textContent=valid?v:'—'};updateBetSlider(t,40,n,valid);setAmount('practiceStakePreview',money(n));setAmount('practiceAfterStake',money(40-n));setAmount('practiceReturn',money(ret));setAmount('practiceProfit','+'+money(ret-n)+' profit');setAmount('practiceWinBalance',money(40-n+ret));setAmount('practiceLoseBalance',money(40-n));setAmount('practiceLoss','−'+money(n)+' loss');$('[data-act="practiceConfirm"]').disabled=!valid}});
+function syncPracticeBet(){
+ if(practice.bet)return;let el=$('#practiceBetAmount');if(!el)return;
+ let n=Number(el.value),valid=Number.isInteger(n)&&n>=1&&n<=40,mode=$('#practicePlaceBet')?.checked?'place':'win',ret=betReturn(n,demo.odds,mode);
+ if(valid){practice.stake=n;practice.mode=mode}
+ const write=(id,v)=>{let a=$('#'+id);if(a)a.textContent=valid?v:'—'};
+ updateBetSlider(el,40,n,valid);write('practiceStakePreview',money(n));write('practiceAfterStake',money(40-n));write('practiceReturn',money(ret));write('practiceProfit',betProfitText(ret-n));write('practiceWinBalance',money(40-n+ret)+' balance');write('practiceOdds',betMultiplier(demo.odds,mode));write('practiceCondition',betCondition(mode));let b=$('[data-act="practiceConfirm"]');if(b)b.disabled=!valid;
+}
+document.addEventListener('input',e=>{let t=e.target;if(['musicVolume','sfxVolume','clubVoiceVolume'].includes(t.id)){setVolume(t.id==='musicVolume'?'music':t.id==='clubVoiceVolume'?'voice':'sfx',t.value);$('#'+t.id+'Value').textContent=t.value+'%'}if(t.id==='betAmount'||t.id==='livePlaceBet')syncLiveBet();if(t.id==='practiceBetAmount'||t.id==='practicePlaceBet')syncPracticeBet()});
 
 document.addEventListener('change',e=>{if(e.target.id==='trainingHorse'){let h=horse(e.target.value),b=$('[data-act="trainPick"]');if(b)b.disabled=!h;return}if(e.target.id==='male'||e.target.id==='female'){let p=$('#'+e.target.id+'Preview'),h=horse(e.target.value);p.innerHTML=h?art(h,'portrait')+stats(h):'';paint()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal&&!training)closeModal();if(e.code==='Space'&&training?.k==='acceleration'&&!e.repeat&&$('#gateButton')&&!$('#gateButton').disabled){e.preventDefault();$('#gateButton').click()}});
