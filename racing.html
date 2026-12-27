@@ -248,10 +248,48 @@ body.screen-locked{overflow:hidden;overscroll-behavior:none}
 }
 @media(prefers-reduced-motion:reduce){.club-race-alert:before,.club-race-signal,.race-stipend{animation:none}}
 
+/* Compact, explicit stake/winnings receipts shared by the lesson and real betting. */
+.bet-receipt{display:grid;gap:9px;font-size:15px}
+.bet-receipt .between{gap:9px;align-items:center}
+.bet-receipt .between>*:last-child{flex-shrink:0;font-variant-numeric:tabular-nums}
+.bet-success-box{display:grid;gap:8px;background:#16382b;border:1px solid #406f50;border-radius:12px;padding:13px}
+.bet-success-box h3{font:700 17px system-ui,sans-serif;color:#e9ebd8;margin:0 0 3px}
+.bet-success-box small{color:#c3d3b4;font-size:12px;white-space:nowrap}
+.bet-return-row{border-top:1px solid #63735780;padding-top:9px;margin-top:2px}
+.bet-balance-final{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#10271e;border-radius:8px;padding:10px 12px;margin-top:3px}
+.bet-balance-final small{font-size:14px}.bet-balance-final strong{font:700 28px/1 Georgia,serif;color:#f7dda1}
+.bet-tip{font-size:14px;line-height:1.32}
+.tutorial-stake-example{display:grid;gap:8px}
+.tutorial-stake-example .between{gap:8px}
+.tutorial-stake-example .between>*:last-child{flex-shrink:0;font-variant-numeric:tabular-nums}
+.tutorial-stake-example .bet-success-box{margin-top:3px}
+.tutorial-bet-horse{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid #81724888;border-radius:10px;background:#183329}
+.tutorial-bet-horse .miniart{width:56px;height:44px;flex-shrink:0}
+.tutorial-bet-horse div{min-width:0;flex:1}.tutorial-bet-horse small{display:block;color:#b9c5af}
+.tutorial-bet-horse>.gold{flex:0 0 auto}
+.shart-intro{text-align:center;padding:8px 0 11px;border-bottom:1px solid #a892624d;margin-bottom:12px}
+.shart-intro h3{font-size:18px;line-height:1.25;margin:0 0 8px}
+.power-simple .power-sequence{margin:7px 0}
+.power-simple .power-sequence small{white-space:normal;font-size:12px}
+.power-simple .power-sequence strong{font-variant-numeric:tabular-nums}
+.power-example{display:grid;gap:7px}
+.power-example .between>span{line-height:1.22}
+.power-example .between>b{white-space:nowrap}
+.power-example small{font-size:12px}
+@media(max-width:430px){
+ .bet-success-box{padding:10px;gap:7px}
+ .bet-receipt{font-size:14px}
+ .bet-success-box h3{font-size:16px}
+ .bet-success-box small{font-size:11px}
+ .bet-balance-final strong{font-size:26px}
+ .tutorial-bet-horse{padding:9px}
+ .shart-intro h3{font-size:17px}
+}
+
 </style></head><body><div id="app"><div class="loading"><div class="stack"><div class="crest">♞</div><h2>International Aristocrats Horsey Racing Club</h2><span class="loader"></span></div></div></div><div id="layer"></div><div id="toast"></div>
 <script>
 'use strict';
-const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.19';
+const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.20';
 const $=s=>document.querySelector(s),app=$('#app'),layer=$('#layer'),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=n=>'$'+Number(n).toLocaleString(),clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),DAY=864e5,HOUR=36e5,LIVE=60000;
 const deviceZone=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Tokyo'}catch{return 'Asia/Tokyo'}})();
 function get(k,def){try{return JSON.parse(localStorage.getItem('rc-'+k))??def}catch{return def}}
@@ -529,7 +567,7 @@ function showRaceStipend(j){
  if(j?.stipend?.amount!==50||!j.replay?.live)return;
  const stage=$('#raceStage');if(!stage)return;
  const item=document.createElement('div');item.className='race-stipend';item.setAttribute('role','status');
- item.innerHTML='<span>SHART • Horsey Enthusiast stipend</span><strong>+$50</strong>';
+ item.innerHTML='<span>Society of Horsey Aristocrats &amp; Racing Trainers</span><span>SHART · Horsey Enthusiast stipend</span><strong>+$50</strong>';
  stage.appendChild(item);setTimeout(()=>item.remove(),6000);
 }
 function resetPreRace(){
@@ -716,8 +754,21 @@ function betSlider(id,balance,amount,disabled=false){
 function updateBetSlider(el,balance,n,valid){
  if(!el)return;let max=Math.max(1,balance),fill=max>1?(n-1)/(max-1)*100:100;el.style?.setProperty('--bet-fill',clamp(Number.isFinite(fill)?fill:0,0,100)+'%');el.setAttribute?.('aria-valuetext',valid?money(n):money(0));let display=$('#'+el.id+'Display'),end=$('#'+el.id+'Max');if(display)display.textContent=valid?money(n):'—';if(end)end.textContent=money(balance)
 }
-const betReturn=(n,odds,mode='win')=>{let cents=Math.round(odds*100);return mode==='place'?n+Math.floor(n*(cents-100)/400):Math.floor(n*cents/100)};
-const betMultiplier=(odds,mode='win')=>mode==='place'?Number((1+(odds-1)/4).toFixed(4)).toString():Number(odds).toFixed(2);
+// All odds multiply the winnings; a successful bet returns the stake too.
+const betReturn=(n,odds,mode='win')=>n+Math.floor(n*Math.round(odds*100)/(mode==='place'?400:100));
+const betMultiplier=(odds,mode='win')=>mode==='place'?Number((odds/4).toFixed(4)).toString():Number(odds).toFixed(2);
+function betReceipt(scope,balance,n,odds,mode){
+ const ret=betReturn(n,odds,mode),profit=ret-n;
+ return '<div class="bet-receipt"><div class="between"><span>Balance after placing bet</span><b id="'+scope+'AfterStake">'+money(balance-n)+'</b></div><div class="bet-success-box"><h3 id="'+scope+'Condition">'+betCondition(mode)+'</h3><div class="between"><span>Stake returned</span><b id="'+scope+'StakePreview">'+money(n)+'</b></div><div class="between"><span>Winnings <small id="'+scope+'ProfitFormula">('+money(n)+' × '+betMultiplier(odds,mode)+')</small></span><b id="'+scope+'Profit" class="pos">+'+money(profit)+'</b></div><div class="between bet-return-row"><b>Total paid back</b><strong id="'+scope+'Return" class="gold">'+money(ret)+'</strong></div><div class="bet-balance-final"><small>New balance</small><strong id="'+scope+'WinBalance">'+money(balance-n+ret)+'</strong></div></div></div>';
+}
+function syncBetReceipt(scope,balance,n,odds,mode,valid){
+ const ret=valid?betReturn(n,odds,mode):0;
+ const write=(id,v)=>{const e=$('#'+scope+id);if(e)e.textContent=valid?v:'–'};
+ write('AfterStake',money(balance-n));write('Condition',betCondition(mode));
+ write('StakePreview',money(n));write('ProfitFormula','('+money(n)+' × '+betMultiplier(odds,mode)+')');
+ write('Profit','+'+money(ret-n));write('Return',money(ret));write('WinBalance',money(balance-n+ret));
+}
+
 const betProfitText=n=>n>0?'+'+money(n)+' profit':n===0?'No profit': '−'+money(-n)+' net loss';
 const betCondition=mode=>mode==='place'?'If it finishes 1st–3rd':'If it wins';
 const raceBets=r=>Array.isArray(r?.bets)?r.bets:(r?.bet?[r.bet]:[]);
@@ -738,16 +789,16 @@ function syncLiveBet(){
  el.max=String(Math.max(1,balance));let n=clamp(Number(el.value)||1,1,Math.max(1,balance));el.value=String(n);
  let valid=Number.isSafeInteger(n)&&balance>=n&&!!h&&!hasBetType(bets,mode)&&(!r.entry||r.entry===h.id);el.disabled=!valid;
  let buttons=$('#liveBetTypes');if(buttons){let html=betTypeButtons('live',mode,bets,!h||!balance||!!r.entry&&r.entry!==h.id);if(buttons.innerHTML!==html)buttons.innerHTML=html}
- let ret=valid?betReturn(n,h.odds,mode):0;updateBetSlider(el,balance,n,valid);
+ updateBetSlider(el,balance,n,valid);
  const write=(id,t)=>{let a=$('#'+id);if(a)a.textContent=t};
  write('liveBetOdds',h?h.odds.toFixed(2)+'× win odds':'—');write('liveBetBalance',money(balance));
- write('liveBetAfterStake',valid?money(balance-n):'—');write('liveBetReturn',valid?money(ret):'—');write('liveBetReturnLabel',mode==='place'?'Return if it finishes 1st–3rd':'Return if it wins');write('liveBetProfit',valid?betProfitText(ret-n):'—');write('liveBetFinal',valid?money(balance-n+ret)+' balance':'—');write('liveBetNetLabel',betCondition(mode));
+ syncBetReceipt('liveBet',balance,n,h?.odds||0,mode,valid);
  let submit=$('#betForm button[type="submit"],#betForm button.primary');if(submit)submit.disabled=!valid;
 }
 function liveBet(r,h){
  let balance=Math.max(0,Math.floor(me()?.cash||0)),bets=raceBets(r),mode=availableBetMode(bets);if(!balance||!h||!r||!mode||r.entry&&r.entry!==h.id)return;
- let n=Math.min(20,balance),ret=betReturn(n,h.odds,mode);
- formModal('Bet on '+h.name,'<div id="liveBetTypes">'+betTypeButtons('live',mode,bets)+'</div><input id="liveBetMode" type="hidden" value="'+mode+'"><div class="between">'+art(h,'miniart')+'<span class="gold" id="liveBetOdds">'+h.odds.toFixed(2)+'× win odds</span></div><div class="between"><span>Available balance</span><b id="liveBetBalance">'+money(balance)+'</b></div>'+betSlider('betAmount',balance,n)+'<div class="practice-card bet-lesson"><div class="between"><span>Balance after placing bet</span><b id="liveBetAfterStake">'+money(balance-n)+'</b></div><div class="between"><span id="liveBetReturnLabel">'+(mode==='place'?'Return if it finishes 1st–3rd':'Return if it wins')+'</span><b class="gold" id="liveBetReturn">'+money(ret)+'</b></div><div class="bet-outcome win"><b id="liveBetNetLabel">'+betCondition(mode)+'</b><strong id="liveBetFinal">'+money(balance-n+ret)+' balance</strong><small id="liveBetProfit" class="pos">'+betProfitText(ret-n)+'</small></div></div><input id="betHorse" type="hidden" value="'+esc(h.id)+'"><input id="betT" type="hidden" value="'+r.t+'">','betForm','Place bet');
+ let n=Math.min(20,balance);
+ formModal('Bet on '+h.name,'<div id="liveBetTypes">'+betTypeButtons('live',mode,bets)+'</div><input id="liveBetMode" type="hidden" value="'+mode+'"><div class="between">'+art(h,'miniart')+'<span class="gold" id="liveBetOdds">'+h.odds.toFixed(2)+'× win odds</span></div><div class="between"><span>Available balance</span><b id="liveBetBalance">'+money(balance)+'</b></div>'+betSlider('betAmount',balance,n)+'<div class="practice-card bet-lesson">'+betReceipt('liveBet',balance,n,h.odds,mode)+'</div><input id="betHorse" type="hidden" value="'+esc(h.id)+'"><input id="betT" type="hidden" value="'+r.t+'">','betForm','Place bet');
 }
 function inspectRaceHorse(id){
  let r=data.next.find(x=>x.t===raceT),h=r?.entries.find(x=>x.id===id);if(!h)return;
@@ -847,7 +898,7 @@ const demo=practiceHorses[0],practiceStock=[
  {id:'better',name:'Velvet Comet',coat:'grey',sex:'Female',stats:{speed:62,acceleration:60,stamina:61,temperament:61},price:360}
 ];
 const tutorialTitles=['Start your stable','Inspect a Horsey','Enter a race','How betting works','Place a bet','Watch the race','Collect your winnings','Horsey Supply Store','Training power','Practice training','Breeding','Auction House','Horsey retirement','Daily upkeep'];
-const freshPractice=()=>({inspected:false,entered:false,stake:10,mode:'win',bets:[],bet:false,finished:false,bought:null,trained:false,drills:{},powerTrial:0,powerRank:'A',powerFlow:false,male:false,female:false,bred:false,auction:null,retired:false});
+const freshPractice=()=>({inspected:false,entered:false,stake:5,mode:'win',bets:[],bet:false,finished:false,bought:null,trained:false,drills:{},powerTrial:0,powerRank:'A',powerFlow:false,male:false,female:false,bred:false,auction:null,retired:false});
 let practice=freshPractice();
 const practiceBets=()=>practice.bets?.length?practice.bets:practice.bet?[{mode:practice.mode,amount:practice.stake,odds:demo.odds}]:[];
 const practiceStakeTotal=()=>practiceBets().reduce((a,b)=>a+b.amount,0);
@@ -860,22 +911,19 @@ function showTutorial(i=0,reset=false){if(reset)practice=freshPractice();if(race
  if(n===0)body='<div class="tutorial-picture" data-intro-art="estate"></div><h3>Build a winning stable</h3><p>Everyone plays in the same online Racing Club. Race and bet against real players, compete in the standings, and buy and sell Horseys through the Auction House. Win races to earn money and build your stable.</p><div class="tutorial-metrics"><div><strong>1</strong><span>Starter Horsey</span></div><div><strong>$40</strong><span>Starting funds</span></div><div><strong>4</strong><span>Daily races</span></div></div>';
  if(n===1){body='<p>Select Thunder Biscuit to inspect its abilities.</p><button class="tutorial-horse '+(!practice.inspected?'practice-highlight':'')+'" data-act="practiceInspect">'+art(demo,'miniart')+'<div><b>Thunder Biscuit</b><small>Male</small></div><span>›</span></button>'+(practice.inspected?'<div class="practice-card">'+stats(demo)+'<p class="guide-caption">Temperament affects how reliably a Horsey behaves during a race. A low score can cause it to panic, drift wide or buck off its jockey.</p></div>':'<div class="tutorial-picture" data-intro-art="estate"></div>');can=practice.inspected}
  if(n===2){body='<p>Enter one Horsey in any scheduled race within the next 24 hours. Empty positions are filled by computers.</p><div class="practice-card"><div class="between"><b>Next practice race</b>'+tag(practice.entered?'Entered':'Open',practice.entered?'good':'')+'</div><div class="row">'+art(demo,'miniart')+'<b>Thunder Biscuit</b></div>'+btn(practice.entered?'Entered ✓':'Enter Horsey','practiceEntry','','primary guide-action '+(!practice.entered?'practice-highlight':''),practice.entered)+'</div>';can=practice.entered}
- if(n===3){body='<p>Choose a Horsey to back before the race. Your <b>stake</b> is the money you put down. The odds tell you what you will get back if it wins.</p><div class="practice-card bet-lesson"><div class="between"><b>Example: bet $10</b><span class="gold">Starting balance $40</span></div><div class="bet-formula"><div><small>Stake</small><strong>$10</strong></div><b>×</b><div><small>Odds</small><strong>4.00</strong></div><b>=</b><div><small>Total return</small><strong class="gold">$40</strong></div></div><div class="bet-outcomes"><div class="bet-outcome win"><b>If it wins</b><span>$40 − $10 + $40</span><strong>$70 balance</strong><small>+$30 profit</small></div><div class="bet-outcome lose"><b>If it loses</b><span>$40 − $10 + $0</span><strong>$30 balance</strong><small>−$10 loss</small></div></div><p>The $40 return includes your original $10. You make $30, not $40.</p></div><div class="practice-card bet-odds-compare"><b>How the odds change your return</b><div class="bet-comparison"><div><small>3.20× odds</small><strong>$32 return</strong><span class="pos">+$22 profit</span></div><div><small>5.60× odds</small><strong>$56 return</strong><span class="pos">+$46 profit</span></div></div><p>Same $10 stake. Higher odds pay more if you win, but usually mean a less likely winner.</p></div><div class="practice-card bet-lesson"><b>I’m not too confident in this Horsey</b><p>Finish anywhere in the top three and get your stake back, plus a quarter of the normal winning profit.</p><div class="bet-formula"><div><small>Stake</small><strong>$10</strong></div><b>+</b><div><small>¼ of $8 profit</small><strong>$2</strong></div><b>=</b><div><small>Total return</small><strong class="gold">$12</strong></div></div><p>Example: at 1.80× odds, a normal $10 winning bet returns $18. This option returns $12 if the Horsey finishes first, second or third. Check Horsey stats to look for good odds.</p></div><p><b>Entered a Horsey?</b> Bet only on your own. Otherwise, you can bet on any entrant. You may place one bet of each type per race.</p>'}
-
- if(n===4){let bets=practiceBets(),balance=40-practiceStakeTotal(),mode=hasBetType(bets,practice.mode)?availableBetMode(bets)||practice.mode:practice.mode;practice.mode=mode;let n=clamp(practice.stake,1,Math.max(1,balance)),odds=demo.odds,ret=betReturn(n,odds,mode),locked=!balance||!availableBetMode(bets)||practice.finished;body='<p>Thunder Biscuit is entered, so it is the only Horsey you can bet on. Choose a bet type and stake. You can place one of each type.</p><div id="practiceBetTypes">'+betTypeButtons('practice',mode,bets,locked)+'</div><div class="between"><b>Race card</b><span class="gold">Balance '+money(balance)+'</span></div><div class="practice-card betting-compact">'+practiceHorses.map((h,i)=>'<div class="practice-row"><div class="row">'+art(h,'miniart')+'<div><b>'+h.name+'</b><small style="display:block">'+(i===0?'Your Horsey':'Computer')+' · '+h.odds.toFixed(2)+'×</small></div></div>'+tag(i===0?'Eligible':'Unavailable',i===0?'good':'')+'</div>').join('')+'</div>'+bets.map(b=>'<div class="between practice-card"><span>'+modeLabel(b.mode)+' · '+money(b.amount)+'</span>'+tag('Placed','good')+'</div>').join('')+(locked?'':'<div class="practice-card bet-lesson">'+betSlider('practiceBetAmount',balance,n)+'<div class="between"><span>Balance after placing bet</span><b id="practiceAfterStake">'+money(balance-n)+'</b></div><div class="bet-formula"><div><small>Your stake</small><strong id="practiceStakePreview">'+money(n)+'</strong></div><b>×</b><div><small>Return multiplier</small><strong id="practiceOdds">'+betMultiplier(odds,mode)+'</strong></div><b>=</b><div><small>Total return</small><strong id="practiceReturn" class="gold">'+money(ret)+'</strong></div></div><div class="bet-outcomes"><div class="bet-outcome win"><b id="practiceCondition">'+betCondition(mode)+'</b><strong id="practiceWinBalance">'+money(balance-n+ret)+' balance</strong><small id="practiceProfit">'+betProfitText(ret-n)+'</small></div></div><p class="guide-caption">Balances above are from betting alone. Race prizes are paid separately.</p>'+btn('Place bet','practiceConfirm','','primary guide-action practice-highlight')+'</div>');can=bets.length>0}
-
+ if(n===3){body='<h3>Win money and get your stake back</h3><p>Your <b>stake</b> is the amount you bet. At 4× odds, a winning $5 bet earns $20 <b>plus your $5 stake back.</b></p><div class="practice-card tutorial-stake-example"><div class="between"><b>Example: $5 bet at 4×</b><b class="gold">$40 to start</b></div>'+betReceipt('example',40,5,4,'win')+'<p class="bet-tip">If the Horsey loses, you lose only your $5 stake. Your balance is $35.</p></div><div class="practice-card"><h3>I’m not too confident in this Horsey</h3><p>Win if your Horsey finishes 1st, 2nd or 3rd. Get your stake back and <b>one-quarter of the normal winnings.</b></p><div class="between"><span>$5 bet at 4×</span><b>$5 stake + $5 winnings</b></div><div class="between bet-subtotal"><b>Paid back</b><b class="gold">$10</b></div><p class="bet-tip">With $40 to start, a successful bet leaves you with $45 instead of $60.</p></div><p>One bet of each type per race. If your Horsey is racing, you may only bet on your own Horsey. Otherwise, bet on any entrant.</p><p>Higher odds offer bigger winnings. Check Horsey stats for good bets.</p>'}
+ if(n===4){let bets=practiceBets(),balance=40-practiceStakeTotal(),mode=hasBetType(bets,practice.mode)?availableBetMode(bets)||practice.mode:practice.mode;practice.mode=mode;let n=clamp(practice.stake,1,Math.max(1,balance)),odds=demo.odds,locked=!balance||!availableBetMode(bets)||practice.finished;body='<p>Bet on Thunder Biscuit, your entrant. Choose a bet type and move the slider. You can place one of each type.</p><div id="practiceBetTypes">'+betTypeButtons('practice',mode,bets,locked)+'</div><div class="tutorial-bet-horse">'+art(demo,'miniart')+'<div><b>Thunder Biscuit</b><small>Your Horsey</small></div><b class="gold">'+odds.toFixed(2)+'× odds</b></div><div class="between"><span>Available balance</span><b class="gold">'+money(balance)+'</b></div>'+bets.map(b=>'<div class="between practice-card"><span>'+modeLabel(b.mode)+' · '+money(b.amount)+'</span>'+tag('Placed','good')+'</div>').join('')+(locked?'':'<div class="practice-card bet-lesson">'+betSlider('practiceBetAmount',balance,n)+betReceipt('practice',balance,n,odds,mode)+btn('Place bet','practiceConfirm','','primary guide-action practice-highlight')+'</div>');can=bets.length>0}
  if(n===5){body='<div class="tutorial-picture" data-intro-art="introGate"></div><h3>Hear Club Voice in action</h3><p>Club Voice is the bespoke speech engine. It synthesizes live commentary and even your custom Horsey names right inside the game.</p><p>Watch the race and see how your bet pays out.</p>'+btn('Watch practice race','practiceRace','','primary guide-action practice-highlight');can=false}
- if(n===6){let bets=practiceBets(),n=practiceStakeTotal(),ret=practiceReturnTotal(),profit=ret-n;body='<div class="practice-win"><small>1st place</small><h2>Thunder Biscuit</h2><strong>+$400</strong></div><div class="practice-card bet-lesson"><div class="between"><span>Starting funds</span><b>$40</b></div><div class="between"><span>Stakes paid before the race</span><b>−'+money(n)+'</b></div>'+bets.map(b=>'<div class="between"><span>'+modeLabel(b.mode)+' ('+money(b.amount)+' × '+betMultiplier(b.odds,b.mode)+')</span><b class="pos">+'+money(betReturn(b.amount,b.odds,b.mode))+'</b></div>').join('')+'<div class="between bet-subtotal"><span>Balance after betting</span><b>'+money(40-n+ret)+'</b></div><div class="between"><span>First-place race prize</span><b class="pos">+$400</b></div><div class="divider"></div><div class="between"><b>Final balance</b><b class="gold">'+money(40+profit+400)+'</b></div></div><p>Your bets returned <b class="pos">'+money(ret)+'</b> ('+betProfitText(profit)+'), plus the $400 prize for winning the race.</p><div class="practice-card"><div class="between"><b>Horsey Enthusiast stipend</b><strong class="gold">+$50</strong></div><p>Watch a scheduled race live to earn $50, even when none of your Horseys is racing. SHART gives this stipend to keep the world of Horsey racing alive in our ever-changing world of instant gratification, TikTok dances, and societal collapse.</p></div><p>You can replay a missed race only if your Horsey entered.</p>'}
+ if(n===6){let bets=practiceBets(),stake=practiceStakeTotal(),ret=practiceReturnTotal(),profit=ret-stake;body='<div class="practice-win"><small>1st place</small><h2>Thunder Biscuit</h2><strong>+$400</strong></div><div class="practice-card bet-lesson"><div class="between"><span>Starting balance</span><b>$40</b></div><div class="between"><span>Stakes placed</span><b>−'+money(stake)+'</b></div><div class="between"><span>Stakes returned</span><b class="pos">+'+money(stake)+'</b></div>'+bets.map(b=>'<div class="between"><span>'+modeLabel(b.mode)+' winnings</span><b class="pos">+'+money(betReturn(b.amount,b.odds,b.mode)-b.amount)+'</b></div>').join('')+'<div class="between bet-subtotal"><b>Balance after betting</b><b class="gold">'+money(40+profit)+'</b></div><div class="between"><span>First-place race prize</span><b class="pos">+$400</b></div><div class="divider"></div><div class="between"><b>Final balance</b><b class="gold">'+money(40+profit+400)+'</b></div></div><p>You got your stakes back, earned '+money(profit)+' in betting winnings, and won the $400 race prize.</p><div class="practice-card"><div class="shart-intro"><h3>Society of Horsey Aristocrats &amp; Racing Trainers</h3><strong class="shart-reveal">SHART</strong></div><div class="between"><b>Horsey Enthusiast stipend</b><strong class="gold">+$50</strong></div><p>Watch any scheduled race live to receive $50. SHART gives out this stipend to keep the world of Horsey racing alive in our ever-changing world of instant gratification, TikTok dances, and societal collapse.</p></div><p>You can replay a missed race only if your Horsey entered.</p>'}
  if(n===7){body='<p>Supply Horseys have modest starting stats. New stock arrives after every race.</p><div class="practice-store">'+practiceStock.map(h=>'<div class="practice-offer">'+art(h,'miniart')+'<div><b>'+h.name+'</b><small>Average stat '+Math.round(Object.values(h.stats).reduce((a,b)=>a+b,0)/4)+'</small><b class="gold">'+money(h.price)+'</b></div>'+btn(practice.bought?.id===h.id?'Bought ✓':'Buy','practiceShop',h.id,'primary tiny',!!practice.bought)+'</div>').join('')+'</div><div class="between"><span>Practice balance</span><b class="gold">'+money(practiceMoney())+'</b></div>';can=!!practice.bought}
 
 
  if(n===8){
-  let p=[5,3,1][Math.min(practice.powerTrial,2)];
   if(practice.powerTrial<3){
-   body='<h3>Training power is how much your training improves a Horsey.</h3><p>All Horseys and all four trainings share one daily power pool. Start a session to spend its power.</p><div class="power-sequence">'+[5,3,1].map((v,j)=>'<div class="'+(practice.powerTrial===j?'selected':practice.powerTrial>j?'spent':'')+'"><small>'+['First','Second','Later'][j]+'</small><strong>'+v+'</strong></div>').join('')+'</div><div class="power-demo"><div class="power-orb">'+p+'</div><div><b>Next training: '+p+' power</b><p>'+(['Your biggest boost today','Your second-biggest boost','Every remaining training today'][practice.powerTrial])+'</p></div></div><div class="practice-card"><div class="between"><span>Speed 55 · A rank example</span><b class="gold">≈ '+(55+p)+'</b></div><div class="between"><span>Speed 89 · same power</span><b>89 <small>(progress saved)</small></b></div><p>The higher a stat, the more power it takes to improve. Even without a visible increase, progress carries over.</p>'+btn('Use '+p+' power','practicePower','','primary practice-highlight')+'</div>';can=false;
+   body='<div class="power-simple"><h3>More training power means faster improvement.</h3><p>Every day, your first two training sessions are especially effective.</p><div class="power-sequence"><div class="selected"><small>1st training</small><strong>5</strong></div><div><small>2nd training</small><strong>3</strong></div><div><small>Every training after that</small><strong>1</strong></div></div><p>These numbers apply to your whole stable. Your first training uses 5 power, no matter which Horsey or stat you choose.</p><div class="practice-card power-example"><b>What does 5 power do?</b><div class="between"><span>Speed 55</span><b class="gold">Around +5</b></div><div class="between"><span>Speed 89</span><b>Small progress</b></div><p>High stats take longer to improve. Even if the number stays the same, progress can build toward the next point.</p></div>'+btn('See how your score matters','practicePower','','primary practice-highlight')+'</div>';can=false;
   }else{
    const ranks=[['S','95–100',1.2],['A','85–94',1],['B','70–84',.82],['C','55–69',.6],['D','40–54',.35],['F','0–39',0]],r=ranks.find(x=>x[0]===practice.powerRank)||ranks[1],flow=practice.powerFlow&&r[2]>=.6,effective=5*r[2]*(flow?2:1);
-   body='<h3>Your score multiplies your training power.</h3><p>Choose a rank to see how a first session with 5 power changes. Better scores mean more power and faster improvement.</p><div class="rank-demo">'+ranks.map(x=>'<button class="rank-choice '+(practice.powerRank===x[0]?'selected':'')+'" data-act="practiceRank" data-val="'+x[0]+'"><b>'+x[0]+'</b><small>'+x[1]+'</small><strong>×'+x[2]+'</strong></button>').join('')+'</div><div class="training-equation"><div><small>Base</small><b>5</b></div><span>×</span><div><small>'+r[0]+' rank</small><b>'+r[2]+'</b></div>'+(flow?'<span>×</span><div><small>Flow</small><b>2</b></div>':'')+'<span>=</span><div class="result"><small>Power used</small><b>'+fmtPower(effective)+'</b></div></div><div class="practice-card"><b>HORSEY FLOW STATE</b><p>Rank C or better has a 15% chance of doubling your final training power.</p>'+btn(flow?'Flow State active ×2':'Try Flow State ×2','practiceFlow','','secondary',r[2]<.6)+'</div>';can=true;
+   body='<h3>Better scores give you more power.</h3><p>Each training earns a score out of 100 and a rank. Tap a rank to see how it changes your first training of the day (5 power).</p><div class="rank-demo">'+ranks.map(x=>'<button class="rank-choice '+(practice.powerRank===x[0]?'selected':'')+'" data-act="practiceRank" data-val="'+x[0]+'"><b>'+x[0]+'</b><small>'+x[1]+'</small><strong>×'+x[2]+'</strong></button>').join('')+'</div><div class="training-equation"><div><small>Starting power</small><b>5</b></div><span>×</span><div><small>'+r[0]+' rank</small><b>'+r[2]+'</b></div>'+(flow?'<span>×</span><div><small>Flow State</small><b>2</b></div>':'')+'<span>=</span><div class="result"><small>Final power</small><b>'+fmtPower(effective)+'</b></div></div><div class="practice-card"><b>HORSEY FLOW STATE</b><p>Score 55 or higher (C rank or better) for a 15% chance to double the power you earn.</p>'+btn(flow?'Flow State active ×2':'Try Flow State ×2','practiceFlow','','secondary',r[2]<.6)+'</div>';can=true;
   }
  }
  if(n===9){body='<p>Try any training using its real controls, or continue. Your real sessions last one minute. Aim for a high score and earn a rank from F to S.</p><div class="tutorial-drills">'+attrs.map(k=>'<button class="training-card tutorial-drill" data-act="practiceDrill" data-val="'+k+'"><div><b>'+labels[k]+'</b><p>'+drills[k]+'</p></div><span class="gold">'+(practice.drills[k]===undefined?'Try →':practice.drills[k]+' / 100 ✓')+'</span></button>').join('')+'</div>';can=true}
@@ -1584,7 +1632,7 @@ document.addEventListener('click',async e=>{
  if(a==='raceCamera')return switchRaceCamera();
  if(a==='practiceResults'||a==='skipPracticeRace'){if(!raceSession?.practiceMode||!practice.bet)return;practice.finished=true;return showTutorial(6)}
  if(a==='practiceShop'){practice.bought=practiceStock.find(h=>h.id===v);sfx('cash');horseCue('welcome','ui',.52);return showTutorial(7)}
- if(a==='practicePower'){practice.powerTrial=Math.min(3,practice.powerTrial+1);sfx('success');return showTutorial(8)}
+ if(a==='practicePower'){practice.powerTrial=3;sfx('success');return showTutorial(8)}
  if(a==='practiceRank'){practice.powerRank=v;practice.powerFlow=false;return showTutorial(8)}
  if(a==='practiceFlow'){practice.powerFlow=!practice.powerFlow;return showTutorial(8)}
  if(a==='practiceDrill'){return beginPracticeDrill(v)}
@@ -1633,7 +1681,7 @@ if(a==='sound'){soundOn=!soundOn;set('sound',soundOn);if(soundOn){unlockAudio();
  if(a==='pace'&&training?.k==='stamina'){training.pace=clamp(Number(v),0,2);document.querySelectorAll('[data-act="pace"]').forEach(x=>{let selected=Number(x.dataset.val)===training.pace;x.classList.toggle('primary',selected);x.classList.toggle('secondary',!selected)});return}
  if(a==='cancelTrain'){if(training?.practice){training=null;closeModal();returnMenuMusic();return showTutorial(9)}if(confirm('Cancel this session? Its training power will be spent.')){let j=await request('trainCancel',{id:training?.id});if(j){training=null;closeModal();returnMenuMusic();render()}}return}
  if(a==='retryTrain')return finishTraining();
- if(a==='shelter'){let h=horse(v),amount=Math.min(100,10+h.runs*3);return confirmModal('SHART','Sell '+esc(h.name)+' for '+money(amount)+'? Your Horsey will leave your stable.','doShelter',v,'Sell to SHART')}
+ if(a==='shelter'){let h=horse(v),amount=Math.min(100,10+h.runs*3);return confirmModal('Society of Horsey Aristocrats & Racing Trainers (SHART)','Sell '+esc(h.name)+' for '+money(amount)+'? Your Horsey will leave your stable.','doShelter',v,'Sell to SHART')}
  if(a==='doShelter')return act('shelter',{horse:v},'Horsey joined SHART.');
  if(a==='supplyBuy'){let h=data.supply.items.find(h=>h.id===v);if(!h)return;return confirmModal('Buy Horsey','Buy '+esc(h.name)+' for '+money(h.price??data.cost.supply)+'?','doSupplyBuy',v,'Buy Horsey')}
  if(a==='doSupplyBuy')return act('supplyBuy',{id:v},'Horsey purchased.');
@@ -1663,11 +1711,11 @@ document.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;l
  }catch(err){onError(err)}});
 function syncPracticeBet(){
  if(practice.finished)return;let el=$('#practiceBetAmount');if(!el)return;
- let balance=40-practiceStakeTotal(),mode=practice.mode,bets=practiceBets(),n=Number(el.value),valid=Number.isInteger(n)&&n>=1&&n<=balance&&!hasBetType(bets,mode),ret=betReturn(n,demo.odds,mode);
+ let balance=40-practiceStakeTotal(),mode=practice.mode,bets=practiceBets(),n=Number(el.value),valid=Number.isInteger(n)&&n>=1&&n<=balance&&!hasBetType(bets,mode);
  if(valid)practice.stake=n;
  let buttons=$('#practiceBetTypes');if(buttons){let html=betTypeButtons('practice',mode,bets,!balance);if(buttons.innerHTML!==html)buttons.innerHTML=html}
- const write=(id,v)=>{let a=$('#'+id);if(a)a.textContent=valid?v:'—'};
- updateBetSlider(el,balance,n,valid);write('practiceStakePreview',money(n));write('practiceAfterStake',money(balance-n));write('practiceReturn',money(ret));write('practiceProfit',betProfitText(ret-n));write('practiceWinBalance',money(balance-n+ret)+' balance');write('practiceOdds',betMultiplier(demo.odds,mode));write('practiceCondition',betCondition(mode));let b=$('[data-act="practiceConfirm"]');if(b)b.disabled=!valid;
+ updateBetSlider(el,balance,n,valid);syncBetReceipt('practice',balance,n,demo.odds,mode,valid);
+let b=$('[data-act="practiceConfirm"]');if(b)b.disabled=!valid;
 }
 document.addEventListener('input',e=>{let t=e.target;if(['musicVolume','sfxVolume','clubVoiceVolume'].includes(t.id)){setVolume(t.id==='musicVolume'?'music':t.id==='clubVoiceVolume'?'voice':'sfx',t.value);$('#'+t.id+'Value').textContent=t.value+'%'}if(t.id==='betAmount')syncLiveBet();if(t.id==='practiceBetAmount')syncPracticeBet()});
 
