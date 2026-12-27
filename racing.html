@@ -186,21 +186,26 @@ body.screen-locked{overflow:hidden;overscroll-behavior:none}
 .standings-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:14px}.standings-tabs button{padding:10px 5px;white-space:normal;font-size:.85rem;min-height:46px}
 .standing-row{padding:11px 8px}.standing-row .row{min-width:0}.standing-row b{overflow-wrap:anywhere}.standing-position{min-width:29px;text-align:center;font:1.5rem Georgia,serif}.standing-value{text-align:right;flex-shrink:0}.standing-value small{display:block}.standing-mine{border:1px solid rgba(218,180,111,.38);border-radius:8px;background:rgba(218,180,111,.06)}.standing-row .miniart{width:54px;flex:0 0 54px}
 /* v0.19: race card columns and club-wide broadcast */
-.race-card-table{table-layout:fixed;width:100%;min-width:358px}
-.race-card-table .race-col-horse{width:42%}
-.race-card-table .race-col-stable{width:21%}
-.race-card-table .race-col-overall{width:12%}
-.race-card-table .race-col-odds{width:12%}
-.race-card-table .race-col-action{width:13%}
+
+.race-card-table{table-layout:fixed;width:100%;min-width:328px}
+.race-card-table .race-col-horse{width:auto}
+.race-card-table .race-col-overall{width:14%}
+.race-card-table .race-col-stable{width:22%}
+.race-card-table .race-col-odds{width:13%}
+.race-card-table .race-col-action{width:11%}
 .race-card-table th,.race-card-table td{padding:10px 8px}
-.race-card-table th:nth-child(3),.race-card-table th:nth-child(4),.race-card-table td:nth-child(3),.race-card-table td:nth-child(4){text-align:center}
-.race-card-table td:nth-child(2){overflow-wrap:anywhere}
-.race-card-table .race-horse-link{width:100%;min-width:0;gap:9px}
+.race-card-table th{white-space:nowrap}
+.race-card-table th:nth-child(2),.race-card-table th:nth-child(4),.race-card-table td:nth-child(2),.race-card-table td:nth-child(4){text-align:center}
+.race-card-table td:nth-child(3){overflow-wrap:anywhere}
+.race-card-table td:nth-child(4){white-space:nowrap}
+.race-card-table .race-horse-link{width:100%;min-width:0;gap:8px}
 .race-card-table .race-horse-name{min-width:0;flex:1;white-space:normal;overflow-wrap:anywhere}
 .race-card-table .race-horse-name b{white-space:normal;overflow:visible;text-overflow:clip}
-.race-card-table .race-overall-cell{font:700 17px Georgia,serif;color:#e9cc8c;font-variant-numeric:tabular-nums}
-.race-card-table .race-horse-arrow{flex:0 0 auto;margin-left:0}
-.race-card-table td:last-child button{min-width:0;padding:6px 9px}
+.race-card-table .race-overall-cell{color:#e9cc8c;font-variant-numeric:tabular-nums}
+.race-card-table .race-rating-link{width:100%;min-width:0;min-height:38px;display:flex;align-items:center;justify-content:center;gap:5px;padding:0;border:0;background:none;color:inherit;box-shadow:none;font:700 17px Georgia,serif}
+.race-card-table .race-rating-link:hover strong{color:#fff0b9}
+.race-card-table .race-horse-arrow{flex:0 0 auto;margin-left:0;font-family:system-ui,sans-serif;font-weight:500}
+.race-card-table td:last-child button{min-width:0;max-width:100%;padding:6px 9px}
 .club-race-alert[hidden],.prerace-ending[hidden]{display:none!important}
 .club-race-alert{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px;margin:0 0 20px;border:1px solid #bfa363;border-radius:11px;background:linear-gradient(120deg,#143d2b,#173c31 50%,#11241c);box-shadow:0 10px 26px #0004,inset 0 1px 0 #ffffff14;overflow:hidden}
 .club-race-alert:before{position:absolute;content:"";inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,#c6af6521 50%,transparent 70%);animation:broadcastSweep 5.6s ease-in-out infinite;pointer-events:none}
@@ -230,15 +235,24 @@ body.screen-locked{overflow:hidden;overscroll-behavior:none}
 .race-stipend span{font:700 11px/1.2 system-ui,sans-serif;letter-spacing:.035em}.race-stipend strong{font:700 28px/1 Georgia,serif}
 @keyframes stipendIn{from{opacity:0;transform:translateY(12px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:680px){
- .race-card-table th,.race-card-table td{padding:8px 5px}
- .race-card-table th{font-size:10px;letter-spacing:0}
+
+ .race-card-table .race-col-horse{width:auto}
+ .race-card-table .race-col-overall{width:63px}
+ .race-card-table .race-col-stable{width:70px}
+ .race-card-table .race-col-odds{width:54px}
+ .race-card-table .race-col-action{width:46px}
+ .race-card-table th,.race-card-table td{padding:8px 4px}
+ .race-card-table th{font-size:10px;letter-spacing:.015em;white-space:nowrap}
+ .race-card-table th:nth-child(2),.race-card-table td:nth-child(2){padding-left:3px;padding-right:3px}
+ .race-card-table th:last-child,.race-card-table td:last-child{padding-left:2px;padding-right:4px}
  .race-card-table .race-horse-link{gap:5px}
- .race-card-table .miniart{width:32px;height:28px;flex:0 0 32px}
+ .race-card-table .miniart{width:30px;height:28px;flex:0 0 30px}
  .race-card-table .race-horse-name b{font-size:13px;line-height:1.2}
- .race-card-table td:nth-child(2){font-size:12px;line-height:1.2}
- .race-card-table .race-overall-cell{font-size:16px}
- .race-card-table td:nth-child(4){font-size:12px}
- .race-card-table td:last-child button{font-size:11px;padding:6px 7px}
+ .race-card-table td:nth-child(3){font-size:12px;line-height:1.25}
+ .race-card-table .race-rating-link{font-size:16px;gap:4px}
+ .race-card-table .race-rating-link .race-horse-arrow{font-size:15px}
+ .race-card-table td:nth-child(4){font-size:12px;font-variant-numeric:tabular-nums}
+ .race-card-table td:last-child button{font-size:11px!important;padding:6px 4px!important;width:100%;white-space:nowrap}
  .club-race-alert{gap:9px;padding:12px 10px;margin-bottom:15px}
  .club-race-alert-text{gap:9px}.club-race-signal{flex-basis:8px;height:8px}
  .club-race-alert-text strong{font-size:18px}.club-race-alert-text small{font-size:11px}
@@ -289,7 +303,7 @@ body.screen-locked{overflow:hidden;overscroll-behavior:none}
 </style></head><body><div id="app"><div class="loading"><div class="stack"><div class="crest">♞</div><h2>International Aristocrats Horsey Racing Club</h2><span class="loader"></span></div></div></div><div id="layer"></div><div id="toast"></div>
 <script>
 'use strict';
-const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.21';
+const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.22';
 const $=s=>document.querySelector(s),app=$('#app'),layer=$('#layer'),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=n=>'$'+Number(n).toLocaleString(),clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),DAY=864e5,HOUR=36e5,LIVE=60000;
 const deviceZone=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Tokyo'}catch{return 'Asia/Tokyo'}})();
 function get(k,def){try{return JSON.parse(localStorage.getItem('rc-'+k))??def}catch{return def}}
@@ -724,7 +738,7 @@ function racesPage(){let r=data.next.find(x=>x.t===raceT)||data.next[0];raceT=r.
  let last=data.lastRace||data.results.find(x=>x.canReplay&&!x.live),personal=last?.yourFinish||last?.finish.find(p=>p.stable===me().name);
  let personalRow=last?'<div class="section"><div class="sectionhead"><h2>Your last race</h2></div><div class="panel listrow last-race"><div><b>'+esc(date(last.t))+'</b><small>'+esc(last.live?'Race in progress':personal?personal.name+' · '+(personal.dnf?'DNF':ordinal(personal.place).replace(/^./,x=>x.toUpperCase())+' place'):'Your Horsey participated')+'</small></div><div class="row">'+(last.live?btn('Watch live','replay',last.t,'primary tiny'):last.canReplay?btn('Replay','replay',last.t,'primary tiny'):'')+btn('Results','result',last.t,'ghost tiny')+'</div></div></div>':'';
  let resultRows=data.results.filter(x=>x.t!==last?.t).slice(0,16).map(x=>{let winner=x.finish.find(p=>!p.dnf);return '<div class="listrow"><div><b>'+esc(date(x.t))+'</b><small>'+esc(x.live?'Race in progress':winner?winner.name+' · '+winner.stable:'No finishers')+'</small></div><div class="row">'+(x.live?btn('Watch live','replay',x.t,'primary tiny'):x.canReplay?btn('Replay','replay',x.t,'secondary tiny'):'')+btn('Results','result',x.t,'ghost tiny')+'</div></div>'}).join('');
- return head('Races')+'<div class="grid four">'+data.next.map(raceTile).join('')+'</div><div class="section panel"><div class="pad stack"><div class="between wrap"><div><h2>Race card</h2><p>'+esc(date(r.t))+'</p></div>'+tag(entry?'Your Horsey is entered':r.entries.filter(h=>!h.ai).length+' human entries',entry?'good':'')+'</div><div class="row wrap">'+(entry?btn('Withdraw Horsey','withdraw',r.t,'ghost',bets.length>0):eligible.length?btn('Enter Horsey','enter',r.t,'primary'):tag('No eligible Horseys','warn'))+bets.map(b=>'<span class="tag good">'+(b.mode==='place'?'1st–3rd':'Win')+' · '+esc(r.entries.find(h=>h.id===b.horse)?.name||'Horsey')+' · '+money(b.amount)+' · '+betMultiplier(b.odds,b.mode)+'×</span>').join('')+'</div></div><div class="tablewrap"><table class="table race-card-table"><colgroup><col class="race-col-horse"><col class="race-col-stable"><col class="race-col-overall"><col class="race-col-odds"><col class="race-col-action"></colgroup><thead><tr><th>Horsey</th><th>Stable</th><th>Overall</th><th>Odds</th><th></th></tr></thead><tbody>'+r.entries.map((h,i)=>'<tr class="'+(h.mine?'mine':'')+'"><td><button type="button" class="race-horse-link" data-act="inspectRaceHorse" data-val="'+esc(h.id)+'">'+art(h,'miniart')+'<span class="race-horse-name"><b>'+esc(h.name)+'</b>'+(h.mine?'<small>Your Horsey</small>':'')+'</span><span class="race-horse-arrow" aria-hidden="true">›</span></button></td><td>'+esc(h.stable)+'</td><td class="race-overall-cell"><strong>'+raceOverall(h)+'</strong></td><td class="gold numbers">'+h.odds.toFixed(2)+'×</td><td>'+btn('Bet','bet',h.id,'secondary tiny',!me().cash||!availableBetMode(bets)||!!entry&&entry!==h.id)+'</td></tr>').join('')+'</tbody></table></div></div>'+personalRow+'<div class="section"><div class="sectionhead"><h2>Past races</h2></div><div class="panel">'+(resultRows||'<div class="empty">No races have finished yet.</div>')+'</div></div>';
+ return head('Races')+'<div class="grid four">'+data.next.map(raceTile).join('')+'</div><div class="section panel"><div class="pad stack"><div class="between wrap"><div><h2>Race card</h2><p>'+esc(date(r.t))+'</p></div>'+tag(entry?'Your Horsey is entered':r.entries.filter(h=>!h.ai).length+' human entries',entry?'good':'')+'</div><div class="row wrap">'+(entry?btn('Withdraw Horsey','withdraw',r.t,'ghost',bets.length>0):eligible.length?btn('Enter Horsey','enter',r.t,'primary'):tag('No eligible Horseys','warn'))+bets.map(b=>'<span class="tag good">'+(b.mode==='place'?'1st–3rd':'Win')+' · '+esc(r.entries.find(h=>h.id===b.horse)?.name||'Horsey')+' · '+money(b.amount)+' · '+betMultiplier(b.odds,b.mode)+'×</span>').join('')+'</div></div><div class="tablewrap"><table class="table race-card-table"><colgroup><col class="race-col-horse"><col class="race-col-overall"><col class="race-col-stable"><col class="race-col-odds"><col class="race-col-action"></colgroup><thead><tr><th scope="col">Horsey</th><th scope="col">Overall</th><th scope="col">Stable</th><th scope="col">Odds</th><th scope="col" aria-label="Bet"></th></tr></thead><tbody>'+r.entries.map((h,i)=>'<tr class="'+(h.mine?'mine':'')+'"><td><button type="button" class="race-horse-link" data-act="inspectRaceHorse" data-val="'+esc(h.id)+'">'+art(h,'miniart')+'<span class="race-horse-name"><b>'+esc(h.name)+'</b>'+(h.mine?'<small>Your Horsey</small>':'')+'</span></button></td><td class="race-overall-cell"><button type="button" class="race-rating-link" data-act="inspectRaceHorse" data-val="'+esc(h.id)+'" aria-label="Inspect '+esc(h.name)+', Overall '+raceOverall(h)+'"><strong>'+raceOverall(h)+'</strong><span class="race-horse-arrow" aria-hidden="true">›</span></button></td><td>'+esc(h.stable)+'</td><td class="gold numbers">'+h.odds.toFixed(2)+'×</td><td>'+btn('Bet','bet',h.id,'secondary tiny',!me().cash||!availableBetMode(bets)||!!entry&&entry!==h.id)+'</td></tr>').join('')+'</tbody></table></div></div>'+personalRow+'<div class="section"><div class="sectionhead"><h2>Past races</h2></div><div class="panel">'+(resultRows||'<div class="empty">No races have finished yet.</div>')+'</div></div>';
 }
 const drills={
  speed:'Drag the marker to stay inside the moving green zone. Follow it as it changes direction, speeds up and narrows.',
