@@ -300,10 +300,15 @@ body.screen-locked{overflow:hidden;overscroll-behavior:none}
  .shart-intro h3{font-size:17px}
 }
 
+
+.activity-row{align-items:center;gap:10px}.activity-detail{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}.activity-detail time{font-size:.72rem;color:#b6c3ac;font-variant-numeric:tabular-nums}.activity-detail span{overflow-wrap:anywhere;line-height:1.35}.activity-detail .activity-bet-type{white-space:normal;font-size:.78rem;color:#eccd90;line-height:1.35}.activity-total{min-width:70px}
+.gooseday-tag{display:inline-block;color:#f9da91;background:#8b642b38;border:1px solid #deb96a77;border-radius:5px;font-size:.68rem;font-weight:850;letter-spacing:.06em;padding:3px 6px;line-height:1.3}
+.goose-chaos{position:absolute;right:10px;top:45px;z-index:5;pointer-events:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px;padding:7px 10px;border:1px solid #f2ce76a0;border-left:3px solid #ffc25a;border-radius:5px;background:linear-gradient(135deg,#35251ae8,#13271ddd);color:#ffe4a6;box-shadow:0 4px 20px #0006;animation:gooseEventIn .3s ease-out both}.goose-chaos strong{font-size:clamp(.62rem,2vw,.82rem);letter-spacing:.035em}.goose-chaos span{font-size:clamp(.58rem,1.7vw,.74rem);color:#ece4c9}.goose-chaos[hidden]{display:none}
+@media(max-width:640px){.goose-chaos{right:6px;top:39px;padding:5px 7px;max-width:63%}.activity-detail time{font-size:.7rem}}
 </style></head><body><div id="app"><div class="loading"><div class="stack"><div class="crest">♞</div><h2>International Aristocrats Horsey Racing Club</h2><span class="loader"></span></div></div></div><div id="layer"></div><div id="toast"></div>
 <script>
 'use strict';
-const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.22';
+const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.23';
 const $=s=>document.querySelector(s),app=$('#app'),layer=$('#layer'),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=n=>'$'+Number(n).toLocaleString(),clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),DAY=864e5,HOUR=36e5,LIVE=60000;
 const deviceZone=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Tokyo'}catch{return 'Asia/Tokyo'}})();
 function get(k,def){try{return JSON.parse(localStorage.getItem('rc-'+k))??def}catch{return def}}
@@ -543,7 +548,12 @@ function horseCard(h){return '<button class="horse-card" data-act="horse" data-v
 function ledgerKey(x,i,m){return String(x.id??x.t??x.at??x.time??'')+'|'+x.text+(x.id||x.t||x.at||x.time?'':'|'+m.log.slice(i+1,i+3).map(z=>z.text).join('|'))}
 function logDelta(x){for(let k of ['cashDelta','delta','amountChange','balanceChange'])if(typeof x[k]==='number')return x[k];let t=String(x.text??''),signed=[...t.matchAll(/([+−-])\s*\$([\d,]+)/g)];if(signed.length===1)return (signed[0][1]==='+'?1:-1)*Number(signed[0][2].replace(/,/g,''));let nums=[...t.matchAll(/\$([\d,]+)/g)];if(nums.length!==1)return null;let amount=Number(nums[0][1].replace(/,/g,''));if(/\b(received|earned|won|refunded|credited)\b/i.test(t))return amount;if(/\b(paid|spent|charged|deducted)\b/i.test(t))return -amount;return null}
 function captureLedger(j){let m=j?.me;if(!m?.log?.length)return;let key='activityBalance:'+token,book=get(key,{}),balance=m.cash;for(let i=0;i<m.log.length;i++){let x=m.log[i],k=ledgerKey(x,i,m),v=x.balanceAfter??x.balance??x.cashAfter;if(Number.isFinite(v))balance=v;else if(!Number.isFinite(balance)&&Number.isFinite(book[k]))balance=book[k];if(Number.isFinite(balance)){book[k]=balance;let delta=logDelta(x);balance=delta===null?undefined:balance-delta}else balance=undefined}set(key,Object.fromEntries(Object.entries(book).slice(-120)))}
-function activityRow(x,i,m){let v=x.balanceAfter??x.balance??x.cashAfter??get('activityBalance:'+token,{})[ledgerKey(x,i,m)];return '<div class="listrow activity-row"><span>'+esc(x.text)+'</span>'+(Number.isFinite(v)?'<div class="activity-total"><small>Balance</small><b class="gold">'+money(v)+'</b></div>':'')+'</div>'}
+function activityRow(x,i,m){
+ let v=x.balanceAfter??x.balance??x.cashAfter??get('activityBalance:'+token,{})[ledgerKey(x,i,m)];
+ const stamp=x.t??x.at??x.time,valid=Number.isFinite(stamp)&&stamp>0,when=valid?new Intl.DateTimeFormat(undefined,{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(stamp):'Date unavailable';
+ const bet=x.betMode==='place'?'I’m not too confident in this Horsey':x.betMode==='win'?'Normal bet':(/^Race bet /i.test(x.text)?'Bet type unavailable':'');
+ return '<div class="listrow activity-row"><div class="activity-detail"><time'+(valid?' datetime="'+new Date(stamp).toISOString()+'"':'')+'>'+esc(when)+'</time>'+(bet?'<b class="activity-bet-type">'+esc(bet)+'</b>':'')+'<span>'+esc(x.text)+'</span></div>'+(Number.isFinite(v)?'<div class="activity-total"><small>Balance</small><b class="gold">'+money(v)+'</b></div>':'')+'</div>'
+}
 function maybeWelcome(){if(!me()||modal||$('#introRoot')||page!=='stable'||get('guideSeen:'+token,false))return;set('guideSeen:'+token,true);openModal('First time playing?','<div class="stack first-guide"><div class="quick-hero" data-intro-art="estate"></div><p>Get going now with the quick start guide, or play the interactive tutorial to learn the Racing Club in detail.</p>'+btn('Quick start guide','tutorial','','primary')+btn('Interactive tutorial','fullTutorial','','secondary')+btn('Start playing','close','','ghost')+'</div>')}
 
 function stablePage(){let m=me(),next=data.next[0],live=data.results.find(r=>r.live);
@@ -733,12 +743,13 @@ function renderPreRace(time){
  if(preRaceSession===S)anim=requestAnimationFrame(renderPreRace);
 }
 
-function raceTile(r){return '<button class="race-tile '+(raceT===r.t?'selected':'')+'" data-act="selectRace" data-val="'+r.t+'"><span class="upper">'+new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric'}).format(r.t)+'</span><strong>'+clock(r.t)+'</strong><span class="timebar" data-count="'+r.t+'">'+countdown(r.t)+'</span>'+(r.entry?tag('Entered','good'):raceBets(r).length?tag('Bet placed','good'):'')+'</button>'}
+const isGooseday=t=>new Date(t+9*3600000).getUTCDay()===2;
+function raceTile(r){return '<button class="race-tile '+(raceT===r.t?'selected':'')+'" data-act="selectRace" data-val="'+r.t+'"><span class="upper">'+new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric'}).format(r.t)+'</span><strong>'+clock(r.t)+'</strong><span class="timebar" data-count="'+r.t+'">'+countdown(r.t)+'</span>'+(isGooseday(r.t)?'<span class="gooseday-tag" title="Tuesday in Tokyo — higher wild goose chance">GOOSEDAY</span>':'')+(r.entry?tag('Entered','good'):raceBets(r).length?tag('Bet placed','good'):'')+'</button>'}
 function racesPage(){let r=data.next.find(x=>x.t===raceT)||data.next[0];raceT=r.t;let entry=r.entry,bets=raceBets(r),eligible=me().horses.filter(h=>h.stage==='Racer'&&h.fed!==false&&!ownListed(h.id));
  let last=data.lastRace||data.results.find(x=>x.canReplay&&!x.live),personal=last?.yourFinish||last?.finish.find(p=>p.stable===me().name);
  let personalRow=last?'<div class="section"><div class="sectionhead"><h2>Your last race</h2></div><div class="panel listrow last-race"><div><b>'+esc(date(last.t))+'</b><small>'+esc(last.live?'Race in progress':personal?personal.name+' · '+(personal.dnf?'DNF':ordinal(personal.place).replace(/^./,x=>x.toUpperCase())+' place'):'Your Horsey participated')+'</small></div><div class="row">'+(last.live?btn('Watch live','replay',last.t,'primary tiny'):last.canReplay?btn('Replay','replay',last.t,'primary tiny'):'')+btn('Results','result',last.t,'ghost tiny')+'</div></div></div>':'';
  let resultRows=data.results.filter(x=>x.t!==last?.t).slice(0,16).map(x=>{let winner=x.finish.find(p=>!p.dnf);return '<div class="listrow"><div><b>'+esc(date(x.t))+'</b><small>'+esc(x.live?'Race in progress':winner?winner.name+' · '+winner.stable:'No finishers')+'</small></div><div class="row">'+(x.live?btn('Watch live','replay',x.t,'primary tiny'):x.canReplay?btn('Replay','replay',x.t,'secondary tiny'):'')+btn('Results','result',x.t,'ghost tiny')+'</div></div>'}).join('');
- return head('Races')+'<div class="grid four">'+data.next.map(raceTile).join('')+'</div><div class="section panel"><div class="pad stack"><div class="between wrap"><div><h2>Race card</h2><p>'+esc(date(r.t))+'</p></div>'+tag(entry?'Your Horsey is entered':r.entries.filter(h=>!h.ai).length+' human entries',entry?'good':'')+'</div><div class="row wrap">'+(entry?btn('Withdraw Horsey','withdraw',r.t,'ghost',bets.length>0):eligible.length?btn('Enter Horsey','enter',r.t,'primary'):tag('No eligible Horseys','warn'))+bets.map(b=>'<span class="tag good">'+(b.mode==='place'?'1st–3rd':'Win')+' · '+esc(r.entries.find(h=>h.id===b.horse)?.name||'Horsey')+' · '+money(b.amount)+' · '+betMultiplier(b.odds,b.mode)+'×</span>').join('')+'</div></div><div class="tablewrap"><table class="table race-card-table"><colgroup><col class="race-col-horse"><col class="race-col-overall"><col class="race-col-stable"><col class="race-col-odds"><col class="race-col-action"></colgroup><thead><tr><th scope="col">Horsey</th><th scope="col">Overall</th><th scope="col">Stable</th><th scope="col">Odds</th><th scope="col" aria-label="Bet"></th></tr></thead><tbody>'+r.entries.map((h,i)=>'<tr class="'+(h.mine?'mine':'')+'"><td><button type="button" class="race-horse-link" data-act="inspectRaceHorse" data-val="'+esc(h.id)+'">'+art(h,'miniart')+'<span class="race-horse-name"><b>'+esc(h.name)+'</b>'+(h.mine?'<small>Your Horsey</small>':'')+'</span></button></td><td class="race-overall-cell"><button type="button" class="race-rating-link" data-act="inspectRaceHorse" data-val="'+esc(h.id)+'" aria-label="Inspect '+esc(h.name)+', Overall '+raceOverall(h)+'"><strong>'+raceOverall(h)+'</strong><span class="race-horse-arrow" aria-hidden="true">›</span></button></td><td>'+esc(h.stable)+'</td><td class="gold numbers">'+h.odds.toFixed(2)+'×</td><td>'+btn('Bet','bet',h.id,'secondary tiny',!me().cash||!availableBetMode(bets)||!!entry&&entry!==h.id)+'</td></tr>').join('')+'</tbody></table></div></div>'+personalRow+'<div class="section"><div class="sectionhead"><h2>Past races</h2></div><div class="panel">'+(resultRows||'<div class="empty">No races have finished yet.</div>')+'</div></div>';
+ return head('Races')+'<div class="grid four">'+data.next.map(raceTile).join('')+'</div><div class="section panel"><div class="pad stack"><div class="between wrap"><div><h2>Race card</h2><p>'+esc(date(r.t))+'</p>'+(isGooseday(r.t)?'<span class="gooseday-tag">GOOSEDAY · 55% goose chance</span>':'')+'</div>'+tag(entry?'Your Horsey is entered':r.entries.filter(h=>!h.ai).length+' human entries',entry?'good':'')+'</div><div class="row wrap">'+(entry?btn('Withdraw Horsey','withdraw',r.t,'ghost',bets.length>0):eligible.length?btn('Enter Horsey','enter',r.t,'primary'):tag('No eligible Horseys','warn'))+bets.map(b=>'<span class="tag good">'+(b.mode==='place'?'1st–3rd':'Win')+' · '+esc(r.entries.find(h=>h.id===b.horse)?.name||'Horsey')+' · '+money(b.amount)+' · '+betMultiplier(b.odds,b.mode)+'×</span>').join('')+'</div></div><div class="tablewrap"><table class="table race-card-table"><colgroup><col class="race-col-horse"><col class="race-col-overall"><col class="race-col-stable"><col class="race-col-odds"><col class="race-col-action"></colgroup><thead><tr><th scope="col">Horsey</th><th scope="col">Overall</th><th scope="col">Stable</th><th scope="col">Odds</th><th scope="col" aria-label="Bet"></th></tr></thead><tbody>'+r.entries.map((h,i)=>'<tr class="'+(h.mine?'mine':'')+'"><td><button type="button" class="race-horse-link" data-act="inspectRaceHorse" data-val="'+esc(h.id)+'">'+art(h,'miniart')+'<span class="race-horse-name"><b>'+esc(h.name)+'</b>'+(h.mine?'<small>Your Horsey</small>':'')+'</span></button></td><td class="race-overall-cell"><button type="button" class="race-rating-link" data-act="inspectRaceHorse" data-val="'+esc(h.id)+'" aria-label="Inspect '+esc(h.name)+', Overall '+raceOverall(h)+'"><strong>'+raceOverall(h)+'</strong><span class="race-horse-arrow" aria-hidden="true">›</span></button></td><td>'+esc(h.stable)+'</td><td class="gold numbers">'+h.odds.toFixed(2)+'×</td><td>'+btn('Bet','bet',h.id,'secondary tiny',!me().cash||!availableBetMode(bets)||!!entry&&entry!==h.id)+'</td></tr>').join('')+'</tbody></table></div></div>'+personalRow+'<div class="section"><div class="sectionhead"><h2>Past races</h2></div><div class="panel">'+(resultRows||'<div class="empty">No races have finished yet.</div>')+'</div></div>';
 }
 const drills={
  speed:'Drag the marker to stay inside the moving green zone. Follow it as it changes direction, speeds up and narrows.',
@@ -1350,14 +1361,18 @@ function updateCommentary(S,elapsed,p,rank,closed,ev,runEnd){
  }else if(!closed&&elapsed>=S.leadIn&&!S.announcedStart){
   S.announcedStart=true;if(p<.16){line=mine?"And they're off! "+mine.name+" is away!":"And they're off!";kind='start'}
  }
- if(!closed&&latest&&S.spokenEvents!==ev.length){
+ const gooseIncident=ev.find(e=>e.kind==='goose'&&e.affected?.length);
+ if(!closed&&gooseIncident&&!S.gooseAnnounced&&simEventRecent(S,gooseIncident,elapsed)){
+  S.gooseAnnounced=true;S.spokenEvents=ev.length;line='A wild goose has appeared! '+(gooseIncident.affected[0]?.name||'The field')+' and the pack scramble!';kind='goose';urgent=true;
+ }
+ if(!line&&!closed&&latest&&S.spokenEvents!==ev.length){
   S.spokenEvents=ev.length;
   if(simEventRecent(S,latest,elapsed)){const name=latest.name||'',t=latest.text||'';
-   if(latest.kind==='goose'){line='A wild goose has appeared! '+(name?name+' dodges it!':'');kind='goose';urgent=true}
+   if(latest.kind==='goose'){line='A wild goose has appeared! '+(latest.affected?.length?'The field is in chaos!':name?name+' dodges it!':'');kind='goose';urgent=true}
    else if(t.includes('bucks')){line=name?name+' bucks off the jockey!':'Oh! A jockey is down!';kind='buck';urgent=true}
   }
  }
- if(!line&&!closed&&p>.31&&p<.60&&!S.calledMid&&elapsed-last>11500&&!voiceActive&&!clubVoicePending){
+ if(!line&&!closed&&!gooseIncidentActive(S,gooseIncident,elapsed)&&p>.31&&p<.60&&!S.calledMid&&elapsed-last>11500&&!voiceActive&&!clubVoicePending){
   S.calledMid=true;
   if(mine&&mineRank>1&&mine.id!==f[first.i].id){line=lead+' leads. '+mine.name+' is running '+ordinal(mineRank)+'.';kind='lead'}
   else if(runner&&first.v-second.v<22){line=lead+' and '+runner+' are neck and neck!';kind='close'}
@@ -1369,6 +1384,7 @@ function updateCommentary(S,elapsed,p,rank,closed,ev,runEnd){
 }
 
 function ordinal(n){return n===1?'first':n===2?'second':n===3?'third':n===4?'fourth':n===5?'fifth':n===6?'sixth':n===7?'seventh':n===8?'eighth':n+(n%10===1&&n%100!==11?'st':n%10===2&&n%100!==12?'nd':n%10===3&&n%100!==13?'rd':'th')}
+function gooseIncidentActive(S,event,elapsed){return !!event&&elapsed>=S.leadIn+event.tick/S.maxTick*(S.len-S.tail-S.leadIn)&&elapsed<S.leadIn+(event.tick+(event.duration||7))/S.maxTick*(S.len-S.tail-S.leadIn)}
 function simEventRecent(S,event,elapsed){let eventMs=S.leadIn+event.tick/S.maxTick*(S.len-S.tail-S.leadIn);return elapsed-eventMs<4200&&elapsed-eventMs>=-400}
 
 function beginRaceView(r){
@@ -1376,7 +1392,7 @@ function beginRaceView(r){
  const practiceMode=!!r.practice,len=practiceMode?48000:60000,leadIn=practiceMode?1600:2500,tail=practiceMode?2700:4300,initial=r.live?clamp(now()-r.t,0,len):0,epoch=performance.now()-initial;
  raceCamera='auto';raceSession={r,practiceMode,len,leadIn,tail,epoch,maxTick:lastMovingTick(r.paths),lastUi:-1,lastEvent:-1,gatePlayed:false,finishPlayed:false,beat:-1,cam:null,last:performance.now(),final:false};
  const mine=r.field.find(h=>h.mine);let title=practiceMode?'Practice race':r.live?'Live race':'Race replay';
- fullModal(title,'<div class="race-layout '+(commentaryOn?'with-commentary':'no-commentary')+'"><div class="race-top"><div class="race-pill">'+(r.live?'<i></i> LIVE':practiceMode?'PRACTICE':'REPLAY')+'</div><div id="raceheadline" class="race-phase">Starting gate</div><div id="racetime" class="race-clock">0:00</div></div><div class="race-stage" id="raceStage"><canvas id="raceCanvas" aria-label="Animated horse race"></canvas><div id="raceCountdown" class="race-countdown"></div><div id="cameraName" class="race-camtag">AUTO CAMERA</div><div id="raceFinish" class="race-finish" hidden></div><div id="gooseEvent" class="goose-event" hidden><div class="goose-event-contents"><img class="goose-event-art" id="gooseCutin" alt="Wild goose"><div class="goose-event-text">A WILD GOOSE<strong>HAS APPEARED!</strong><small id="gooseAffected"></small></div></div></div><div class="race-leaderboard" id="placing" aria-label="Race leaders"></div><div class="race-progress"><div class="finish-flag">🏁</div><div class="race-progress-track" id="raceProgress"></div></div></div><div class="race-lower"><div class="race-feed" id="commentary" role="status" aria-live="polite"></div></div></div>','<div class="between"><button class="secondary camera-button" data-act="raceCamera" id="cameraButton">Camera: Auto</button><div id="playActions">'+(practiceMode?btn('Skip race','skipPracticeRace','','secondary tiny'):btn('Close','close','','ghost tiny'))+'</div></div>','race-full');
+ fullModal(title,'<div class="race-layout '+(commentaryOn?'with-commentary':'no-commentary')+'"><div class="race-top"><div class="race-pill">'+(r.live?'<i></i> LIVE':practiceMode?'PRACTICE':'REPLAY')+'</div><div id="raceheadline" class="race-phase">Starting gate</div><div id="racetime" class="race-clock">0:00</div></div><div class="race-stage" id="raceStage"><canvas id="raceCanvas" aria-label="Animated horse race"></canvas><div id="raceCountdown" class="race-countdown"></div><div id="cameraName" class="race-camtag">AUTO CAMERA</div><div id="raceFinish" class="race-finish" hidden></div><div id="gooseEvent" class="goose-event" hidden><div class="goose-event-contents"><img class="goose-event-art" id="gooseCutin" alt="Wild goose"><div class="goose-event-text">A WILD GOOSE<strong>HAS APPEARED!</strong><small id="gooseAffected"></small></div></div></div><div id="gooseChaos" class="goose-chaos" hidden><strong>GOOSE ON THE TRACK</strong><span id="gooseCount"></span></div><div class="race-leaderboard" id="placing" aria-label="Race leaders"></div><div class="race-progress"><div class="finish-flag">🏁</div><div class="race-progress-track" id="raceProgress"></div></div></div><div class="race-lower"><div class="race-feed" id="commentary" role="status" aria-live="polite"></div></div></div>','<div class="between"><button class="secondary camera-button" data-act="raceCamera" id="cameraButton">Camera: Auto</button><div id="playActions">'+(practiceMode?btn('Skip race','skipPracticeRace','','secondary tiny'):btn('Close','close','','ghost tiny'))+'</div></div>','race-full');
  if($('#gooseCutin')&&assets.goose)$('#gooseCutin').src=assets.goose.src;playMusic(['race','race2','race3'][Math.floor(r.t/21600000)%3],true);anim=requestAnimationFrame(renderRace);
 }
 function drawCourse(c,w,h,camX,zoom,time,origin=w*.53,worldZoom=zoom){
@@ -1429,7 +1445,10 @@ function renderRace(time){
  const ctx=c.getContext('2d'),w=c.width,h=c.height,compact=ratio<1.22,n=f.length,worldScale=4.5,trackLength=1000*worldScale;
  const laneGap=compact?60:55,baseLanes=f.map((_,i)=>(i-(n-1)/2)*laneGap),visRank=rank.filter(z=>!r.finish.find(q=>q.id===f[z.i].id)?.dnf||z.v>0),mine=f.findIndex(x=>x.mine);
  let focus=leader.i,shot='PACK',targetZoom=compact?1.12:1.0;
- const rel=p,autoOwned=mine>=0,goose=r.events.find(e=>e.kind==='goose'),gooseAge=goose?simTick-goose.tick:-1000,gooseActive=!!goose&&gooseAge>=0&&gooseAge<7&&!closed,gooseElapsed=goose?elapsed-(S.leadIn+goose.tick/S.maxTick*(runEnd-S.leadIn)):Infinity,gooseReveal=!!goose&&gooseElapsed>=0&&gooseElapsed<2800&&!closed;
+ const rel=p,autoOwned=mine>=0,goose=r.events.find(e=>e.kind==='goose'),gooseAge=goose?simTick-goose.tick:-1000,gooseDuration=goose?.duration||7,majorGoose=!!goose?.affected?.length,gooseActive=!!goose&&gooseAge>=0&&gooseAge<gooseDuration&&!closed,gooseElapsed=goose?elapsed-(S.leadIn+goose.tick/S.maxTick*(runEnd-S.leadIn)):Infinity,gooseReveal=!!goose&&gooseElapsed>=0&&gooseElapsed<(majorGoose?1850:2800)&&!closed;
+ const gPhase=clamp(gooseAge/gooseDuration,0,1);
+ const gooseLane=gooseActive?(majorGoose?lerp(-.25,n-.35,smooth(0,1,gPhase))+Math.sin(gPhase*Math.PI*4)*.34:clamp(goose.lane-1.3+gooseAge*.68,-.5,n-.2)):-100;
+ const gooseDistance=goose?.distance+(majorGoose?Math.max(0,gooseAge)*goose.runSpeed:0);
  if(raceCamera==='wide'){shot='WIDE';targetZoom=compact?.84:.90}
  else if(raceCamera==='focus'){focus=autoOwned?mine:leader.i;targetZoom=compact?1.50:1.64;shot=autoOwned?'YOUR HORSEY':'LEADER'}
  else if(elapsed<S.leadIn){shot='STARTING GATE';targetZoom=compact?.95:1}
@@ -1438,13 +1457,13 @@ function renderRace(time){
  else if(rel<.66){shot='FIELD';targetZoom=compact?1.03:1.10}
  else if(rel<.85){focus=autoOwned?mine:leader.i;shot='FINAL STRETCH';targetZoom=compact?1.43:1.55}
  else{shot='FINISH LINE';targetZoom=compact?1.22:1.30}
- if(gooseActive&&raceCamera==='auto'){focus=clamp(goose.lane,0,n-1);shot='TRACK INCIDENT';targetZoom=compact?1.12:1.17}
+ if(gooseActive&&raceCamera==='auto'){focus=clamp(Math.round(majorGoose?gooseLane:goose.lane),0,n-1);shot='TRACK INCIDENT';targetZoom=majorGoose?clamp((compact?1.05:1.12)*Math.min(1,9/n),.60,1.12):compact?1.12:1.17}
  if(closed){shot='FINISH';targetZoom=compact?1.24:1.32;focus=leader.i}
  let broad=['PACK','FIELD','WIDE','STARTING GATE'].includes(shot),tracking=(broad?(leader.v*.64+rank[Math.min(3,rank.length-1)].v*.36):pos[focus])*worldScale;
  let panLead=50-140*smooth(.04,.20,rel)+130*smooth(.25,.48,rel)-100*smooth(.55,.72,rel);
  let targetX=closed?trackLength+60:rel>.89?lerp(tracking+panLead,trackLength-20,smooth(.89,1,rel)):elapsed<S.leadIn?25:tracking+panLead;
- if(gooseActive&&raceCamera==='auto')targetX=goose.distance*worldScale;
- let targetY=broad?0:baseLanes[focus]*(n<=4?.35:.60);
+ if(gooseActive&&raceCamera==='auto')targetX=gooseDistance*worldScale;
+ let targetY=gooseActive&&majorGoose&&raceCamera==='auto'?((gooseLane-(n-1)/2)*laneGap)*.62:broad?0:baseLanes[focus]*(n<=4?.35:.60);
  if(!S.cam)S.cam={x:targetX,y:targetY,z:targetZoom};
  S.cam.x=lerp(S.cam.x,targetX,1-Math.exp(-dt*3.1));S.cam.y=lerp(S.cam.y,targetY,1-Math.exp(-dt*2.1));S.cam.z=lerp(S.cam.z,targetZoom,1-Math.exp(-dt*1.18));
 
@@ -1460,10 +1479,15 @@ function renderRace(time){
  const worldY=i=>cy+((i-(n-1)/2)*laneGap-S.cam.y)*screenScale*(compact?1.03:.91);
  for(let i=0;i<n;i++){let laneY=worldY(i)+30*screenScale;if(laneY>groundTop&&laneY<h){ctx.strokeStyle='#f8e2ad17';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,laneY);ctx.lineTo(w,laneY);ctx.stroke()}}
  const labels=[];
- // The goose is located on the physical course, crossing lanes while the
- // shared race simulation applies the affected Horsey's momentary slowdown.
- let gooseLane=gooseActive?clamp(goose.lane-1.3+gooseAge*.68,-.5,n-.2):-100;
- const drawGoose=()=>{if(!gooseActive||!ready('goose'))return;let gx=screenX(goose.distance+Math.sin(gooseAge*2.8)*5),gy=worldY(gooseLane)+16*screenScale,sz=clamp(83*screenScale,48,140),im=assets.goose,gh=sz*im.naturalHeight/im.naturalWidth,bob=Math.abs(Math.sin(gooseAge*7))*7*screenScale;ctx.save();ctx.fillStyle='#2d271266';ctx.beginPath();ctx.ellipse(gx,gy,sz*.27,sz*.065,0,0,Math.PI*2);ctx.fill();ctx.translate(gx,gy-bob);ctx.rotate(Math.sin(gooseAge*7)*.12);ctx.drawImage(im,-sz*.5,-gh,sz,gh);ctx.restore()};
+ // A prolonged animated crossing follows the server's shared incident.
+ const drawGoose=()=>{
+  if(!gooseActive||!ready('goose'))return;
+  const gx=screenX(gooseDistance+Math.sin(gooseAge*2.8)*4),gy=worldY(gooseLane)+16*screenScale,sz=majorGoose?clamp(138*screenScale,87,175):clamp(83*screenScale,48,140),im=assets.goose,gh=sz*im.naturalHeight/im.naturalWidth,bob=Math.abs(Math.sin(gooseAge*6.8))*(majorGoose?12:7)*screenScale;
+  ctx.save();ctx.fillStyle='#2d271275';ctx.beginPath();ctx.ellipse(gx,gy,sz*.30,sz*.071,0,0,Math.PI*2);ctx.fill();
+  // Flying dust, stray feathers, and wing-like body motion as it charges through.
+  if(majorGoose){for(let k=0;k<7;k++){let f=(gooseAge*.21+k*.143)%1,fx=gx-10-f*sz*.85,fy=gy-12-Math.sin(f*Math.PI)*sz*.29+Math.sin(k*9.2+gooseAge)*9;ctx.save();ctx.globalAlpha=(1-f)*.85;ctx.translate(fx,fy);ctx.rotate(f*4+k);ctx.fillStyle=k%3===0?'#dfc79b':'#fff3d4';ctx.beginPath();ctx.ellipse(0,0,sz*.055,sz*.016,0,0,Math.PI*2);ctx.fill();ctx.restore()}}
+  ctx.translate(gx,gy-bob);ctx.rotate(Math.sin(gooseAge*6.8)*(majorGoose?.19:.12));ctx.scale(1+.045*Math.sin(gooseAge*13),1-.045*Math.sin(gooseAge*13));ctx.drawImage(im,-sz*.5,-gh,sz,gh);ctx.restore()
+ };
  let gooseDrawn=false;
  for(let i=0;i<n;i++){
  if(gooseActive&&!gooseDrawn&&i>=gooseLane){drawGoose();gooseDrawn=true}
@@ -1474,7 +1498,9 @@ function renderRace(time){
  let x=screenX(distance+extra),y=worldY(i),size=clamp((compact?188:192)*screenScale,105,350)*(1+(i/(Math.max(1,n-1))-.5)*.12);
  if(x<-size||x>w+size||y<groundTop-8||y>h+size*.28)continue;
  let stride=elapsed*.0105+i*1.87+distance*.042;
- raceSprite(ctx,x,y,size,horse,horse.jockey,stride,run,fall);
+ const reaction=majorGoose&&goose.affected.find(a=>a.id===horse.id&&simTick>=a.start-1&&simTick<a.end+2);
+ let dodge=0,lean=0;if(reaction&&!fall){const age=simTick-reaction.start,env=smooth(-1,1.5,age)*(1-smooth(reaction.end-reaction.start-1,reaction.end-reaction.start+2,age));dodge=Math.sin(age*.70+i)*size*.11*env;lean=Math.sin(age*.95+i)*.14*env;stride*=.86}
+ raceSprite(ctx,x,y+dodge,size,horse,horse.jockey,stride,run,fall,lean);
  if(y<h-60&&y>groundTop+5&&x>-size*.12&&x<w+size*.12&&(horse.mine||i===leader.i||i===focus))labels.push({horse,x,y,i})
  }
  if(gooseActive&&!gooseDrawn)drawGoose();
@@ -1489,10 +1515,13 @@ function renderRace(time){
  if(elapsed>=S.leadIn&&!S.gatePlayed){S.gatePlayed=true;if(elapsed<S.leadIn+1300)sfx('gate')}
  if(runEnd>elapsed&&elapsed>=S.leadIn&&raceTrotWindow(p)){let gain=shot==='WIDE'||shot==='FIELD'?.31:.38;setTrotting('race',gain,1.12+.11*Math.sin(p*Math.PI)+.08*p)}else stopTrotting('race');
  let ev=r.events.filter(e=>e.tick<=simTick);if(ev.length>Math.max(0,S.lastEvent)){let recent=ev.slice(Math.max(0,S.lastEvent)).filter(x=>simEventRecent(S,x,elapsed)&&x.kind!=='goose');S.lastEvent=ev.length;S.event=ev.at(-1);S.eventUntil=elapsed+3000;if(recent.length&&elapsed>leadInSafe(S))raceHorseEvent(recent.find(x=>x.text.includes('bucks'))||recent.at(-1))}
- let gooseOverlay=$('#gooseEvent');if(gooseOverlay){if(gooseReveal&&gooseOverlay.hidden){gooseOverlay.hidden=false;$('#gooseAffected').textContent=goose.name+' dodges the goose!';if(!S.goosePlayed){S.goosePlayed=true;sfx('goose')}}else if(!gooseReveal&&!gooseOverlay.hidden)gooseOverlay.hidden=true}
+ let gooseOverlay=$('#gooseEvent'),chaos=$('#gooseChaos');
+ if(gooseOverlay){if(gooseReveal&&gooseOverlay.hidden){gooseOverlay.hidden=false;$('#gooseAffected').textContent=majorGoose?(goose.gooseday?'GOOSEDAY! · ':'')+goose.affected.length+' Horseys scramble!':goose.name+' dodges the goose!'}else if(!gooseReveal&&!gooseOverlay.hidden)gooseOverlay.hidden=true}
+ if(chaos){chaos.hidden=!majorGoose||!gooseActive||gooseReveal;if(!chaos.hidden){const affected=goose.affected.filter(a=>simTick>=a.start).length;$('#gooseCount').textContent=affected+' / '+n+' Horseys disrupted'+(goose.gooseday?' · GOOSEDAY':'')}}
+ if(gooseActive){const cue=majorGoose?(gooseAge<6?0:gooseAge<15?1:2):0;if(S.gooseCue!==cue){S.gooseCue=cue;sfx('goose')}}
  if(closed&&!S.finishPlayed){S.finishPlayed=true;stopTrotting('race');sfx('finish');if(elapsed<runEnd+1200)horseCue('celebrate','race',.63)}
  if(time-S.lastUi>100||final||closed&&!S.closedRendered){
- S.lastUi=time;$('#racetime').textContent=Math.floor(elapsed/60000)+':'+String(Math.floor(elapsed/1000)%60).padStart(2,'0');$('#raceheadline').textContent=closed?'FINISH':elapsed<S.leadIn?'STARTING GATE':p>.77?'FINAL STRETCH':p>.38?'MID-RACE':'RACE UNDER WAY';
+ S.lastUi=time;$('#racetime').textContent=Math.floor(elapsed/60000)+':'+String(Math.floor(elapsed/1000)%60).padStart(2,'0');$('#raceheadline').textContent=closed?'FINISH':elapsed<S.leadIn?'STARTING GATE':gooseActive&&majorGoose?'TRACK INCIDENT':p>.77?'FINAL STRETCH':p>.38?'MID-RACE':'RACE UNDER WAY';
  $('#cameraName').textContent=shot;let count=$('#raceCountdown');count.textContent=elapsed<S.leadIn?String(Math.max(1,Math.ceil((S.leadIn-elapsed)/800))):elapsed<S.leadIn+450?'GO!':'';count.classList.toggle('go',elapsed>=S.leadIn);
  let ranking=closed?r.finish.filter(x=>!x.dnf).slice(0,3).map(x=>({h:f.find(y=>y.id===x.id)||x})):rank.slice(0,3).map(x=>({h:f[x.i]}));
  let rankingKey=ranking.map(x=>x.h.id).join('|');if(S.rankingKey!==rankingKey){S.rankingKey=rankingKey;$('#placing').innerHTML=ranking.map((x,i)=>'<div class="race-place '+(i===0?'first':'')+'"><b>'+ (i+1)+'</b><div>'+esc(x.h.name)+(x.h.mine?' <span class="gold">★</span>':'')+'</div></div>').join('');$('#placing').classList.remove('rank-change');void $('#placing').offsetWidth;$('#placing').classList.add('rank-change')}
