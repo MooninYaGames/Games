@@ -308,7 +308,7 @@ body.screen-locked{overflow:hidden;overscroll-behavior:none}
 </style></head><body><div id="app"><div class="loading"><div class="stack"><div class="crest">♞</div><h2>International Aristocrats Horsey Racing Club</h2><span class="loader"></span></div></div></div><div id="layer"></div><div id="toast"></div>
 <script>
 'use strict';
-const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.25';
+const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.26';
 const $=s=>document.querySelector(s),app=$('#app'),layer=$('#layer'),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=n=>'$'+Number(n).toLocaleString(),clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),DAY=864e5,HOUR=36e5,LIVE=60000;
 const deviceZone=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Tokyo'}catch{return 'Asia/Tokyo'}})();
 function get(k,def){try{return JSON.parse(localStorage.getItem('rc-'+k))??def}catch{return def}}
@@ -559,7 +559,9 @@ function activityText(x){
   const explicit=number(raw.match(/ · (?:Bet won|Won) \$([\d,]+) · stake /));
   const payout=valid(x.n)?x.n:number(raw.match(/^Race bet returned\s+\$([\d,]+)$/i));
   const winnings=valid(x.winnings)?x.winnings:valid(explicit)?explicit:valid(payout)&&valid(x.stake)&&payout>=x.stake?payout-x.stake:undefined;
-  return withAmount('Bet won',winnings);
+  // Legacy payouts include the returned stake. Display the recorded
+  // amount without mislabelling it as net winnings.
+  return valid(winnings)?withAmount('Bet won',winnings):withAmount('Bet payout',payout);
  }
  if(x.betStatus==='lost'||/^Race bet lost\b/i.test(raw)){
   const stake=valid(x.stake)?x.stake:number(raw.match(/(?:^Race bet lost| · Bet lost)\s*(?:·\s*)?(?:stake\s*)?\$([\d,]+)$/i));
