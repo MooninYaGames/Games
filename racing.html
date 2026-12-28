@@ -308,7 +308,7 @@ body.screen-locked{overflow:hidden;overscroll-behavior:none}
 </style></head><body><div id="app"><div class="loading"><div class="stack"><div class="crest">♞</div><h2>International Aristocrats Horsey Racing Club</h2><span class="loader"></span></div></div></div><div id="layer"></div><div id="toast"></div>
 <script>
 'use strict';
-const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.23';
+const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.24';
 const $=s=>document.querySelector(s),app=$('#app'),layer=$('#layer'),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=n=>'$'+Number(n).toLocaleString(),clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),DAY=864e5,HOUR=36e5,LIVE=60000;
 const deviceZone=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Tokyo'}catch{return 'Asia/Tokyo'}})();
 function get(k,def){try{return JSON.parse(localStorage.getItem('rc-'+k))??def}catch{return def}}
@@ -548,11 +548,19 @@ function horseCard(h){return '<button class="horse-card" data-act="horse" data-v
 function ledgerKey(x,i,m){return String(x.id??x.t??x.at??x.time??'')+'|'+x.text+(x.id||x.t||x.at||x.time?'':'|'+m.log.slice(i+1,i+3).map(z=>z.text).join('|'))}
 function logDelta(x){for(let k of ['cashDelta','delta','amountChange','balanceChange'])if(typeof x[k]==='number')return x[k];let t=String(x.text??''),signed=[...t.matchAll(/([+−-])\s*\$([\d,]+)/g)];if(signed.length===1)return (signed[0][1]==='+'?1:-1)*Number(signed[0][2].replace(/,/g,''));let nums=[...t.matchAll(/\$([\d,]+)/g)];if(nums.length!==1)return null;let amount=Number(nums[0][1].replace(/,/g,''));if(/\b(received|earned|won|refunded|credited)\b/i.test(t))return amount;if(/\b(paid|spent|charged|deducted)\b/i.test(t))return -amount;return null}
 function captureLedger(j){let m=j?.me;if(!m?.log?.length)return;let key='activityBalance:'+token,book=get(key,{}),balance=m.cash;for(let i=0;i<m.log.length;i++){let x=m.log[i],k=ledgerKey(x,i,m),v=x.balanceAfter??x.balance??x.cashAfter;if(Number.isFinite(v))balance=v;else if(!Number.isFinite(balance)&&Number.isFinite(book[k]))balance=book[k];if(Number.isFinite(balance)){book[k]=balance;let delta=logDelta(x);balance=delta===null?undefined:balance-delta}else balance=undefined}set(key,Object.fromEntries(Object.entries(book).slice(-120)))}
+function activityText(x){
+ const raw=String(x.text??'');
+ if(x.betStatus==='won')return raw.replace(/ · Won (\$[\d,]+) · stake /,' · Bet won $1 · stake ');
+ // Legacy records did not separate stake and winnings. Keep the amount
+ // explicitly described as a credit rather than claiming it is profit.
+ if(/^Race bet returned\b/i.test(raw))return raw.replace(/^Race bet returned\s*/i,'Bet won · ')+' credited';
+ return raw;
+}
 function activityRow(x,i,m){
  let v=x.balanceAfter??x.balance??x.cashAfter??get('activityBalance:'+token,{})[ledgerKey(x,i,m)];
  const stamp=x.t??x.at??x.time,valid=Number.isFinite(stamp)&&stamp>0,when=valid?new Intl.DateTimeFormat(undefined,{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(stamp):'Date unavailable';
  const bet=x.betMode==='place'?'I’m not too confident in this Horsey':x.betMode==='win'?'Normal bet':(/^Race bet /i.test(x.text)?'Bet type unavailable':'');
- return '<div class="listrow activity-row"><div class="activity-detail"><time'+(valid?' datetime="'+new Date(stamp).toISOString()+'"':'')+'>'+esc(when)+'</time>'+(bet?'<b class="activity-bet-type">'+esc(bet)+'</b>':'')+'<span>'+esc(x.text)+'</span></div>'+(Number.isFinite(v)?'<div class="activity-total"><small>Balance</small><b class="gold">'+money(v)+'</b></div>':'')+'</div>'
+ return '<div class="listrow activity-row"><div class="activity-detail"><time'+(valid?' datetime="'+new Date(stamp).toISOString()+'"':'')+'>'+esc(when)+'</time>'+(bet?'<b class="activity-bet-type">'+esc(bet)+'</b>':'')+'<span>'+esc(activityText(x))+'</span></div>'+(Number.isFinite(v)?'<div class="activity-total"><small>Balance</small><b class="gold">'+money(v)+'</b></div>':'')+'</div>'
 }
 function maybeWelcome(){if(!me()||modal||$('#introRoot')||page!=='stable'||get('guideSeen:'+token,false))return;set('guideSeen:'+token,true);openModal('First time playing?','<div class="stack first-guide"><div class="quick-hero" data-intro-art="estate"></div><p>Get going now with the quick start guide, or play the interactive tutorial to learn the Racing Club in detail.</p>'+btn('Quick start guide','tutorial','','primary')+btn('Interactive tutorial','fullTutorial','','secondary')+btn('Start playing','close','','ghost')+'</div>')}
 
