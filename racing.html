@@ -308,7 +308,7 @@ body.screen-locked{overflow:hidden;overscroll-behavior:none}
 </style></head><body><div id="app"><div class="loading"><div class="stack"><div class="crest">♞</div><h2>International Aristocrats Horsey Racing Club</h2><span class="loader"></span></div></div></div><div id="layer"></div><div id="toast"></div>
 <script>
 'use strict';
-const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.24';
+const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.25';
 const $=s=>document.querySelector(s),app=$('#app'),layer=$('#layer'),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=n=>'$'+Number(n).toLocaleString(),clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),DAY=864e5,HOUR=36e5,LIVE=60000;
 const deviceZone=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Tokyo'}catch{return 'Asia/Tokyo'}})();
 function get(k,def){try{return JSON.parse(localStorage.getItem('rc-'+k))??def}catch{return def}}
@@ -550,10 +550,22 @@ function logDelta(x){for(let k of ['cashDelta','delta','amountChange','balanceCh
 function captureLedger(j){let m=j?.me;if(!m?.log?.length)return;let key='activityBalance:'+token,book=get(key,{}),balance=m.cash;for(let i=0;i<m.log.length;i++){let x=m.log[i],k=ledgerKey(x,i,m),v=x.balanceAfter??x.balance??x.cashAfter;if(Number.isFinite(v))balance=v;else if(!Number.isFinite(balance)&&Number.isFinite(book[k]))balance=book[k];if(Number.isFinite(balance)){book[k]=balance;let delta=logDelta(x);balance=delta===null?undefined:balance-delta}else balance=undefined}set(key,Object.fromEntries(Object.entries(book).slice(-120)))}
 function activityText(x){
  const raw=String(x.text??'');
- if(x.betStatus==='won')return raw.replace(/ · Won (\$[\d,]+) · stake /,' · Bet won $1 · stake ');
- // Legacy records did not separate stake and winnings. Keep the amount
- // explicitly described as a credit rather than claiming it is profit.
- if(/^Race bet returned\b/i.test(raw))return raw.replace(/^Race bet returned\s*/i,'Bet won · ')+' credited';
+ const valid=n=>Number.isFinite(n)&&n>=0;
+ const number=m=>m?Number(m[1].replace(/,/g,'')):undefined;
+ const withAmount=(label,amount)=>label+(valid(amount)?' '+money(amount):'');
+ if(x.betStatus==='won'||/^Race bet returned\b/i.test(raw)){
+  // Winnings exclude the stake. Historic records with only a combined
+  // payout cannot be converted without the original stake.
+  const explicit=number(raw.match(/ · (?:Bet won|Won) \$([\d,]+) · stake /));
+  const payout=valid(x.n)?x.n:number(raw.match(/^Race bet returned\s+\$([\d,]+)$/i));
+  const winnings=valid(x.winnings)?x.winnings:valid(explicit)?explicit:valid(payout)&&valid(x.stake)&&payout>=x.stake?payout-x.stake:undefined;
+  return withAmount('Bet won',winnings);
+ }
+ if(x.betStatus==='lost'||/^Race bet lost\b/i.test(raw)){
+  const stake=valid(x.stake)?x.stake:number(raw.match(/(?:^Race bet lost| · Bet lost)\s*(?:·\s*)?(?:stake\s*)?\$([\d,]+)$/i));
+  return withAmount('Bet lost',stake);
+ }
+ if(x.betStatus==='refunded')return withAmount('Bet refunded',valid(x.stake)?x.stake:number(raw.match(/\$([\d,]+)$/)));
  return raw;
 }
 function activityRow(x,i,m){
