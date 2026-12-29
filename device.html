@@ -122,7 +122,7 @@
 .practiceChoices{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 .training-progress{display:flex;gap:5px;height:4px;margin-top:10px}.training-progress i{flex:1;background:#484c38}.training-progress i.on{background:#c5ab68}
 @media(max-width:700px){.training-body{display:block}.training-actions{justify-content:flex-start;margin-top:8px}.practiceChoices{justify-content:flex-start}.training-body h3{font-size:16px}.training-body p{font-size:12px}}
-/* THE STABILITY DEVICE v0.3 • first-person chamber */
+/* THE STABILITY DEVICE v0.4 • first-person chamber */
 :root{--paper:#e8dfbd;--metal:#26322b;--warm:#e7c98e}
 #game.immersive-3d{position:fixed;inset:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:#060b08;max-width:none;padding:0;margin:0}
 #game.immersive-3d .titlebar,#game.immersive-3d #mission,#game.immersive-3d #turnblock,#game.immersive-3d #controlStation,#game.immersive-3d #environmentBox{display:none!important}
@@ -182,7 +182,7 @@
 #game.immersive-3d #trainingBar .training-body p{font-size:14px;line-height:1.5;color:#d6dfc9;max-width:none;margin:4px 0}
 #game.immersive-3d #trainingBar .training-actions{margin-top:9px;justify-content:flex-start}
 #game.immersive-3d #trainingBar .training-progress{margin-top:8px}
-#game.immersive-3d.training #trainingBar.action-step{bottom:14px;width:min(560px,91vw);left:50%;padding:10px 13px}
+#game.immersive-3d.training #trainingBar.action-step{width:min(560px,91vw);left:50%;padding:10px 13px}
 #game.immersive-3d.training #trainingBar.action-step .training-top{display:none}
 #game.immersive-3d.training #trainingBar.action-step .training-body h3{font-size:16px}
 #game.immersive-3d.training #trainingBar.action-step .training-body p{font-size:12px}
@@ -206,8 +206,8 @@
 #game.simple .monitorrow{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
 #game.simple #trainingBar{margin:0 0 12px}
 #game.immersive-3d #trainingBar[hidden],#immersiveHUD[hidden],#counterHold[hidden],#hudTurn[hidden],#hudEvent[hidden],#phaseFlash[hidden],#goalRows[hidden]{display:none!important}
-@media(max-width:700px){.hud-top{padding:12px 12px}.hud-location{font-size:10px;gap:5px;letter-spacing:0}#hudCycle{font-size:9px;margin:0}#immersiveHUD button{font-size:10px;padding:8px 9px}.hud-topright{gap:3px}#hudGoal{bottom:65px;left:10px;width:min(215px,53vw)}#goalRows div{font-size:11px}.hud-bottom{bottom:13px;left:50%;max-width:95vw}.hud-bottom button{padding:8px 9px!important}#hudTurn{right:12px;top:53px}#game.immersive-3d .physical-layer .scene-back{left:10px;top:54px;font-size:10px;padding:6px 8px;min-width:0}#game.immersive-3d .physical-layer .station-target{font-size:10px;padding:4px 6px}#game.immersive-3d .physical-target .target-caption{font-size:10px;padding:3px 5px;bottom:-12px}#game.immersive-3d .physical-target.execute .target-caption{font-size:10px;bottom:50%}#game.immersive-3d #trainingBar{bottom:64px;padding:10px 12px}#game.immersive-3d #trainingBar .training-body p{font-size:12px}#game.immersive-3d.training #trainingBar.action-step{bottom:62px}#game.immersive-3d.training:has(#trainingBar.action-step) .hud-bottom{bottom:13px;right:auto;left:50%;transform:translateX(-50%)}#counterHold{right:8px;bottom:65px;width:min(200px,46vw)}.counter-shell{padding:13px 9px 8px}.counter-brand{font-size:14px}.counter-grille{height:14px}}
-@media(max-height:560px) and (orientation:landscape){#game.immersive-3d #trainingBar{bottom:7px;left:7px;transform:none;width:40vw;padding:8px}#game.immersive-3d #trainingBar.action-step{bottom:7px;left:7px;transform:none;width:40vw}.hud-bottom{bottom:8px}#hudGoal{bottom:10px;left:10px;width:225px}}
+@media(max-width:700px){.hud-top{padding:12px 12px}.hud-location{font-size:10px;gap:5px;letter-spacing:0}#hudCycle{font-size:9px;margin:0}#immersiveHUD button{font-size:10px;padding:8px 9px}.hud-topright{gap:3px}#hudGoal{bottom:65px;left:10px;width:min(215px,53vw)}#goalRows div{font-size:11px}.hud-bottom{bottom:13px;left:50%;max-width:95vw}.hud-bottom button{padding:8px 9px!important}#hudTurn{right:12px;top:53px}#game.immersive-3d .physical-layer .scene-back{left:10px;top:54px;font-size:10px;padding:6px 8px;min-width:0}#game.immersive-3d .physical-layer .station-target{font-size:10px;padding:4px 6px}#game.immersive-3d .physical-target .target-caption{font-size:10px;padding:3px 5px;bottom:-12px}#game.immersive-3d .physical-target.execute .target-caption{font-size:10px;bottom:50%}#game.immersive-3d #trainingBar{bottom:64px;padding:10px 12px}#game.immersive-3d #trainingBar .training-body p{font-size:12px}#game.immersive-3d.training:has(#trainingBar.action-step) .hud-bottom{bottom:13px;right:auto;left:50%;transform:translateX(-50%)}#counterHold{right:8px;bottom:65px;width:min(200px,46vw)}.counter-shell{padding:13px 9px 8px}.counter-brand{font-size:14px}.counter-grille{height:14px}}
+@media(max-height:560px) and (orientation:landscape){#game.immersive-3d #trainingBar{bottom:7px;left:7px;transform:none;width:40vw;padding:8px}.hud-bottom{bottom:8px}#hudGoal{bottom:10px;left:10px;width:225px}}
 /* Correct overlay layout + tighter diegetic affordances. */
 #game.immersive-3d .layout>aside.stack{display:none!important}
 #game.immersive-3d .layout>aside.stack.journal-open{display:flex!important}
@@ -215,7 +215,7 @@
 #game.immersive-3d .physical-target:hover .target-caption,#game.immersive-3d .physical-target:focus-visible .target-caption,#game.immersive-3d .physical-target.trainingFocus .target-caption,#game.immersive-3d .physical-target.grabbing .target-caption{opacity:1}
 #game.immersive-3d .physical-target.execute .target-caption{visibility:hidden}
 #game.immersive-3d .physical-target.execute{border:1px solid #dda77d55;background:transparent}
-#game.immersive-3d.training #trainingBar.reading-step{bottom:15px}
+
 #game.immersive-3d.training:has(#trainingBar.reading-step) .hud-bottom{bottom:140px;left:auto;right:18px;transform:none}
 #game.immersive-3d #trainingBar.action-step .training-top{display:flex!important;line-height:1;padding-bottom:3px}
 #game.immersive-3d #trainingBar.action-step .training-top button{padding:3px 6px;font-size:9px}
@@ -238,18 +238,62 @@
 .intro.cinema .terminalintro{inset:16% 17% 25%;background:#06120ee8;border:1px solid #829e72;box-shadow:0 0 35px #8ba47c35,inset 0 0 32px #162c1b;overflow:hidden}
 .intro.cinema .terminalintro .terminal-line{color:#bded9d;font-size:clamp(14px,2.3vw,32px);line-height:1.4}
 .intro.cinema .terminal-translation{font-size:clamp(12px,1.6vw,22px);line-height:1.4;color:#d5e1bf;margin-top:18px}
-@media(max-width:700px){#game.immersive-3d #trainingBar.action-step{top:95px;bottom:auto;max-width:94vw}#game.immersive-3d.training #trainingBar.reading-step{bottom:66px}#game.immersive-3d.training:has(#trainingBar.reading-step) .hud-bottom{bottom:13px;right:auto;left:50%;transform:translateX(-50%)}#game.immersive-3d .physical-target .target-caption{opacity:1!important}#game.immersive-3d .physical-target:not(.execute):not(.inspect) .target-caption{font-size:9px}#game.immersive-3d .physical-target.inspect .target-caption{font-size:9px;bottom:-10px}.intro.cinema .terminalintro{inset:18% 7% 24%}.intro.cinema .introtext p{max-width:100%}.intro.cinema .introbuttons{bottom:2%;right:4%}}
+@media(max-width:700px){#game.immersive-3d.training:has(#trainingBar.reading-step) .hud-bottom{bottom:13px;right:auto;left:50%;transform:translateX(-50%)}#game.immersive-3d .physical-target .target-caption{opacity:1!important}#game.immersive-3d .physical-target:not(.execute):not(.inspect) .target-caption{font-size:9px}#game.immersive-3d .physical-target.inspect .target-caption{font-size:9px;bottom:-10px}.intro.cinema .terminalintro{inset:18% 7% 24%}.intro.cinema .introtext p{max-width:100%}.intro.cinema .introbuttons{bottom:2%;right:4%}}
 #hudHint{position:absolute;bottom:89px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(500px,80vw);padding:8px 12px;color:#d2ddc5;background:#07110db8;border:1px solid #80928044;font:12px/1.45 var(--mono);text-align:center;text-shadow:0 2px #000}
 #hudMobileNav{position:absolute;left:50%;transform:translateX(-50%);bottom:13px;display:flex;max-width:97vw;gap:3px;pointer-events:auto;overflow-x:auto;scrollbar-width:none}
 #hudMobileNav button{white-space:nowrap;padding:7px 6px!important;font-size:9px!important}
 #hudMobileNav[hidden],#hudHint[hidden]{display:none!important}
-@media(max-width:700px){.hud-bottom{bottom:51px!important}.hud-bottom button{font-size:9px!important}#hudGoal{bottom:95px}#hudHint{bottom:176px;font-size:10px;max-width:90vw}#game.immersive-3d #trainingBar.reading-step{bottom:98px}#game.immersive-3d #trainingBar:not(.action-step){bottom:98px}#game.immersive-3d.training:has(#trainingBar.reading-step) .hud-bottom,#game.immersive-3d.training:has(#trainingBar.action-step) .hud-bottom{bottom:51px!important}#counterHold{bottom:100px}}
+@media(max-width:700px){.hud-bottom{bottom:51px!important}.hud-bottom button{font-size:9px!important}#hudGoal{bottom:95px}#hudHint{bottom:176px;font-size:10px;max-width:90vw}#game.immersive-3d.training:has(#trainingBar.reading-step) .hud-bottom,#game.immersive-3d.training:has(#trainingBar.action-step) .hud-bottom{bottom:51px!important}#counterHold{bottom:100px}}
 
+
+/* v0.4: tutorials never stretch to both viewport edges or swallow room input. */
+#game.immersive-3d.training #trainingBar{
+  top:auto;bottom:105px;height:max-content;min-height:0;max-height:none;
+  margin:0;pointer-events:none;overflow:visible;
+}
+#game.immersive-3d.training #trainingBar button{pointer-events:auto;touch-action:manipulation}
+#game.immersive-3d.training #trainingBar.action-step{
+  top:auto;bottom:14px;height:max-content;min-height:0;
+}
+#game.immersive-3d.training #trainingBar.reading-step{top:auto;bottom:15px}
+#game.immersive-3d.training #trainingBar.action-step .training-top{
+  display:flex!important;justify-content:space-between;align-items:center;padding:0;
+}
+#game.immersive-3d.training #trainingBar.action-step .training-top span{display:inline;font-size:9px}
+#game.immersive-3d.training #trainingBar.action-step .training-top button{padding:4px 7px;font-size:10px}
+#game.immersive-3d.training #trainingBar.action-step .training-body{margin-top:4px}
+#game.immersive-3d.training #trainingBar.action-step .training-body h3{margin:2px 0}
+#game.immersive-3d.training #trainingBar.action-step .training-actions:empty{display:none}
+#game.immersive-3d.training #trainingBar.action-step .training-actions{margin-top:6px}
+#game.immersive-3d.training #trainingBar.action-step .training-progress{margin-top:7px;height:3px}
+@media(max-width:700px){
+  #game.immersive-3d.training #trainingBar,
+  #game.immersive-3d.training #trainingBar.reading-step{
+    top:auto;bottom:100px;width:calc(100% - 24px);padding:10px 12px;
+  }
+  #game.immersive-3d.training #trainingBar.action-step{
+    top:87px;bottom:auto;height:max-content;min-height:0;
+    width:calc(100% - 24px);max-width:560px;padding:8px 11px;
+  }
+  #game.immersive-3d.training #trainingBar.action-step .training-body h3{font-size:15px}
+  #game.immersive-3d.training #trainingBar.action-step .training-body p{font-size:12px;line-height:1.35}
+  #game.immersive-3d.training #trainingBar.action-step .training-actions button{padding:7px 10px;min-height:34px}
+}
+@media(max-height:560px) and (orientation:landscape){
+  #game.immersive-3d.training #trainingBar,
+  #game.immersive-3d.training #trainingBar.reading-step{
+    top:auto;bottom:8px;left:8px;transform:none;width:min(40vw,440px);padding:8px;
+  }
+  #game.immersive-3d.training #trainingBar.action-step{
+    top:auto;bottom:8px;left:8px;transform:none;width:min(40vw,440px);padding:8px;
+  }
+  #game.immersive-3d.training #trainingBar .training-body p{font-size:12px;line-height:1.35}
+}
 </style>
 </head>
 <body>
 <noscript><p class="nojs">Enable JavaScript to operate the device.</p></noscript>
-<section id="menu" class="menu"><canvas id="menuCanvas" width="800" height="450"></canvas><div class="menugradient"></div><div class="menubody"><div class="filecode">СКРУНДА-1 / LATVIA · 2026</div><h1>THE <span>STABILITY</span> DEVICE</h1><div class="menuopts"><button class="primary" id="newButton">New investigation</button><button id="resumeButton" hidden>Resume investigation</button><button id="onlineButton">Online investigation</button><button id="tutorialButton">Start tutorial</button><button id="helpButton">Field guide</button></div><small>Version 0.3</small></div></section>
+<section id="menu" class="menu"><canvas id="menuCanvas" width="800" height="450"></canvas><div class="menugradient"></div><div class="menubody"><div class="filecode">СКРУНДА-1 / LATVIA · 2026</div><h1>THE <span>STABILITY</span> DEVICE</h1><div class="menuopts"><button class="primary" id="newButton">New investigation</button><button id="resumeButton" hidden>Resume investigation</button><button id="onlineButton">Online investigation</button><button id="tutorialButton">Start tutorial</button><button id="helpButton">Field guide</button></div><small>Version 0.4</small></div></section>
 <main id="game" class="app" hidden><div id="immersiveHUD" hidden>
  <div class="hud-top"><div class="hud-location"><span class="loc-dot"></span><span id="hudLocation">CHAMBER 04</span><span id="hudCycle">CYCLE 000</span></div><div class="hud-topright"><button id="hudMode">Simple mode</button><button id="hudPause" aria-label="Pause menu">☰</button></div></div>
  <div id="hudTurn" hidden></div>
@@ -281,7 +325,7 @@
 <script id="engine">
 (function(root){
 'use strict';
-const V='0.3', NAMES={f:'Frequency',v:'Voltage',p:'Polarity',c:'Channel',r:'Relay',val:'Valve',vent:'Ventilation'}, ISSUES=['Fire','Flooding','Freezing','Contamination','Electrical failure','Structural failure'], LOCS=['Main chamber','Containment cabinet','Cooling bank','Signal cabinet'], DEFAULT={f:2,v:2,p:1,c:0,r:0,val:1,vent:1}, DIFF={Easy:0.65,Normal:1,Hard:1.3,Extreme:1.65}, LENGTH={Short:3,Standard:5,Long:8};
+const V='0.4', NAMES={f:'Frequency',v:'Voltage',p:'Polarity',c:'Channel',r:'Relay',val:'Valve',vent:'Ventilation'}, ISSUES=['Fire','Flooding','Freezing','Contamination','Electrical failure','Structural failure'], LOCS=['Main chamber','Containment cabinet','Cooling bank','Signal cabinet'], DEFAULT={f:2,v:2,p:1,c:0,r:0,val:1,vent:1}, DIFF={Easy:0.65,Normal:1,Hard:1.3,Extreme:1.65}, LENGTH={Short:3,Standard:5,Long:8};
 const cap=(v,a=0,b=100)=>Math.max(a,Math.min(b,v)), copy=x=>JSON.parse(JSON.stringify(x));
 function rng(seed){let t=seed>>>0;return()=>{t+=0x6D2B79F5;let z=t;z=Math.imul(z^z>>>15,z|1);z^=z+Math.imul(z^z>>>7,z|61);return((z^z>>>14)>>>0)/4294967296}}
 function machine(seed,diff){let r=rng(seed),pick=a=>a[Math.floor(r()*a.length)];return{a:pick([2,3,4]),b:pick([1,2,3]),mul:pick([2,3]),mode:pick(['linear','cross','square']),active:pick([0,1,2]),divert:pick([0,1,2]),pressure:pick([2,3,4]),heat:pick([2,3]),relay:pick([0,1,2]),pSign:pick([1,-1]),phase:diff==='Hard'||diff==='Extreme',story:pick([0,1,2,3,4]),offset:pick([2,4,6])}}
@@ -319,8 +363,8 @@ const EXTERNAL=[
 ];
 function create(seed,difficulty,length,players){seed=seed>>>0;let m=machine(seed,difficulty),count=LENGTH[length]||3,initial=evalMachine(m,DEFAULT);
 return {version:V,seed,difficulty,length,players:players.slice(),turn:0,cycle:0,stage:0,count,controls:copy(DEFAULT),out:initial,issues:[0,0,0,0,0,0],damage:[],log:[],notes:[],unlocked:['manual','commission'],secrets:[],events:['Manual stabilization required.'],result:null,lastExternal:'Autonomous operation concluded.',rev:0,id:'D'+seed.toString(36).toUpperCase()}}
-function controlKeys(s){return s.version==='0.3'?(s.stage===0?['f','v']:s.stage===1?['f','v','val','vent']:Object.keys(DEFAULT)):Object.keys(DEFAULT)}
-function instrumentKeys(s){return s.version==='0.3'?(s.stage===0?['signal','pressure']:s.stage===1?['signal','pressure','temp']:['signal','pressure','temp','radiation','relay','geiger']):['signal','pressure','temp','radiation','relay','geiger']}
+function controlKeys(s){return ['0.3','0.4'].includes(s.version)?(s.stage===0?['f','v']:s.stage===1?['f','v','val','vent']:Object.keys(DEFAULT)):Object.keys(DEFAULT)}
+function instrumentKeys(s){return ['0.3','0.4'].includes(s.version)?(s.stage===0?['signal','pressure']:s.stage===1?['signal','pressure','temp']:['signal','pressure','temp','radiation','relay','geiger']):['signal','pressure','temp','radiation','relay','geiger']}
 function progressiveTarget(m,n,seed,diff){
  if(n>1)return targetFor(m,n,seed,diff);
  let r=rng(seed^Math.imul(n+1,0x45d9f3b)),list=[],base=evalMachine(m,DEFAULT);
@@ -332,7 +376,7 @@ function progressiveTarget(m,n,seed,diff){
  let {x,o}=list[Math.floor(r()*list.length)];
  return {witness:x,type:n,goals:n===0?[{key:'signal',op:'eq',v:o.signal},{key:'pressure',op:'range',v:[12,68]}]:[{key:'pressure',op:'eq',v:o.pressure},{key:'temp',op:'range',v:[Math.max(13,o.temp-5),Math.min(46,o.temp+5)]}]};
 }
-function getTarget(s){if(s.practice&&s.stage===0)return [{key:'signal',op:'eq',v:10},{key:'pressure',op:'range',v:[12,68]}];let m=machine(s.seed,s.difficulty);return (s.version==='0.3'?progressiveTarget(m,s.stage,s.seed,s.difficulty):targetFor(m,s.stage,s.seed,s.difficulty)).goals}
+function getTarget(s){if(s.practice&&s.stage===0)return [{key:'signal',op:'eq',v:10},{key:'pressure',op:'range',v:[12,68]}];let m=machine(s.seed,s.difficulty);return (['0.3','0.4'].includes(s.version)?progressiveTarget(m,s.stage,s.seed,s.difficulty):targetFor(m,s.stage,s.seed,s.difficulty)).goals}
 function docs(s){let m=machine(s.seed,s.difficulty);return{
 manual:{title:'Operating manual / fragment 02',date:'1946',body:'The relationship between electrical input and signal output is deterministic. Isolate variables. Do not confuse coincidence with causation.\n\nThe channel selector reroutes internal processes. Changes may not affect all systems equally.\n\n[Pages 3–19 removed.]'},
 commission:{title:'Commissioning report',date:'1946',body:'Device accepted for autonomous operation.\n\nAUTONOMOUS INTERVAL: 40 YEARS.\n\nManual correction will be required at the conclusion of the interval. Technical documents are to be transferred to the Central Archive.\n\n[Facility designation redacted.]'},
@@ -346,7 +390,7 @@ secretPrint:{title:'Unscheduled printer output',date:'2066',body:'OPERATOR REPLA
 secretPanel:{title:'Auxiliary panel / Object record',date:'1951',body:'The cabinet was not present when the facility was constructed. No engineer has provided an account of its installation.\n\nThe panel is not to be removed.'}
 }}
 function step(s,raw,actor){
-if(s.result)throw Error('Investigation concluded');if(actor!==s.turn)throw Error('Only the current operator can execute');let x=validateControls(raw),n=copy(s),m=machine(s.seed,s.difficulty),o=evalMachine(m,x,s.controls.r),factor=DIFF[s.difficulty]||1;if(s.version==='0.3')for(let k of Object.keys(DEFAULT))if(!controlKeys(s).includes(k)&&x[k]!==s.controls[k])throw Error('This subsystem is not active yet');
+if(s.result)throw Error('Investigation concluded');if(actor!==s.turn)throw Error('Only the current operator can execute');let x=validateControls(raw),n=copy(s),m=machine(s.seed,s.difficulty),o=evalMachine(m,x,s.controls.r),factor=DIFF[s.difficulty]||1;if(['0.3','0.4'].includes(s.version))for(let k of Object.keys(DEFAULT))if(!controlKeys(s).includes(k)&&x[k]!==s.controls[k])throw Error('This subsystem is not active yet');
 n.cycle++;n.controls=x;n.out=o;let events=[],newly=[],changes=Object.keys(x).filter(k=>x[k]!==s.controls[k]).map(k=>NAMES[k].toUpperCase()+' '+shortVal(k,s.controls[k])+' → '+shortVal(k,x[k]));
 let goals=getTarget(s),success=goals.every(g=>meets(o,g));let late=s.stage/(s.count-1||1),strain=1+late*1.2+Math.max(0,n.cycle-12)*.025;
 let risk=[
@@ -374,7 +418,7 @@ if(x.f===7&&x.c===m.active&&x.p===m.pSign){unlock('secretRadio');if(!n.secrets.i
 if(x.v===0&&x.r===1&&x.val===2){unlock('secretPrint');if(!n.secrets.includes('print')){n.secrets.push('print');events.push('The printer produces a document dated 2066.')}}
 if(x.f===0&&x.v===0&&x.c===m.divert){unlock('secretPanel');if(!n.secrets.includes('panel')){n.secrets.push('panel');events.push('A concealed auxiliary panel opens.')}}
 if(fail>=0){n.result={kind:'failure',issue:ISSUES[fail]};events.push('Critical environmental failure.')}
-else if(success){n.stage++;events.push('Stabilization requirement satisfied.');if(n.stage>=n.count){n.result={kind:'success'};unlock('final');events.push('Autonomous operation restored.')}else{unlock(n.stage===1?'diary':n.stage===2?'discipline':'relay');events.push('Next operating requirement received.');if(n.version==='0.3'&&n.stage===1)events.push('Cooling subsystem and thermal probe powered on.');if(n.version==='0.3'&&n.stage===2)events.push('Containment and relay cabinets unlocked. Auxiliary counter available.');}}
+else if(success){n.stage++;events.push('Stabilization requirement satisfied.');if(n.stage>=n.count){n.result={kind:'success'};unlock('final');events.push('Autonomous operation restored.')}else{unlock(n.stage===1?'diary':n.stage===2?'discipline':'relay');events.push('Next operating requirement received.');if(['0.3','0.4'].includes(n.version)&&n.stage===1)events.push('Cooling subsystem and thermal probe powered on.');if(['0.3','0.4'].includes(n.version)&&n.stage===2)events.push('Containment and relay cabinets unlocked. Auxiliary counter available.');}}
 if(n.cycle%4===0||success||n.result){let idx=n.result?.kind==='failure'?2:Math.min(2,Math.floor((n.stage+Math.floor(n.cycle/8))/2));n.lastExternal=n.result?.kind==='success'?'External observations have ceased reporting new anomalies. Outcome unverified.':EXTERNAL[m.story][idx];events.push(n.lastExternal)}
 newly.forEach(t=>events.push('Archive retrieved: '+t));
 if(!events.length)events.push('Cycle completed.');
@@ -746,7 +790,7 @@ return{World,controls,stations,cameras,project,lerp3,mix,clamp};
 /* Direct interaction, cinematic sequencing, archive events, and practice investigation. */
 let training=null;
 let discoveryQueue=[],discoveryCurrent=null,discoveryTimer=null,cinematicTimers=[],physicalFlashUntil=0,latestWorld=null;
-const worldCache=new WeakMap();let using3D=true,cam3=null,camTick=0,pointerDrag=null,fxLast=[0,0,0,0,0,0],lastPhysicalView='';
+const worldCache=new WeakMap();let using3D=true,cam3=null,camTransition=null,pointerDrag=null,fxLast=[0,0,0,0,0,0],lastPhysicalView='';
 function getWorld(cv){if(!cv)return null;if(worldCache.has(cv))return worldCache.get(cv);try{let w=new Retro3D.World(cv);worldCache.set(cv,w);return w}catch(err){console.warn('3D renderer unavailable:',err.message);worldCache.set(cv,null);return null}}
 function physicalReady(){return using3D&&mode==='immersive'&&!!state}
 function setDraftControl(k,value,kind='click'){if(!active()||!E.controlKeys(state).includes(k)||!trainingCanSet(k))return false;let n=Number(value);if(draft[k]===n)return false;draft[k]=n;physicalSfx(kind);renderControls();onTrainingControl(k,n);refreshTraining();positionPhysical();return true}
@@ -778,10 +822,35 @@ function positionPhysical(){let layer=$('physicalLayer'),vp=latestWorld?.vp;if(!
  $('physicalHelp').textContent=!a&&!state.result?'Observation only — controls locked.':view==='main'?'Select a station to move closer.':view==='signal'?'Drag the dials, click switches or EXECUTE.':view==='cooling'?'Drag the valve or select ventilation.':view==='electrical'?'Click the relay lever.':view==='containment'?'Inspect the Geiger counter.':'Inspect the printer or archive.';
 }
 function update3DViewport(){let root=$('game');root.classList.toggle('three-room',using3D);root.classList.toggle('immersive-3d',using3D&&mode==='immersive');if(lastPhysicalView!==view+'-'+state?.stage+'-'+Number(state?.issues.some(a=>a>0))||$('physicalLayer').hidden!==!physicalReady())rebuildPhysical();if(mode==='simple')$('physicalLayer').hidden=true;else if(!using3D)$('physicalHelp').textContent='';}
-function draw3DRoom(cv,t,s,which='main',opts={}){let w=getWorld(cv);if(!w)return false;let target=Retro3D.cameras[which]||Retro3D.cameras.main;let cam=target;if(cv.id==='roomCanvas'){
- if(!cam3)cam3={eye:target.eye.slice(),at:target.at.slice(),fov:target.fov};let dt=Math.max(.01,Math.min(.10,(t-camTick)/1000||.04)),a=1-Math.exp(-dt*6.2);camTick=t;cam3={eye:Retro3D.lerp3(cam3.eye,target.eye,a),at:Retro3D.lerp3(cam3.at,target.at,a),fov:Retro3D.mix(cam3.fov,target.fov,a)};cam=cam3;latestWorld=w;
- // In portrait the scene has more vertical room, so widen the field of view a little.
- let aspect=cv.clientWidth/cv.clientHeight;if(aspect<.8){let q={...cam,eye:cam.eye.slice(),at:cam.at.slice()};if(which==='main'){q.eye[2]=5.12;q.fov=110}else if(which==='signal'){q.eye[2]+=1.90;q.fov=92}else if(['scope','terminal','pressure','thermal','environment'].includes(which)){q.fov=74}else{q.eye[2]+=1.35;q.fov=82}cam=q}else if(aspect<1.45){cam={...cam,fov:Math.min(90,Math.atan(Math.tan(cam.fov*Math.PI/360)*1.25)*360/Math.PI)};}
+// Apply the viewport framing to the destination pose before moving the camera.
+function roomCameraTarget(which,aspect){
+ let base=Retro3D.cameras[which]||Retro3D.cameras.main;
+ let q={eye:base.eye.slice(),at:base.at.slice(),fov:base.fov};
+ if(aspect<.8){
+   if(which==='main'){q.eye[2]=5.12;q.fov=110}
+   else if(which==='signal'){q.eye[2]+=1.90;q.fov=92}
+   else if(['scope','terminal','pressure','thermal','environment'].includes(which))q.fov=74;
+   else{q.eye[2]+=1.35;q.fov=82}
+ }else if(aspect<1.45){q.fov=Math.min(90,Math.atan(Math.tan(q.fov*Math.PI/360)*1.25)*360/Math.PI)}
+ return q
+}
+function smoothRoomCamera(which,aspect,t){
+ const target=roomCameraTarget(which,aspect),key=which+':'+(aspect<.8?'portrait':aspect<1.45?'narrow':'wide');
+ if(!cam3){cam3=target;camTransition={key,from:target,to:target,start:t,duration:0};return cam3}
+ if(!camTransition||camTransition.key!==key){
+   let dist=Math.hypot(...target.eye.map((v,i)=>v-cam3.eye[i]));
+   let duration=camTransition?.key.split(':')[0]===which?300:Math.min(780,Math.max(520,480+dist*40));
+   if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)duration=160;
+   camTransition={key,from:cam3,to:target,start:t,duration};
+ }
+ const tr=camTransition,u=tr.duration?Math.max(0,Math.min(1,(t-tr.start)/tr.duration)):1;
+ // Smoothstep: gently accelerates, decelerates and settles exactly at the destination.
+ const a=u*u*(3-2*u);
+ cam3=u===1?tr.to:{eye:Retro3D.lerp3(tr.from.eye,tr.to.eye,a),at:Retro3D.lerp3(tr.from.at,tr.to.at,a),fov:Retro3D.mix(tr.from.fov,tr.to.fov,a)};
+ return cam3
+}
+function draw3DRoom(cv,t,s,which='main',opts={}){let w=getWorld(cv);if(!w)return false;let cam=Retro3D.cameras[which]||Retro3D.cameras.main;if(cv.id==='roomCanvas'){
+ cam=smoothRoomCamera(which,cv.clientWidth/Math.max(1,cv.clientHeight),t);latestWorld=w;
  }let d=opts.dark?null:(s===state&&active()?draft:s?.controls);try{w.render('room',cam,s,d,t,{...opts,heldCounter:cv.id==='roomCanvas'&&heldCounter,press:performance.now()<physicalFlashUntil});if(cv.id==='roomCanvas')positionPhysical();return true}catch(e){console.warn('Room renderer failed',e);worldCache.set(cv,null);return false}}
 function drawMenu3D(cv,t){let w=getWorld(cv);if(!w)return false;let z=t/1000;try{w.render('room',{eye:[-1.7+Math.sin(z*.085)*.35,1.9,4.3],at:[.7,1.65,-2.5],fov:56},null,E.DEFAULT,t,{dark:false,torch:.20,noShake:true});return true}catch(e){worldCache.set(cv,null);return false}}
 const CINEMA=[
@@ -826,13 +895,13 @@ function dangerAudio(t){if(!state||state.result||$('game').hidden||!$('intro').h
 /* The first few minutes teach an actual example, not an encyclopedia. */
 const PRACTICE=[
  {h:'You are trapped inside.',p:'The terminal claims that society depends on this machine. Forty years of automatic operation have ended. Meet its requested readings to restore automatic operation.',button:'Begin training'},
- {h:'Find the oscilloscope',p:'Click the Signal station, then its oscilloscope. Look at the green instrument screen.',action:true},
- {h:'Read the signal',p:'The machine asks for SIGNAL = 10. What is the current reading on the oscilloscope?',answers:['6','10','18'],correct:0},
- {h:'Change ONE thing',p:'Turn Frequency from 2 to 3. Keep voltage at 2. This is an experiment.',action:true},
+ {h:'Find the oscilloscope',p:'Select the Signal station, then examine its green oscilloscope.',action:true},
+ {h:'Read the signal',p:'Target: SIGNAL = 10. What is the current oscilloscope reading?',answers:['6','10','18'],correct:0},
+ {h:'Change ONE thing',p:'Turn Frequency from 2 to 3. Leave voltage at 2.',action:true},
  {h:'Commit your experiment',p:'Press EXECUTE on the red button. A changed knob alone does not produce a new reading.',action:true},
  {h:'Observe the result',p:'Look at the oscilloscope again. The machine has reacted to your experiment.',action:true},
  {h:'What happened?',p:'The signal was 6 before the experiment. What did one extra frequency step do?',answers:['It rose by 2','It rose by 4','It fell by 2'],correct:0},
- {h:'Check the second reading',p:'Go back to the Chamber, select Cooling bank, then inspect its pressure gauge. The required pressure is 12–68 kPa.',action:true},
+ {h:'Check the second reading',p:'Go to the Cooling bank and inspect its pressure gauge. Required pressure: 12–68 kPa.',action:true},
  {h:'Make a prediction',p:'Frequency 2 gave signal 6. Frequency 3 gave signal 8. If you set frequency to 4, what do you predict?',answers:['9','10','12'],correct:1},
  {h:'Test your prediction',p:'Return to the Signal station. Turn frequency to 4, leaving voltage unchanged.',action:true},
  {h:'Stabilize the first subsystem',p:'Press EXECUTE. If the signal is 10 and pressure is within range, the next subsystem activates.',action:true},
@@ -840,12 +909,12 @@ const PRACTICE=[
  {h:'Write down your discovery',p:'Open the shared notebook. Write what you learned about frequency and signal. Notes are written by players, never by the machine.',button:'Open notebook'},
  {h:'The room is part of the puzzle',p:'A bad setting can cause fire, flooding, freezing, contamination or damage. Severe issues can kill you or destroy the device. Learn to recognize them early.',button:'Try a recovery exercise'},
  {h:'Recover from overheating',p:'This isolated exercise has a fire caused by high frequency. Set Frequency to 3, set Ventilation to LOW at the Cooling bank, then EXECUTE at Signal station.',action:true},
- {h:'A new physical instrument',p:'The fire is receding. In a real investigation, keep using safe settings until it is gone. For this last exercise, pick up the Geiger counter in Containment and press MEASURE.',button:'Inspect containment'},
+ {h:'A new physical instrument',p:'The fire is receding. In a real investigation, keep using safe settings until it is gone. For this last exercise, pick up the Geiger counter in Containment and press MEASURE.',button:'Inspect containment',action:true},
  {h:'Ready to investigate.',p:'In a real investigation your machine has different hidden rules. Work with your team, keep your notebook, and watch what the environment is telling you.',button:'Finish tutorial'}
 ];
 function trainingCanSet(k){if(!training)return true;let i=training.step;return i===3&&k==='f'||i===9&&k==='f'||i===14&&['f','vent'].includes(k)}
 function trainingCanExecute(){return !training||[4,10,14].includes(training.step)}
-function trainingTarget(k){if(!training)return false;let i=training.step;return i===1&&['scopeInspect','signal'].includes(k)||i===3&&k==='f'||i===4&&k==='execute'||i===5&&k==='scopeInspect'||i===7&&['pressureInspect','cooling'].includes(k)||i===9&&k==='f'||i===10&&k==='execute'||i===14&&['f','vent','execute'].includes(k)||i===15&&['geiger','containment'].includes(k)}
+function trainingTarget(k){if(!training)return false;let i=training.step;return i===1&&['scopeInspect','signal'].includes(k)||i===3&&k==='f'||i===4&&k==='execute'||i===5&&['scopeInspect','signal'].includes(k)||i===7&&['pressureInspect','cooling'].includes(k)||i===9&&k==='f'||i===10&&k==='execute'||i===14&&['f','vent','execute'].includes(k)||i===15&&['geiger','containment'].includes(k)}
 function startTraining(){training={step:0,previousMode:mode};network=null;clearInterval(netPoll);resetDiscoveries();let demo=E.create(0,'Easy','Short',['Trainee']);demo.practice=true;showGame(demo,0,null);$('trainingBar').hidden=false;refreshTraining();closeModal()}
 function trainingAdvance(n){if(!training||n===training.step)return;training.step=n;refreshTraining();if(state){renderControls();rebuildPhysical();updateImmersion()}}
 function onTrainingControl(k,n){if(!training)return;let i=training.step;if(i===3&&k==='f'&&n===3)trainingAdvance(4);if(i===9&&k==='f'&&n===4)trainingAdvance(10)}
@@ -858,14 +927,31 @@ function trainingAfterCycle(old,s){if(!training)return;let i=training.step;if(i=
 function trainingConfigOK(){return trainingBeforeExecute()}
 function trainingNavigate(v){if(mode==='immersive'){chooseView(v);return}onInspectView(v)}
 function trainingFault(){let demo=E.create(0,'Easy','Short',['Trainee']);demo.practice=true;demo.stage=1;let bad={...demo.controls,f:9,v:3,vent:0};for(let i=0;i<3;i++)demo=E.step(demo,bad,0);demo.notes=state.notes;demo.stage=1;demo.result=null;state=demo;draft=E.copy(demo.controls);view='main';training.step=14;render();rebuildPhysical();refreshTraining();sfx('fire')}
-function trainingGeiger(){state.stage=2;state.issues=[0,0,0,0,0,0];state.damage=[];draft=E.copy(state.controls);render();if(mode==='simple'){openTab('Instruments');training.step=15;refreshTraining()}else chooseView('containment')}
+function trainingGeiger(){if(!training.geigerReady){training.geigerReady=true;state.stage=2;state.issues=[0,0,0,0,0,0];state.damage=[];draft=E.copy(state.controls);render()}if(mode==='simple'){openTab('Instruments');refreshTraining()}else chooseView('containment')}
+function requestTrainingExit(){showModal('<div class="boxhead"><h2>Leave tutorial?</h2></div><p>Training progress will be lost.</p><div class="flex"><button id="resumeTraining" class="primary">Keep training</button><button id="confirmTrainingExit">Exit tutorial</button></div>');btn('resumeTraining',closeModal);btn('confirmTrainingExit',finishTraining)}
+function practiceRoute(i){
+ if(mode!=='immersive')return null;
+ if(i===1||i===5)return view==='signal'?['scope','Inspect oscilloscope']:['signal','Go to Signal station'];
+ if(i===7)return view==='cooling'?['pressure','Inspect pressure gauge']:['cooling','Go to Cooling bank'];
+ if([3,4,9,10].includes(i)&&view!=='signal')return ['signal','Go to Signal station'];
+ if(i===14){
+   if(draft.f!==3&&view!=='signal')return ['signal','Go to Signal station'];
+   if(draft.f===3&&draft.vent!==1&&view!=='cooling')return ['cooling','Go to Cooling bank'];
+   if(draft.f===3&&draft.vent===1&&view!=='signal')return ['signal','Return to Signal station'];
+ }
+ return null
+}
 function refreshTraining(){let b=$('trainingBar');if(!b)return;b.hidden=!training;if(!training||!state)return;let i=training.step,t=PRACTICE[i];if(!t)return;b.classList.toggle('action-step',!!t.action);b.classList.toggle('reading-step',[2,6,8].includes(i));let actions='';
  if(t.answers)actions='<div class="practiceChoices">'+t.answers.map((a,n)=>'<button data-answer="'+n+'">'+esc(a)+'</button>').join('')+'</div>';
  else if(t.button)actions='<button class="primary" id="practiceNext">'+esc(t.button)+'</button>';
  if(mode==='simple'&&[1,5,7].includes(i))actions='<button class="primary" id="practiceRead">'+(i===7?'Read pressure gauge':'Read oscilloscope')+'</button>';
- if(i===15&&mode==='simple')actions+='<button id="practiceMeasure">Open instruments</button>';
- b.innerHTML='<div class="training-top"><span>TRAINING / '+(i+1)+' OF '+PRACTICE.length+'</span><button id="exitTraining">Exit</button></div><div class="training-body"><div><h3>'+esc(t.h)+'</h3><p>'+esc(t.p)+'</p></div><div class="training-actions">'+actions+'</div></div><div class="training-progress">'+PRACTICE.map((_,n)=>'<i class="'+(n<=i?'on':'')+'"></i>').join('')+'</div>';
- btn('exitTraining',finishTraining);if($('practiceNext'))btn('practiceNext',()=>{if(i===0){trainingAdvance(1)}else if(i===11)trainingAdvance(12);else if(i===12){activeNoteMode='custom';openJournal('Notebook')}else if(i===13)trainingFault();else if(i===15)trainingGeiger();else if(i===16)finishTraining()});
+ if(i===15&&mode==='simple'&&training.geigerReady)actions='<button class="primary" id="practiceMeasure">Open instruments</button>';
+ let route=practiceRoute(i);
+ if(route)actions='<button class="primary" id="practiceNavigate">'+esc(route[1])+'</button>';
+ if(i===15&&mode==='immersive'&&training.geigerReady&&view==='containment'&&!heldCounter)actions='';
+ if(i===15&&mode==='immersive'&&heldCounter)actions='';
+ b.innerHTML='<div class="training-top"><span>TRAINING / '+(i+1)+' OF '+PRACTICE.length+'</span><button id="exitTraining">Exit tutorial</button></div><div class="training-body"><div><h3>'+esc(t.h)+'</h3><p>'+esc(t.p)+'</p></div><div class="training-actions">'+actions+'</div></div><div class="training-progress">'+PRACTICE.map((_,n)=>'<i class="'+(n<=i?'on':'')+'"></i>').join('')+'</div>';
+ btn('exitTraining',requestTrainingExit);if($('practiceNavigate')&&route)btn('practiceNavigate',()=>chooseView(route[0]));if($('practiceNext'))btn('practiceNext',()=>{if(i===0){trainingAdvance(1)}else if(i===11)trainingAdvance(12);else if(i===12){activeNoteMode='custom';openJournal('Notebook')}else if(i===13)trainingFault();else if(i===15)trainingGeiger();else if(i===16)finishTraining()});
  b.querySelectorAll('[data-answer]').forEach(el=>el.onclick=()=>{if(+el.dataset.answer!==t.correct){toast('Look at the instrument and try again.');return}if(i===2){trainingAdvance(3);if(mode==='immersive')chooseView('signal')}else if(i===6){trainingAdvance(7)}else if(i===8){trainingAdvance(9);if(mode==='immersive')chooseView('signal')}});
  if($('practiceRead'))btn('practiceRead',()=>{openTab('Instruments');onInspectView(i===7?'pressure':'scope')});if($('practiceMeasure'))btn('practiceMeasure',()=>openTab('Instruments'));
  if($('physicalLayer'))$('physicalLayer').querySelectorAll('[data-station]').forEach(e=>e.classList.toggle('trainingFocus',trainingTarget(e.dataset.station)));positionPhysical()
@@ -891,12 +977,12 @@ function updateImmersion(){if(!state)return;let s=state,is=mode==='immersive'&&u
 }
 function openJournal(which,keepDoc=false){if(!state)return;tab=which;if(!keepDoc){docOpen=null;record=null}renderTab();if(mode==='immersive'&&using3D){$('researchBox').classList.add('journal-open');$('journalClose').hidden=false;lastJournal=which;if(which==='Log')onInspectLog()}else{$('journalClose').hidden=true;$('researchBox').scrollIntoView({behavior:'smooth',block:'start'})}}
 function closeJournal(){if($('researchBox'))$('researchBox').classList.remove('journal-open');if($('journalClose'))$('journalClose').hidden=true;lastJournal=null}
-function showOperatorMenu(){showModal('<div class="boxhead"><h2>Paused</h2><button id="resumeRoom">Resume</button></div><button id="switchUI">'+(mode==='immersive'?'Simple mode':'Immersive mode')+'</button><button id="openManual">Field guide</button>'+(network?'<button id="roomCode">Match code</button>':'')+'<button id="roomExit">Main menu</button>');btn('resumeRoom',closeModal);btn('switchUI',()=>{closeModal();setMode()});btn('openManual',()=>guide());btn('roomExit',goMenu);if($('roomCode'))btn('roomCode',showCode)}
+function showOperatorMenu(){showModal('<div class="boxhead"><h2>Paused</h2><button id="resumeRoom">Resume</button></div><button id="switchUI">'+(mode==='immersive'?'Simple mode':'Immersive mode')+'</button><button id="openManual">Field guide</button>'+(network?'<button id="roomCode">Match code</button>':'')+'<button id="roomExit">Main menu</button>');btn('resumeRoom',closeModal);btn('switchUI',()=>{closeModal();setMode()});btn('openManual',()=>guide());btn('roomExit',()=>training?requestTrainingExit():goMenu());if($('roomCode'))btn('roomCode',showCode)}
 function showTeam(){let s=state;if(network){showCode();return}showModal('<h2>Research team</h2>'+s.players.map((p,i)=>'<button data-observer="'+i+'">'+esc(p)+(i===s.turn?' — current operator':'')+'</button>').join('')+'<button id="teamClose">Close</button>');$('modalContent').querySelectorAll('[data-observer]').forEach(b=>b.onclick=()=>{identity=+b.dataset.observer;draft=E.copy(s.controls);closeModal();render();rebuildPhysical();save()});btn('teamClose',closeModal)}
 function currentMeterLocation(){return view==='containment'?1:['cooling','pressure','thermal'].includes(view)?2:['signal','scope','terminal'].includes(view)?3:0}
 function updateCounter(measure){if(!state||!heldCounter)return;let loc=currentMeterLocation();if(measure){instrumentPlace=loc;counterMeasured={loc,reading:state.out.readings[loc]};counterCycle=state.cycle;geigerSound();physicalSfx('switch')}
 let value=counterMeasured&&counterMeasured.loc===loc&&counterCycle===state.cycle?counterMeasured.reading:null;$('counterLocation').textContent=E.LOCS[loc].toUpperCase();$('counterRead').textContent=value===null?'--':String(value).padStart(2,'0');$('counterBar').style.width=(value===null?0:Math.min(100,value/30*100))+'%';}
-function pickCounter(){if(!E.instrumentKeys(state).includes('geiger'))return;heldCounter=true;counterMeasured=null;physicalSfx('latch');$('counterHold').hidden=false;updateCounter(false);rebuildPhysical();onInspectView('geigerHeld')}
+function pickCounter(){if(!E.instrumentKeys(state).includes('geiger'))return;heldCounter=true;counterMeasured=null;physicalSfx('latch');$('counterHold').hidden=false;updateCounter(false);rebuildPhysical();onInspectView('geigerHeld');refreshTraining()}
 function cyclePresentation(old,s){if(!old)return;counterMeasured=null;updateCounter(false);if(training)return;if(s.stage>old.stage&&!s.result){let txt=s.stage===1?'THERMAL PROBE ONLINE':s.stage===2?'CONTAINMENT & RELAY ONLINE':'NEXT DIRECTIVE RECEIVED';$('phaseFlash').innerHTML=esc(txt)+'<small>'+esc(s.stage===1?'Cooling valve and ventilation controls available.':s.stage===2?'Locate and pick up the Geiger counter.':'Consult the directive terminal.')+'</small>';$('phaseFlash').hidden=false;clearTimeout(phaseTimer);phaseTimer=setTimeout(()=>$('phaseFlash').hidden=true,4000);rebuildPhysical()}
 let alarm=s.events.find(x=>/contamination release|fire spreads|smoke|pipes start|water rises|electrical arcs|sparks|ceiling|frost|ice begins|cracks spread/i.test(x));if(alarm){$('hudEvent').textContent=alarm;$('hudEvent').hidden=false;clearTimeout(eventTimer);eventTimer=setTimeout(()=>$('hudEvent').hidden=true,5500)}
 if(s.lastExternal!==old.lastExternal&&!s.result){let msg=s.lastExternal;setTimeout(()=>{if(state!==s||training||$('game').hidden)return;showExternalReport(msg)},alarm?1800:500)}
@@ -948,7 +1034,9 @@ function drawTown(cv,t,hatch=false){let g=cv.getContext('2d');g.setTransform(cv.
 function building(x,y,w,h,n){rect(g,x,y,w,h,'#748075');poly(g,[[x+w,y],[x+w+35,y-18],[x+w+35,y+h-18],[x+w,y+h]],'#48584e');poly(g,[[x,y],[x+35,y-18],[x+w+35,y-18],[x+w,y]],'#414f47');for(let a=0;a<n;a++)for(let b=0;b<3;b++){let xx=x+13+a*(w-20)/n,yy=y+15+b*(h-20)/3;rect(g,xx,yy,17,24,'#2d3931');rect(g,xx+3,yy+2,11,18,r()>.7?'#9caba0':'#182820');line(g,xx+9,yy,xx+9,yy+23,'#7d887b')}}
 if(!hatch){building(45,85,245,178,8);building(476,115,245,145,8);poly(g,[[355,247],[445,247],[620,450],[210,450]],'#676e64');line(g,400,247,398,450,'#969a81',1);for(let i=0;i<38;i++){let x=r()*800,y=250+r()*200;line(g,x,y,x-5,y-12,'#344b36',2)}}else{poly(g,[[147,260],[245,123],[550,123],[660,260]],'#596459');poly(g,[[219,260],[282,146],[512,146],[575,260]],'#283c31');rect(g,318,167,164,125,'#1c2b21');rect(g,329,178,142,110,'#6d7663');rect(g,341,187,118,100,'#283229');for(let i=0;i<7;i++)line(g,340,194+i*12,459,194+i*12,'#485345',3);rect(g,440,228,8,21,'#abb398');poly(g,[[275,286],[525,286],[650,450],[150,450]],'#6d7060');for(let i=0;i<70;i++){let x=r()*800,y=258+r()*190;line(g,x,y,x-6,y-14,'#354d35',2)}}let gr=g.createRadialGradient(400,225,90,400,225,450);gr.addColorStop(0,'#0000');gr.addColorStop(1,'#0b140cbb');g.fillStyle=gr;g.fillRect(0,0,800,450)}
 function fallback2D(id){let c=$(id);if(!c)return null;if(c.getContext('2d'))return c;let n=c.cloneNode(false);c.replaceWith(n);worldCache.set(n,null);return n}
-let frameLast=0;function loop(t){requestAnimationFrame(loop);if(t-frameLast<35)return;frameLast=t;
+let frameLast=0;function loop(t){requestAnimationFrame(loop);
+ const moving=state&&!$('game').hidden&&mode==='immersive'&&using3D&&cam3&&(!camTransition||camTransition.key.split(':')[0]!==view||t<camTransition.start+camTransition.duration);
+ if(!moving&&t-frameLast<35)return;frameLast=t;
  if(!$('menu').hidden){if(!drawMenu3D($('menuCanvas'),t)){let c=fallback2D('menuCanvas');drawRoom(c,t,null,{x:465,y:218,z:1.09},true)}}
  if(!$('game').hidden&&mode==='immersive'&&state&&$('intro').hidden){
   if(!draw3DRoom($('roomCanvas'),t,state,view)){if(using3D){using3D=false;mode='simple';update3DViewport();render();toast('3D is unavailable on this device. Simple mode is ready.');}let target=viewTargets[view]||viewTargets.main;for(let k of ['x','y','z'])sceneZoom[k]+=(target[k]-sceneZoom[k])*.12;drawRoom(fallback2D('roomCanvas'),t,state,sceneZoom)}
@@ -968,7 +1056,7 @@ async function pollLobby(){if(!lobby)return;try{let ans=await api('/api/status',
 function showCode(){showModal('<h2>Research team</h2><div class="screen"><b>'+esc(network.code)+'</b></div><button id="copyCode">Copy match code</button><button id="copyLink">Copy invite URL</button><button id="closeCode">Close</button>');btn('copyCode',()=>copyText(network.code));btn('copyLink',()=>copyText(network.base+'/?join='+encodeURIComponent(network.code)));btn('closeCode',closeModal)}
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch{showModal('<h2>Copy</h2><textarea id="copyField" rows="3">'+esc(t)+'</textarea><button id="doneCopy">Close</button>');$('copyField').select();btn('doneCopy',closeModal)}}
 function startPoll(){clearInterval(netPoll);netPoll=setInterval(async()=>{if(!network||netBusy||$('game').hidden)return;let net=network;try{let ans=await api('/api/status',{code:net.code,token:net.token},net.base);if(!network||network.code!==net.code||!ans.state)return;if(ans.state.cycle>state.cycle)updateCycle(ans.state);else if(ans.state.rev>state.rev){state=ans.state;save();if(tab!=='Notebook'||!$('tabContent').contains(document.activeElement))renderTab()}if($('netStatus'))$('netStatus').textContent='Connected'}catch{if($('netStatus'))$('netStatus').textContent='Reconnecting…'}},2400)}
-bindImmersion();btn('controlJump',()=>$('controlStation').scrollIntoView({behavior:'smooth'}));btn('researchJump',()=>$('researchBox').scrollIntoView({behavior:'smooth'}));btn('newButton',setup);btn('tutorialButton',startTraining);btn('helpButton',()=>guide());btn('guideButton',()=>guide());btn('resumeButton',async()=>{if(!localSave)return;let {state:s,identity:i,network:n,mode:m}=localSave;mode=m||mode;if(n){try{let ans=await api('/api/status',{code:n.code,token:n.token},n.base);s=ans.state||s}catch{toast('Server unavailable. Resume when connected.');return}}showGame(s,i,n)});btn('onlineButton',()=>onlineSetup());btn('modeButton',setMode);btn('menuButton',goMenu);btn('execute',execute);btn('resetDraft',()=>{if(active()){draft=E.copy(state.controls);renderControls();sfx('click')}});$('resumeButton').hidden=!localSave;
+bindImmersion();btn('controlJump',()=>$('controlStation').scrollIntoView({behavior:'smooth'}));btn('researchJump',()=>$('researchBox').scrollIntoView({behavior:'smooth'}));btn('newButton',setup);btn('tutorialButton',startTraining);btn('helpButton',()=>guide());btn('guideButton',()=>guide());btn('resumeButton',async()=>{if(!localSave)return;let {state:s,identity:i,network:n,mode:m}=localSave;mode=m||mode;if(n){try{let ans=await api('/api/status',{code:n.code,token:n.token},n.base);s=ans.state||s}catch{toast('Server unavailable. Resume when connected.');return}}showGame(s,i,n)});btn('onlineButton',()=>onlineSetup());btn('modeButton',setMode);btn('menuButton',()=>training?requestTrainingExit():goMenu());btn('execute',execute);btn('resetDraft',()=>{if(active()){draft=E.copy(state.controls);renderControls();sfx('click')}});$('resumeButton').hidden=!localSave;
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('discovery').hidden)closeDiscovery(false);else if(!$('modal').hidden)closeModal();else if(!$('intro').hidden)introEnd();else if(!$('journalClose').hidden)closeJournal();else if(mode==='immersive'&&state)chooseView('main')}});let join=new URLSearchParams(location.search).get('join');if(join)onlineSetup(join);
 </script>
 </body></html>
