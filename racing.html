@@ -329,10 +329,21 @@ body.screen-locked{overflow:hidden;overscroll-behavior:none}
 @media(max-width:640px){.gate-display{min-height:100px;gap:4px}.gate-heading{min-height:24px}.gate-body{gap:10px;min-height:29px}.gate-feedback{bottom:4px}.gate-target-result{width:20px;height:20px}}
 @media(max-height:620px){.gate-display{min-height:83px;gap:4px}.gate-body{min-height:25px}.gate-heading{min-height:21px}}
 @media(prefers-reduced-motion:reduce){.gate-feedback.gate-fly{animation:gateFlyStill 1.02s linear both}@keyframes gateFlyStill{0%,100%{opacity:0}10%,80%{opacity:1}}}
+
+.gate-continuous{gap:5px;min-height:132px}
+.gate-continuous .gate-heading{min-height:24px}
+.gate-continuous .gate-last{min-height:24px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;color:#d8c8a7;font-size:.8rem;font-variant-numeric:tabular-nums}
+.gate-continuous .gate-last .gate-target-result{flex:0 0 22px}
+.gate-continuous .gate-feedback{bottom:5px;font-size:clamp(.87rem,3.8vw,1.22rem)}
+.gate-continuous .gate-body .trainingcue{font-size:clamp(1.4rem,5vw,2.2rem)}
+.gate-action.gate-waiting:not(:disabled){background:linear-gradient(135deg,#273b30,#1b3027);color:#e5d5af;border:1px solid #907c52;box-shadow:inset 0 1px 0 #f3cf6e18}
+.gate-action.gate-ready:not(:disabled){background:linear-gradient(135deg,#f7e7a7,#daa450);color:#132a20}
+@media(max-height:620px){.gate-continuous{min-height:106px;gap:3px}.gate-continuous .gate-last{min-height:20px}}
+.goose-chaos[data-latch="true"]{border-color:#f9cf83;border-left-color:#ff904f;background:linear-gradient(135deg,#532d1eea,#251c16e8)}
 </style></head><body><div id="app"><div class="loading"><div class="stack"><div class="crest">♞</div><h2>International Aristocrats Horsey Racing Club</h2><span class="loader"></span></div></div></div><div id="layer"></div><div id="toast"></div>
 <script>
 'use strict';
-const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.28';
+const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.29';
 const $=s=>document.querySelector(s),app=$('#app'),layer=$('#layer'),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=n=>'$'+Number(n).toLocaleString(),clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),DAY=864e5,HOUR=36e5,LIVE=60000;
 const deviceZone=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Tokyo'}catch{return 'Asia/Tokyo'}})();
 function get(k,def){try{return JSON.parse(localStorage.getItem('rc-'+k))??def}catch{return def}}
@@ -800,7 +811,7 @@ function racesPage(){let r=data.next.find(x=>x.t===raceT)||data.next[0];raceT=r.
 }
 const drills={
  speed:'Drag the marker to stay inside the moving green zone. Follow it as it changes direction, speeds up and narrows.',
- acceleration:'Wait for GO, then press GALLOP as quickly as you can. Each round shows a time goal. The goals get faster as you go, but you still have the same time to respond. Pressing before GO fails that round.',
+ acceleration:'Wait for GO, then press GALLOP as quickly as you can. HOLD lasts a random amount of time, and each new start has a faster time goal. Pressing during HOLD fails that start. Finish all 12 starts.',
  stamina:'You have six seconds to reach each checkpoint. Push covers ground quickly but drains energy. Cruise is steadier; Recover restores energy. Uphill costs more energy; downhill is easier. Once you reach the target, Recover to save energy for the next checkpoint.',
  temperament:'Watch the rein cues, then repeat them in the same order using the three rein buttons. The sequences get longer and faster.'};
 function trainingResetLabel(power){let time=Number(power.resetAt);if(!Number.isFinite(time)&&power.resetAt)time=Date.parse(power.resetAt);if(!Number.isFinite(time)||time<=0){let n=new Date(now());n.setHours(24,0,0,0);time=n.getTime()}let m=Math.max(0,Math.ceil((time-now())/60000));return 'Resets in '+Math.floor(m/60)+'h '+m%60+'m'}
@@ -999,7 +1010,7 @@ function showTutorial(i=0,reset=false){if(reset)practice=freshPractice();if(race
    body='<h3>Better scores give you more power.</h3><p>Each training earns a score out of 100 and a rank. Tap a rank to see how it changes your first training of the day (5 power).</p><div class="rank-demo">'+ranks.map(x=>'<button class="rank-choice '+(practice.powerRank===x[0]?'selected':'')+'" data-act="practiceRank" data-val="'+x[0]+'"><b>'+x[0]+'</b><small>'+x[1]+'</small><strong>×'+x[2]+'</strong></button>').join('')+'</div><div class="training-equation"><div><small>Starting power</small><b>5</b></div><span>×</span><div><small>'+r[0]+' rank</small><b>'+r[2]+'</b></div>'+'<span>=</span><div class="result"><small>Final power</small><b>'+fmtPower(effective)+'</b></div></div><div class="practice-card"><b>HORSEY FLOW STATE</b><p>Score 55 or higher (C rank or better) for a 15% chance to double the power you earn.</p></div>';can=true;
   }
  }
- if(n===9){body='<p>Try any training using its real controls, or continue. Your real sessions last one minute. Aim for a high score and earn a rank from F to S.</p><div class="tutorial-drills">'+attrs.map(k=>'<button class="training-card tutorial-drill" data-act="practiceDrill" data-val="'+k+'"><div><b>'+labels[k]+'</b><p>'+drills[k]+'</p></div><span class="gold">'+(practice.drills[k]===undefined?'Try →':practice.drills[k]+' / 100 ✓')+'</span></button>').join('')+'</div>';can=true}
+ if(n===9){body='<p>Try any training using its real controls, or continue. Acceleration ends after 12 starts. The other sessions last one minute. Aim for a high score and earn a rank from F to S.</p><div class="tutorial-drills">'+attrs.map(k=>'<button class="training-card tutorial-drill" data-act="practiceDrill" data-val="'+k+'"><div><b>'+labels[k]+'</b><p>'+drills[k]+'</p></div><span class="gold">'+(practice.drills[k]===undefined?'Try →':practice.drills[k]+' / 100 ✓')+'</span></button>').join('')+'</div>';can=true}
 
  if(n===10){body='<p>Breed two mature opposite-sex Horseys for $350. Foals inherit traits from both parents and need a free stable slot.</p><div class="practice-card"><div class="practice-row"><div class="row">'+art(demo,'miniart')+'<div><b>Thunder Biscuit</b><small>Male</small></div></div>'+btn(practice.male?'Selected ✓':'Select','practiceParent','male','secondary tiny',practice.male)+'</div><div class="practice-row"><div class="row">'+art(practice.bought||practiceStock[0],'miniart')+'<div><b>'+esc((practice.bought||practiceStock[0]).name)+'</b><small>Female</small></div></div>'+btn(practice.female?'Selected ✓':'Select','practiceParent','female','secondary tiny',practice.female)+'</div>'+btn(practice.bred?'Foal bred ✓':'Practice breeding · $350','practiceBreed','','primary',!practice.male||!practice.female||practice.bred)+'</div>';can=practice.bred}
  if(n===11){body='<p>Only real players buy and sell here. List a Horsey with a starting bid, a buy-now price, or both.</p><div class="practice-card"><div class="between"><b>Example listing</b>'+tag('No expiry')+'</div><div class="between"><span>Listing fee when posted</span><b>−$25</b></div><div class="between"><span>Sale price</span><b>$400</b></div><div class="between"><span>15% commission on sale</span><b>−$60</b></div><div class="between bet-subtotal"><b>You receive on sale</b><b class="gold">$340</b></div></div><p>Listings never expire. The seller can accept the highest bid or cancel the listing.</p>';can=true}
@@ -1416,7 +1427,8 @@ function updateCommentary(S,elapsed,p,rank,closed,ev,runEnd){
   S.spokenEvents=ev.length;
   if(simEventRecent(S,latest,elapsed)){const name=latest.name||'',t=latest.text||'';
    if(latest.kind==='goose'){line='A wild goose has appeared! '+(latest.affected?.length?'The field is in chaos!':name?name+' dodges it!':'');kind='goose';urgent=true}
-   else if(t.includes('bucks')){line=name?name+' bucks off the jockey!':'Oh! A jockey is down!';kind='buck';urgent=true}
+   else if(latest.kind==='gooseDismount'){line=name?name+'! The goose has thrown off the jockey!':'The goose has thrown off a jockey!';kind='buck';urgent=true}
+    else if(t.includes('bucks')){line=name?name+' bucks off the jockey!':'Oh! A jockey is down!';kind='buck';urgent=true}
   }
  }
  if(!line&&!closed&&!gooseIncidentActive(S,gooseIncident,elapsed)&&p>.31&&p<.60&&!S.calledMid&&elapsed-last>11500&&!voiceActive&&!clubVoicePending){
@@ -1469,7 +1481,7 @@ function courseMarker(ctx,x,h,groundTop,text,major,scale){
  ctx.fillStyle=major?'#162820':'#f7e8c9';ctx.font='bold '+Math.round(Math.max(10,12*scale))+'px system-ui';ctx.textAlign='center';ctx.fillText(text,x+head*.1,groundTop-head*.34);
 }
 function dust(c,x,y,size,phase,active){if(!active)return;for(let k=0;k<8;k++){let t=(phase*.14+k*.137)%1,dx=(k%3)*6+size*(.18+t*.64),yy=y-(k%4)*3-t*18*size/140;let a=(1-t)*.28;c.fillStyle='rgba(229,194,139,'+a.toFixed(2)+')';c.beginPath();c.ellipse(x-dx,yy,2.5+t*size*.075,1.6+t*size*.04,0,0,Math.PI*2);c.fill()}}
-function raceSprite(c,x,base,size,h,j,phase,run,fall,tilt=0){
+function raceSprite(c,x,base,size,h,j,phase,run,fall,tilt=0,animatedFall=false){
  // The editor and every racing scene call the exact same compositing routine.
  let frameNo=run?Math.floor(phase)%8:2,horse=horseLayer(frameNo,h.coat),rider=fall?null:riderLayer(j),fallback=!horse||!rider&&!fall&&!ready('runner');
  const shadowW=size*.36;c.fillStyle='#24190f65';c.beginPath();c.ellipse(x,base-2,shadowW,size*.049,0,0,Math.PI*2);c.fill();
@@ -1481,7 +1493,20 @@ function raceSprite(c,x,base,size,h,j,phase,run,fall,tilt=0){
  c.drawImage(rider,-rw*.56+size*.105,-hh*.66-rh*.49+bob,rw,rh)}
  }else{let old=raceFrame(frameNo,h.coat,j);if(old){let q=size*1.23;c.drawImage(old,-q/2,-q*.77,q,q)}}
  c.restore();
- if(fall&&ready('rider03')){let rider=riderLayer(j);if(rider){c.save();c.translate(x-size*.46,base-size*.12);c.rotate(-.82);c.drawImage(rider,-size*.13,-size*.14,size*.28,size*.22);c.restore()}}
+ if(fall&&!animatedFall&&ready('rider03')){let rider=riderLayer(j);if(rider){c.save();c.translate(x-size*.46,base-size*.12);c.rotate(-.82);c.drawImage(rider,-size*.13,-size*.14,size*.28,size*.22);c.restore()}}
+}
+// Use the same jockey art as the race, not a generic fall sprite.
+function drawGooseLatch(c,x,y,size,h,j,latch,tick){
+ const age=tick-latch.start,fallAge=tick-latch.fall,falling=fallAge>=0;
+ let rx=x+size*.04,ry=y-size*.71,rot=0;
+ if(falling){const f=clamp(fallAge/3.25,0,1);rx=x-size*(.04+.53*smooth(0,1,f));ry=y-size*(.71+.18*Math.sin(f*Math.PI)-.60*f);rot=-Math.PI*1.28*smooth(0,1,f);const rider=riderLayer(j);if(rider){c.save();c.translate(rx,ry);c.rotate(rot);let rh=size*(j?.build===4?.48:.41),rw=rh*rider.width/rider.height;c.drawImage(rider,-rw*.5,-rh*.5,rw,rh);c.restore()}}
+ if(age<0||fallAge>=4||!ready('goose'))return;
+ // The goose clings to the rear shoulder, flaps frantically, then tumbles with the jockey.
+ const goose=assets.goose,gw=size*.38,gh=gw*goose.naturalHeight/goose.naturalWidth,flap=Math.sin(age*9),grab=smooth(0,.65,age);
+ let gx=rx-size*.16,gy=ry-size*.04;
+ if(falling){gx=rx+Math.cos(rot)*(-size*.13)-Math.sin(rot)*(-size*.03);gy=ry+Math.sin(rot)*(-size*.13)+Math.cos(rot)*(-size*.03)}
+ c.save();c.translate(gx,gy);c.rotate(rot+flap*.25);c.scale(grab*(1+.09*flap),grab*(1-.07*flap));c.drawImage(goose,-gw*.55,-gh*.55,gw,gh);c.restore();
+ for(let k=0;k<6;k++){const p=(age*.46+k*.167)%1;let fx=gx-size*(.05+p*.34)+Math.sin(k*7+age)*size*.08,fy=gy-size*(.04+Math.sin(p*Math.PI)*.22);c.save();c.globalAlpha=(1-p)*.87;c.translate(fx,fy);c.rotate(age*2+k);c.fillStyle=k%2?'#fff5dd':'#e1c8a4';c.beginPath();c.ellipse(0,0,size*.03,size*.009,0,0,Math.PI*2);c.fill();c.restore()}
 }
 function renderRace(time){
  const S=raceSession,c=$('#raceCanvas');if(!S||!c)return;const r=S.r,f=r.field,paths=r.paths,dt=clamp((time-S.last)/1000,.001,.15);S.last=time;
@@ -1494,8 +1519,11 @@ function renderRace(time){
  let focus=leader.i,shot='PACK',targetZoom=compact?1.12:1.0;
  const rel=p,autoOwned=mine>=0,goose=r.events.find(e=>e.kind==='goose'),gooseAge=goose?simTick-goose.tick:-1000,gooseDuration=goose?.duration||7,majorGoose=!!goose?.affected?.length,gooseActive=!!goose&&gooseAge>=0&&gooseAge<gooseDuration&&!closed,gooseElapsed=goose?elapsed-(S.leadIn+goose.tick/S.maxTick*(runEnd-S.leadIn)):Infinity,gooseReveal=!!goose&&gooseElapsed>=0&&gooseElapsed<(majorGoose?1850:2800)&&!closed;
  const gPhase=clamp(gooseAge/gooseDuration,0,1);
- const gooseLane=gooseActive?(majorGoose?lerp(-.25,n-.35,smooth(0,1,gPhase))+Math.sin(gPhase*Math.PI*4)*.34:clamp(goose.lane-1.3+gooseAge*.68,-.5,n-.2)):-100;
- const gooseDistance=goose?.distance+(majorGoose?Math.max(0,gooseAge)*goose.runSpeed:0);
+ const latch=goose?.latch,grabActive=!!latch&&simTick>=latch.start&&simTick<latch.fall+4,grabShot=gooseActive&&!!latch&&simTick>=latch.start-2&&simTick<latch.fall+4;
+ let gooseLane=gooseActive?(majorGoose?lerp(-.25,n-.35,smooth(0,1,gPhase))+Math.sin(gPhase*Math.PI*4)*.34:clamp(goose.lane-1.3+gooseAge*.68,-.5,n-.2)):-100;
+ let gooseDistance=goose?.distance+(majorGoose?Math.max(0,gooseAge)*goose.runSpeed:0);
+ if(latch&&gooseActive&&simTick>=latch.start-2){const approach=smooth(latch.start-2,latch.start,simTick),release=Math.max(0,simTick-latch.fall-4);gooseLane=lerp(gooseLane,latch.lane,approach)+release*.36;gooseDistance=lerp(gooseDistance,pos[latch.lane],approach)+release*goose.runSpeed}
+
  if(raceCamera==='wide'){shot='WIDE';targetZoom=compact?.84:.90}
  else if(raceCamera==='focus'){focus=autoOwned?mine:leader.i;targetZoom=compact?1.50:1.64;shot=autoOwned?'YOUR HORSEY':'LEADER'}
  else if(elapsed<S.leadIn){shot='STARTING GATE';targetZoom=compact?.95:1}
@@ -1505,6 +1533,7 @@ function renderRace(time){
  else if(rel<.85){focus=autoOwned?mine:leader.i;shot='FINAL STRETCH';targetZoom=compact?1.43:1.55}
  else{shot='FINISH LINE';targetZoom=compact?1.22:1.30}
  if(gooseActive&&raceCamera==='auto'){focus=clamp(Math.round(majorGoose?gooseLane:goose.lane),0,n-1);shot='TRACK INCIDENT';targetZoom=majorGoose?clamp((compact?1.05:1.12)*Math.min(1,9/n),.60,1.12):compact?1.12:1.17}
+ if(grabShot&&raceCamera==='auto'){focus=latch.lane;shot='GOOSE ATTACK';targetZoom=compact?1.48:1.65}
  if(closed){shot='FINISH';targetZoom=compact?1.24:1.32;focus=leader.i}
  let broad=['PACK','FIELD','WIDE','STARTING GATE'].includes(shot),tracking=(broad?(leader.v*.64+rank[Math.min(3,rank.length-1)].v*.36):pos[focus])*worldScale;
  let panLead=50-140*smooth(.04,.20,rel)+130*smooth(.25,.48,rel)-100*smooth(.55,.72,rel);
@@ -1528,7 +1557,7 @@ function renderRace(time){
  const labels=[];
  // A prolonged animated crossing follows the server's shared incident.
  const drawGoose=()=>{
-  if(!gooseActive||!ready('goose'))return;
+  if(!gooseActive||grabActive||!ready('goose'))return;
   const gx=screenX(gooseDistance+Math.sin(gooseAge*2.8)*4),gy=worldY(gooseLane)+16*screenScale,sz=majorGoose?clamp(138*screenScale,87,175):clamp(83*screenScale,48,140),im=assets.goose,gh=sz*im.naturalHeight/im.naturalWidth,bob=Math.abs(Math.sin(gooseAge*6.8))*(majorGoose?12:7)*screenScale;
   ctx.save();ctx.fillStyle='#2d271275';ctx.beginPath();ctx.ellipse(gx,gy,sz*.30,sz*.071,0,0,Math.PI*2);ctx.fill();
   // Flying dust, stray feathers, and wing-like body motion as it charges through.
@@ -1538,7 +1567,7 @@ function renderRace(time){
  let gooseDrawn=false;
  for(let i=0;i<n;i++){
  if(gooseActive&&!gooseDrawn&&i>=gooseLane){drawGoose();gooseDrawn=true}
- let horse=f[i],distance=pos[i],prev=progressAt(paths[i],Math.max(0,simTick-.75)),v=distance-prev,finished=distance>=999.5,fallEvent=r.events.find(e=>e.name===horse.name&&e.text.includes('bucks')&&e.tick<=simTick),fall=!!fallEvent;
+ let horse=f[i],distance=pos[i],prev=progressAt(paths[i],Math.max(0,simTick-.75)),v=distance-prev,finished=distance>=999.5,fallEvent=r.events.find(e=>(e.id?e.id===horse.id:e.name===horse.name)&&e.text.includes('bucks')&&e.tick<=simTick),fall=!!fallEvent;
  let run=elapsed>=S.leadIn&&!fall&&(v>.02||finished)&&(!closed||elapsed<runEnd+900);
  let crossing=paths[i].findIndex(x=>x>=1000),extra=finished?clamp((simTick-Math.max(0,crossing))*3.4+Math.max(0,elapsed-runEnd)*.011,0,115):0;
  // All runners retain individual world positions; completed horses gallop through the line and slow.
@@ -1547,7 +1576,10 @@ function renderRace(time){
  let stride=elapsed*.0105+i*1.87+distance*.042;
  const reaction=majorGoose&&goose.affected.find(a=>a.id===horse.id&&simTick>=a.start-1&&simTick<a.end+2);
  let dodge=0,lean=0;if(reaction&&!fall){const age=simTick-reaction.start,env=smooth(-1,1.5,age)*(1-smooth(reaction.end-reaction.start-1,reaction.end-reaction.start+2,age));dodge=Math.sin(age*.70+i)*size*.11*env;lean=Math.sin(age*.95+i)*.14*env;stride*=.86}
- raceSprite(ctx,x,y+dodge,size,horse,horse.jockey,stride,run,fall,lean);
+ const grabbed=latch?.id===horse.id&&simTick>=latch.start,gooseFall=grabbed&&fallEvent?.kind==='gooseDismount';
+ if(grabbed&&!fall){const panic=smooth(latch.start,latch.start+1,simTick);lean+=Math.sin((simTick-latch.start)*2.4)*.24*panic;dodge+=Math.sin((simTick-latch.start)*1.9)*size*.065*panic}
+ raceSprite(ctx,x,y+dodge,size,horse,horse.jockey,stride,run,fall,lean,gooseFall);
+ if(grabbed&&(!fall||gooseFall))drawGooseLatch(ctx,x,y+dodge,size,horse,horse.jockey,latch,simTick);
  if(y<h-60&&y>groundTop+5&&x>-size*.12&&x<w+size*.12&&(horse.mine||i===leader.i||i===focus))labels.push({horse,x,y,i})
  }
  if(gooseActive&&!gooseDrawn)drawGoose();
@@ -1564,8 +1596,8 @@ function renderRace(time){
  let ev=r.events.filter(e=>e.tick<=simTick);if(ev.length>Math.max(0,S.lastEvent)){let recent=ev.slice(Math.max(0,S.lastEvent)).filter(x=>simEventRecent(S,x,elapsed)&&x.kind!=='goose');S.lastEvent=ev.length;S.event=ev.at(-1);S.eventUntil=elapsed+3000;if(recent.length&&elapsed>leadInSafe(S))raceHorseEvent(recent.find(x=>x.text.includes('bucks'))||recent.at(-1))}
  let gooseOverlay=$('#gooseEvent'),chaos=$('#gooseChaos');
  if(gooseOverlay){if(gooseReveal&&gooseOverlay.hidden){gooseOverlay.hidden=false;$('#gooseAffected').textContent=majorGoose?(goose.gooseday?'GOOSEDAY! · ':'')+goose.affected.length+' Horseys scramble!':goose.name+' dodges the goose!'}else if(!gooseReveal&&!gooseOverlay.hidden)gooseOverlay.hidden=true}
- if(chaos){chaos.hidden=!majorGoose||!gooseActive||gooseReveal;if(!chaos.hidden){const affected=goose.affected.filter(a=>simTick>=a.start).length;$('#gooseCount').textContent=affected+' / '+n+' Horseys disrupted'+(goose.gooseday?' · GOOSEDAY':'')}}
- if(gooseActive){const cue=majorGoose?(gooseAge<6?0:gooseAge<15?1:2):0;if(S.gooseCue!==cue){S.gooseCue=cue;sfx('goose')}}
+ if(chaos){chaos.hidden=!majorGoose||!gooseActive||gooseReveal;if(!chaos.hidden){const attacked=grabActive&&simTick<latch.fall,fell=grabActive&&simTick>=latch.fall;chaos.dataset.latch=String(!!(attacked||fell));chaos.querySelector('strong').textContent=attacked?'GOOSE ON A JOCKEY!':fell?'JOCKEY DOWN!':'GOOSE ON THE TRACK';$('#gooseCount').textContent=attacked||fell?latch.name+(fell?' · DNF':''):goose.affected.length+' / '+n+' Horseys disrupted'+(goose.gooseday?' · GOOSEDAY':'')}}
+ if(gooseActive){const cue=majorGoose?(gooseAge<6?0:gooseAge<15?1:2):0;if(S.gooseCue!==cue){S.gooseCue=cue;sfx('goose')}if(grabActive&&!S.gooseGrabCue){S.gooseGrabCue=true;sfx('goose')}}
  if(closed&&!S.finishPlayed){S.finishPlayed=true;stopTrotting('race');sfx('finish');if(elapsed<runEnd+1200)horseCue('celebrate','race',.63)}
  if(time-S.lastUi>100||final||closed&&!S.closedRendered){
  S.lastUi=time;$('#racetime').textContent=Math.floor(elapsed/60000)+':'+String(Math.floor(elapsed/1000)%60).padStart(2,'0');$('#raceheadline').textContent=closed?'FINISH':elapsed<S.leadIn?'STARTING GATE':gooseActive&&majorGoose?'TRACK INCIDENT':p>.77?'FINAL STRETCH':p>.38?'MID-RACE':'RACE UNDER WAY';
@@ -1584,31 +1616,32 @@ function startPlayback(r){beginRaceView(r)}
 function switchRaceCamera(){if(!raceSession)return;raceCamera=raceCamera==='auto'?'focus':raceCamera==='focus'?'wide':'auto';let b=$('#cameraButton');if(b)b.textContent='Camera: '+(raceCamera==='auto'?'Auto':raceCamera==='wide'?'Wide':raceSession.r.field.some(h=>h.mine)?'Your Horsey':'Leader');sfx('click')}
 async function openReplay(t){unlockCommentary();let j=await request('view',{replay:Number(t)});if(j?.replay){closeModal();render();startPlayback(j.replay);showRaceStipend(j)}else returnMenuMusic()}
 function playTraining(h,k){openModal(labels[k]+' training','<div class="stack"><div class="row">'+art(h,'miniart')+'<div><b>'+esc(h.name)+'</b><small style="display:block">Current '+labels[k].toLowerCase()+': '+h.stats[k]+'</small></div></div><div class="between"><span>Training power</span><b class="gold">'+(me().trainingDaily?.nextPower??5)+'</b></div><p>'+drills[k]+'</p>'+btn('Begin training','startTraining',h.id+'|'+k,'primary')+'</div>')}
-const TRAIN_LEN=60, GATE_ROUNDS=12, CALM_ROUNDS=8, GATE_WINDOW=1.8;
+const TRAIN_LEN=60, GATE_ROUNDS=12, CALM_ROUNDS=8, GATE_WINDOW=1.8, GATE_FEEDBACK_MS=1050, GATE_INPUT_GUARD=250;
 const paceNames=['Recover','Cruise','Push'], reinNames=['Left rein','Steady','Right rein'];
 const terrainCourse=[['Meadow',1.08,0],['Climb',.84,1.4],['Downhill',1.23,-1],['Meadow',1.08,0],['Long climb',.78,1.9],['Downhill',1.23,-1],['Turn',.94,.65],['Steep climb',.74,2.45],['Downhill',1.21,-.9],['Home stretch',1.04,.25]];
 function trainingRand(t){t.rng=(Math.imul(t.rng,1664525)+1013904223)>>>0;return t.rng/4294967296}
 function setupTraining(k,session,h,start=performance.now()){
  let t={id:session.id,k,h,duration:session.duration||60,practice:!!session.practice,basePower:session.basePower||1,coat:h.coat,start,rng:session.seed>>>0,lastSample:0,lastE:0,score:0,samples:0,value:50,energy:100,pace:1,distance:0,segDistance:0,seg:0,segScores:[],gateScores:Array(GATE_ROUNDS).fill(0),gateHit:Array(GATE_ROUNDS).fill(false),calmScores:Array(CALM_ROUNDS).fill(0),calmInputs:[],calmFailed:false,lastRound:-1,done:false};
- let gateCount=Math.ceil(t.duration/5);
- t.gates=Array.from({length:GATE_ROUNDS},(_,i)=>({at:1.05+trainingRand(t)*1.45,window:GATE_WINDOW,goal:Math.round(lerp(650,290,Math.min(1,i/Math.max(1,gateCount-1)))),cueAt:null,result:null}));
+ let gateCount=t.practice?3:GATE_ROUNDS;
+ t.gates=Array.from({length:GATE_ROUNDS},(_,i)=>({hold:Math.round(1900+trainingRand(t)*2700),window:GATE_WINDOW,goal:Math.round(lerp(650,290,Math.min(1,i/Math.max(1,gateCount-1)))),cueAt:null,result:null}));
+ if(k==='acceleration'){t.gateCount=gateCount;t.gateRound=0;t.gateHoldStart=start;t.gateInputAt=start;t.gateFeedbackRound=-1;t.gateFinishedAt=null;t.gateLastResult=null}
  t.patterns=Array.from({length:CALM_ROUNDS},(_,i)=>{let n=[2,2,3,3,4,4,5,5][i];return Array.from({length:n},()=>Math.floor(trainingRand(t)*3))});
  return t
 }
-async function beginTraining(value){let [id,k]=value.split('|'),j=await request('trainStart',{horse:id,attr:k,replace:me()?.training?.id||null});if(!j)return;let session=j.me.training,h=horse(id);training=setupTraining(k,session,h);stopHorseAudio();horseCue('calm','training',.41);showTrainingGame();playMusic(k,true);trainLoop(performance.now())}
+async function beginTraining(value){let [id,k]=value.split('|'),j=await request('trainStart',{horse:id,attr:k,replace:me()?.training?.id||null,...(k==='acceleration'?{drillVersion:2}:{})});if(!j)return;let session=j.me.training,h=horse(id);training=setupTraining(k,session,h);stopHorseAudio();horseCue('calm','training',.41);showTrainingGame();playMusic(k,true);trainLoop(performance.now())}
 function beginPracticeDrill(k){if(!attrs.includes(k))return;training=setupTraining(k,{id:'practice',seed:Math.floor(Math.random()*4294967295),basePower:5,practice:true,duration:({speed:14,acceleration:15,stamina:18,temperament:15})[k]},demo);showTrainingGame();playMusic(k,true);trainLoop(performance.now())}
 function showTrainingGame(){
  let t=training,k=t.k,h=t.h;
- fullModal(labels[k]+' training','<div class="training-game"><div class="train-top"><div><b>'+esc(h.name)+'</b><div class="train-current">'+labels[k]+' '+h.stats[k]+' · Power '+t.basePower+'</div></div><div class="train-clock" id="trainTime">'+Math.floor(t.duration/60)+':'+String(t.duration%60).padStart(2,'0')+'</div></div><div class="meter train-timer"><b id="progress" style="width:0%"></b></div><canvas id="trainArt" width="960" height="280" aria-label="Mounted Horsey training"></canvas><div id="gameArea" class="gamearea train-area"></div></div>','<div class="between"><button class="ghost" data-act="cancelTrain">Cancel session</button><div class="train-score"><small>Score</small><b id="trainScore">0 / 100</b></div></div>','training-full');
+ fullModal(labels[k]+' training','<div class="training-game"><div class="train-top"><div><b>'+esc(h.name)+'</b><div class="train-current">'+labels[k]+' '+h.stats[k]+' · Power '+t.basePower+'</div></div><div class="train-clock" id="trainTime">'+(k==='acceleration'?'0 / '+t.gateCount:Math.floor(t.duration/60)+':'+String(t.duration%60).padStart(2,'0'))+'</div></div><div class="meter train-timer"><b id="progress" style="width:0%"></b></div><canvas id="trainArt" width="960" height="280" aria-label="Mounted Horsey training"></canvas><div id="gameArea" class="gamearea train-area"></div></div>','<div class="between"><button class="ghost" data-act="cancelTrain">Cancel session</button><div class="train-score"><small>Score</small><b id="trainScore">0 / 100</b></div></div>','training-full');
  let a=$('#gameArea');
  if(k==='speed')a.innerHTML='<div class="trainingcue" id="trainCue">Follow the green zone</div><div class="pace-scale"><div class="game-target" id="speedTarget"><div class="targetzone" id="zone"></div><div class="pointer" id="pointer"></div></div><input aria-label="Speed marker" id="trainSlider" type="range" min="0" max="100" step=".1" value="50"></div><div class="between"><small>Slower</small><small>Faster</small></div>';
- if(k==='acceleration')a.innerHTML='<div id="gateStatus" class="gate-display" data-state="hold"><div class="gate-heading"><small id="roundLabel">Start 1 / '+Math.ceil(t.duration/5)+'</small><div class="gate-goal">Goal <strong id="gateGoal">'+t.gates[0].goal+' ms</strong><span class="gate-target-result" id="gateCheck" aria-label="Goal pending">·</span></div></div><div class="gate-body"><div class="gate-lights" aria-hidden="true"><i></i><i></i><i></i></div><div id="trainCue" class="trainingcue">Hold.</div></div><div id="gateFeedback" class="gate-feedback" role="status" aria-live="polite"></div></div><button class="primary gate-action" id="gateButton" data-act="trainHit">GALLOP</button><p class="train-instruction">Wait for GO. Beat the time goal. An early press fails the start.</p>';
+ if(k==='acceleration')a.innerHTML='<div id="gateStatus" class="gate-display gate-continuous" data-state="hold"><div class="gate-heading"><small id="roundLabel">Start 1 / '+t.gateCount+'</small><div class="gate-goal">Goal <strong id="gateGoal">'+t.gates[0].goal+' ms</strong></div></div><div class="gate-body"><div class="gate-lights" aria-hidden="true"><i></i><i></i><i></i></div><div id="trainCue" class="trainingcue">HOLD</div></div><div class="gate-last" id="gateLast" aria-live="polite"><span id="gateCheck" class="gate-target-result" aria-label="No result">·</span><span id="gateLastTime"> </span></div><div id="gateFeedback" class="gate-feedback" role="status" aria-live="polite"></div></div><button class="primary gate-action gate-waiting" id="gateButton" data-act="trainHit">GALLOP</button><p class="train-instruction">Press only when GO appears.</p>';
  if(k==='stamina')a.innerHTML='<div class="stamina-course"><div class="between"><div><small id="segLabel">Checkpoint 1 / 10</small> <small id="segTime" class="gold"></small><h3 id="terrainName">Meadow</h3></div><div class="terrain-next"><small>Next</small><b id="terrainNext">Climb</b></div></div><div class="terrain-profile" id="terrainProfile">'+terrainCourse.slice(0,Math.ceil(t.duration/6)).map((v,i)=>'<div class="terrain-seg" style="--height:'+Math.round(30+(1.3-v[1])*70)+'px" data-seg="'+i+'"></div>').join('')+'</div><div class="between"><span>Checkpoint distance</span><b id="distVal" class="numbers">0 / 80 m</b></div><div class="energy-meter"><i id="distBar"></i></div><div class="between"><span>Energy</span><b id="energyVal" class="numbers">100%</b></div><div class="energy-meter"><i id="energyBar"></i></div></div><div class="pace-buttons">'+paceNames.map((n,i)=>btn(n,'pace',i,i===1?'primary':'secondary')).join('')+'</div><p id="trainCue" class="train-instruction">Cruise to conserve energy. Push when you need distance.</p>';
  if(k==='temperament')a.innerHTML='<div class="calm-display" id="calmDisplay"><div class="between"><small id="roundLabel">Exercise 1 / 8</small><small id="calmTime">Watch</small></div><div id="trainCue" class="trainingcue">Watch the cues</div><div class="rein-cue" id="reinCue">Get ready</div><div class="memory-progress" id="memoryProgress"></div></div><div class="rein-buttons">'+reinNames.map((n,i)=>btn(n,'temper',i,'secondary')).join('')+'</div>';
 }
 function scoreTraining(t,sec){
  if(t.k==='speed')return t.samples?Math.floor(t.score/t.samples+1e-8):0;
- if(t.k==='acceleration'){let count=Math.ceil(t.duration/5),r=Math.min(count-1,Math.floor(sec/5)),seen=t.done?count:r+(t.gateHit[r]?1:0);return seen?Math.floor(t.gateScores.reduce((a,b)=>a+b,0)/seen*100+1e-8):0}
+ if(t.k==='acceleration'){let seen=t.gateRound;return seen?Math.floor(t.gateScores.reduce((a,b)=>a+b,0)/seen*100+1e-8):0}
  if(t.k==='temperament'){let seen=Math.min(CALM_ROUNDS,Math.floor(sec/7.5)+1);return Math.floor(t.calmScores.reduce((a,b)=>a+b,0)/seen*100)}
  if(t.k==='stamina'){let goal=staminaGoal(t.seg);let scores=[...t.segScores];if(!scores.length)scores.push(Math.pow(clamp(t.segDistance/goal,0,1),2.25));let avg=scores.reduce((a,b)=>a+b,0)/Math.max(1,scores.length);return Math.floor(100*avg*Math.min(1,.80+t.energy/90))}
  return 0
@@ -1634,56 +1667,60 @@ function staminaStep(t,dt,sec){
   let effective=rate*(.44+.56*clamp(t.energy/18,0,1));t.segDistance+=effective*h;t.distance+=effective*h;from+=h;
  }
 }
-function gateState(t,sec){
- let r=Math.min(GATE_ROUNDS-1,Math.ceil(t.duration/5)-1,Math.floor(sec/5)),time=sec-r*5;
- return {r,time,...t.gates[r]}
-}
 function gateGrade(goal,ms){
  let perfect=Math.round(goal*.72),pass=ms<=goal;
  let score=pass?1-.12*clamp((ms-perfect)/Math.max(1,goal-perfect),0,1):.88*clamp(1-(ms-goal)/(GATE_WINDOW*1000-goal),0,1);
  let message=ms<=goal*.84?'Nice!':pass?'Pretty good':ms<=goal+180?'Try to go a little faster':'Too slow';
  return {pass,score,message,display:ms+' ms'}
 }
-function setGateResult(t,r,result){
- if(t.gateHit[r])return;
+function setGateResult(t,r,result,time){
+ if(r!==t.gateRound||r>=t.gateCount||t.gateHit[r])return;
  t.gateHit[r]=true;t.gateScores[r]=result.score;t.gates[r].result=result;
+ t.gateLastResult={...result,r,goal:t.gates[r].goal,time};
+ t.gateRound++;
+ // Begin the next randomly timed HOLD immediately. Keep GALLOP in place.
+ t.gateHoldStart=time;t.gateInputAt=time+GATE_INPUT_GUARD;
+ if(t.gateRound>=t.gateCount)t.gateFinishedAt=time+GATE_FEEDBACK_MS;
  sfx(result.pass?'success':'error');
  if(result.pass&&r%4===0)horseCue('effort','training',.40)
 }
 function handleGateHit(at=performance.now()){
- let t=training;if(!t||t.k!=='acceleration'||t.done||at>=t.start+t.duration*1000)return;
- let sec=clamp((at-t.start)/1000,0,t.duration),g=gateState(t,sec);
- if(t.gateHit[g.r])return;
- if(g.cueAt===null||at<g.cueAt)setGateResult(t,g.r,{pass:false,score:0,message:'False start!',display:'Too early'});
- else if(at-g.cueAt>g.window*1000)setGateResult(t,g.r,{pass:false,score:0,message:'Too slow',display:'No reaction'});
- else setGateResult(t,g.r,gateGrade(g.goal,Math.max(0,Math.round(at-g.cueAt))));
- updateGateTraining(t,sec,at)
+ let t=training;if(!t||t.k!=='acceleration'||t.done||t.gateRound>=t.gateCount||at<t.gateInputAt)return;
+ let r=t.gateRound,g=t.gates[r];
+ if(g.cueAt===null||at<g.cueAt)setGateResult(t,r,{pass:false,score:0,message:'False start!',display:'Too early'},at);
+ else if(at-g.cueAt>g.window*1000)setGateResult(t,r,{pass:false,score:0,message:'Too slow',display:'No reaction'},at);
+ else setGateResult(t,r,gateGrade(g.goal,Math.max(0,Math.round(at-g.cueAt))),at);
+ updateGateTraining(t,0,at)
 }
 function updateGateTraining(t,sec,time){
- let g=gateState(t,sec),gate=t.gates[g.r],display=$('#gateStatus'),button=$('#gateButton'),cue=$('#trainCue'),check=$('#gateCheck'),feedback=$('#gateFeedback');
- if(!display||!button||!cue||!check||!feedback)return;
- if(t.lastRound!==g.r){
-  t.lastRound=g.r;t.gateFeedbackRound=-1;
-  $('#roundLabel').textContent='Start '+(g.r+1)+' / '+Math.ceil(t.duration/5);
-  $('#gateGoal').textContent=g.goal+' ms';
-  check.textContent='·';check.dataset.result='pending';check.setAttribute('aria-label','Goal pending');
-  feedback.classList.remove('gate-fly');feedback.textContent='';
+ const display=$('#gateStatus'),button=$('#gateButton'),cue=$('#trainCue'),check=$('#gateCheck'),feedback=$('#gateFeedback'),lastTime=$('#gateLastTime');
+ if(!display||!button||!cue||!check||!feedback||!lastTime)return;
+ let r=t.gateRound,gate=t.gates[r];
+ if(r<t.gateCount){
+  // Time from the frame that actually shows GO, not a planned flash.
+  if(gate.cueAt===null&&time-t.gateHoldStart>=gate.hold)gate.cueAt=time;
+  if(gate.cueAt!==null&&time-gate.cueAt>gate.window*1000){
+   setGateResult(t,r,{pass:false,score:0,message:'Too slow',display:'No reaction'},time);
+   r=t.gateRound;gate=t.gates[r];
+  }
  }
- // Measure from the visible GO cue instead of the scheduled time.
- if(!t.gateHit[g.r]&&gate.cueAt===null&&g.time>=g.at)gate.cueAt=time;
- if(!t.gateHit[g.r]&&gate.cueAt!==null&&time-gate.cueAt>g.window*1000)
-  setGateResult(t,g.r,{pass:false,score:0,message:'Too slow',display:'No reaction'});
- let result=gate.result,state=result?'hit':gate.cueAt===null?'hold':'go';
- display.dataset.state=state;button.disabled=!!result;button.classList.toggle('gate-ready',state==='go');
- cue.textContent=result?result.display:state==='go'?'GO!':'Hold.';
- if(result&&t.gateFeedbackRound!==g.r){
-  t.gateFeedbackRound=g.r;check.textContent=result.pass?'✓':'×';check.dataset.result=result.pass?'pass':'miss';
-  check.setAttribute('aria-label',result.pass?'Goal achieved':'Goal missed');
+ let complete=r>=t.gateCount,state=complete?'hit':gate.cueAt===null?'hold':'go';
+ if(t.lastRound!==r){
+  t.lastRound=r;$('#roundLabel').textContent='Start '+Math.min(r+1,t.gateCount)+' / '+t.gateCount;
+  $('#gateGoal').textContent=t.gates[Math.min(r,t.gateCount-1)].goal+' ms';
+ }
+ if(display.dataset.state!==state)display.dataset.state=state;
+ button.disabled=complete;button.classList.toggle('gate-ready',state==='go');button.classList.toggle('gate-waiting',state==='hold');
+ const cueText=complete?'COMPLETE':state==='go'?'GO!':'HOLD';
+ if(cue.textContent!==cueText)cue.textContent=cueText;
+ let result=t.gateLastResult;
+ if(result&&t.gateFeedbackRound!==result.r){
+  t.gateFeedbackRound=result.r;check.textContent=result.pass?'✓':'×';check.dataset.result=result.pass?'pass':'miss';
+  check.setAttribute('aria-label',result.pass?'Previous goal achieved':'Previous goal missed');
+  lastTime.textContent=result.display+(result.display.endsWith('ms')?' / '+result.goal+' ms goal':'');
   feedback.textContent=result.message;feedback.dataset.result=result.pass?'pass':'miss';
   feedback.classList.remove('gate-fly');void feedback.offsetWidth;feedback.classList.add('gate-fly');
-  t.gateResultTime=time
  }
- if(result&&time-t.gateResultTime>1050)cue.textContent='Next start';
 }
 function calmState(t,sec){let r=Math.min(CALM_ROUNDS-1,Math.floor(sec/7.5)),phase=sec-r*7.5,pattern=t.patterns[r],cueLength=lerp(.85,.43,r/7),intro=.35,show=pattern.length*cueLength+intro,idx=Math.floor((phase-intro)/cueLength),cue=phase>=intro&&phase<show&&((phase-intro)%cueLength)<cueLength*.76?pattern[idx]:null;return {r,phase,pattern,show,cue}}
 function handleTemper(v){let t=training;if(!t||t.k!=='temperament'||t.done)return;let sec=clamp((performance.now()-t.start)/1000,0,60),state=calmState(t,sec);if(t.lastRound!==state.r||state.phase<state.show||t.calmFailed||t.calmInputs.length>=state.pattern.length)return;
@@ -1692,17 +1729,17 @@ function handleTemper(v){let t=training;if(!t||t.k!=='temperament'||t.done)retur
  else {t.calmScores[state.r]=t.calmInputs.length/state.pattern.length;sfx('success')}
 }
 function trainLoop(time){
- let t=training;if(!t||t.done)return;let limit=t.duration*1000,e=clamp(time-t.start,0,limit),sec=e/1000,k=t.k,remain=Math.ceil((limit-e)/1000),dt=Math.max(0,(e-t.lastE)/1000);t.lastE=e;
+ let t=training;if(!t||t.done)return;let k=t.k,variable=k==='acceleration',limit=variable?Infinity:t.duration*1000,e=clamp(time-t.start,0,limit),sec=e/1000,remain=variable?0:Math.ceil((limit-e)/1000),dt=Math.max(0,(e-t.lastE)/1000);t.lastE=e;
  if(e<limit&&(k==='speed'||k==='stamina')){let rate=k==='stamina'?[.82,1.03,1.28][t.pace]:1.10;setTrotting('training',k==='stamina'?[.10,.18,.24][t.pace]:.18,rate);if(k==='stamina'&&t.energy<20&&!t.tiredVoice){t.tiredVoice=true;horseCue('effort','training',.38)}if(t.energy>38)t.tiredVoice=false}
  let cv=$('#trainArt');if(cv){let cc=cv.getContext('2d');t.visualDist=(t.visualDist||0)+dt*(k==='stamina'?[20,36,65][t.pace]:45);t.visualPhase=(t.visualPhase||0)+dt*(k==='stamina'?[6,10,15][t.pace]:12);let terrain=k==='stamina'?terrainCourse[Math.min(9,Math.floor(sec/6))]:null,targetTilt=terrain?clamp(-terrain[2]*.095,-.24,.15):0;t.tilt=lerp(t.tilt||0,targetTilt,1-Math.exp(-dt*3));cc.save();cc.translate(480,140);cc.rotate(t.tilt);cc.scale(1.24,1.24);cc.translate(-480,-140);drawCourse(cc,960,280,t.visualDist,1,sec*1000);raceSprite(cc,480,215,260,t.h,me()?.jockey||demo.jockey,t.visualPhase,true,false);cc.restore();if(terrain){cc.fillStyle='#10251fdd';cc.fillRect(15,15,250,46);cc.fillStyle='#f1d5a0';cc.font='bold 23px system-ui';cc.fillText(terrain[2]>.7?'UPHILL':terrain[2]<-.5?'DOWNHILL':terrain[0].toUpperCase(),27,46)}}
- $('#trainTime').textContent=Math.floor(remain/60)+':'+String(remain%60).padStart(2,'0');$('#progress').style.width=(sec/t.duration*100)+'%';
+ if(!variable){$('#trainTime').textContent=Math.floor(remain/60)+':'+String(remain%60).padStart(2,'0');$('#progress').style.width=(sec/t.duration*100)+'%'}
  if(k==='speed'){let sl=Number($('#trainSlider').value),{center,half}=speedTarget(t.practice?sec*1.75:sec);$('#zone').style.left=(center-half)+'%';$('#zone').style.width=half*2+'%';$('#pointer').style.left=sl+'%';let inside=Math.abs(sl-center)<=half;$('#pointer').classList.toggle('on-target',inside);$('#trainCue').textContent=inside?'On pace':'Follow the green zone';
  if(e-t.lastSample>=90||e>=limit){const weight=Math.max(1,e-t.lastSample);t.samples+=weight;t.score+=weight*Math.max(0,100*(1-Math.pow(Math.max(0,Math.abs(sl-center)/Math.max(half,1)-.20),1.5)*.30)-(inside?0:20));t.lastSample=e}}
- else if(k==='acceleration')updateGateTraining(t,sec,time);
+ else if(k==='acceleration'){updateGateTraining(t,sec,time);$('#trainTime').textContent=t.gateRound+' / '+t.gateCount;$('#progress').style.width=(t.gateRound/t.gateCount*100)+'%'}
  else if(k==='stamina'){staminaStep(t,dt,sec);let g=staminaGoal(t.seg);$('#segLabel').textContent='Checkpoint '+(t.seg+1)+' / '+Math.ceil(t.duration/6);$('#segTime').textContent='· '+Math.max(0,(t.seg+1)*6-sec).toFixed(1)+'s';$('#terrainName').textContent=terrainCourse[t.seg][0];$('#terrainNext').textContent=terrainCourse[t.seg+1]?.[0]||'Finish';$('#distVal').textContent=Math.floor(t.segDistance)+' / '+g+' m';$('#distBar').style.width=clamp(t.segDistance/g*100,0,100)+'%';$('#energyVal').textContent=Math.round(t.energy)+'%';$('#energyBar').style.width=t.energy+'%';$('#energyBar').classList.toggle('energy-low',t.energy<25);document.querySelectorAll('.terrain-seg').forEach((el,i)=>{el.classList.toggle('passed',i<t.seg);el.classList.toggle('active',i===t.seg)});$('#trainCue').textContent=t.energy<15?'Exhausted — recover energy.':t.segDistance>=g?'Checkpoint reached — conserve energy.':terrainCourse[t.seg][2]>.7?'Uphill — more energy used.':terrainCourse[t.seg][2]<-.5?'Downhill — less energy used.':'Choose a pace to reach the checkpoint.'}
  else {let st=calmState(t,sec);if(t.lastRound!==st.r){t.lastRound=st.r;t.calmInputs=[];t.calmFailed=false}let watch=st.phase<st.show,done=t.calmInputs.length>=st.pattern.length,active=!watch&&!done&&!t.calmFailed;$('#roundLabel').textContent='Exercise '+(st.r+1)+' / '+Math.ceil(t.duration/7.5);$('#calmTime').textContent=watch?'Watch':Math.max(0,7.5-st.phase).toFixed(1)+'s';$('#trainCue').textContent=watch?'Watch the cues':t.calmFailed?'Incorrect':done?'Well done':'Repeat the sequence';$('#reinCue').textContent=watch?(st.cue===null?'…':reinNames[st.cue]):t.calmFailed?'Try the next sequence':done?'Complete':'Your turn';$('#calmDisplay').dataset.cue=watch&&st.cue!==null?String(st.cue):'none';$('#memoryProgress').innerHTML=st.pattern.map((_,i)=>'<i class="'+(!watch&&i<t.calmInputs.length?(t.calmFailed&&i===t.calmInputs.length-1?'wrong':'filled'):'')+'"></i>').join('');document.querySelectorAll('[data-act="temper"]').forEach((b,i)=>{b.disabled=!active;b.classList.toggle('cue-lit',watch&&i===st.cue)})}
  let score=scoreTraining(t,sec);$('#trainScore').textContent=clamp(score,0,100)+' / 100';
- if(e>=limit){stopHorseAudio('training');t.done=true;if(k==='stamina'&&t.segScores.length<Math.ceil(t.duration/6))t.segScores.push(Math.pow(clamp(t.segDistance/staminaGoal(t.seg),0,1),2.25));t.final=clamp(scoreTraining(t,Math.max(0,t.duration-.001)),0,100);finishTraining();return}
+ if(variable?t.gateFinishedAt!==null&&time>=t.gateFinishedAt:e>=limit){stopHorseAudio('training');t.done=true;if(k==='stamina'&&t.segScores.length<Math.ceil(t.duration/6))t.segScores.push(Math.pow(clamp(t.segDistance/staminaGoal(t.seg),0,1),2.25));t.final=clamp(scoreTraining(t,Math.max(0,t.duration-.001)),0,100);finishTraining();return}
  anim=requestAnimationFrame(trainLoop)
 }
 function fmtPower(n){return Number(n.toFixed(2)).toString()}
