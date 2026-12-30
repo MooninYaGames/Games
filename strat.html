@@ -1787,6 +1787,51 @@ button:focus-visible{outline:2px solid #f7e2bc;outline-offset:3px}
  .wire-command.no-packet.has-actions,.wire-command.has-packet.no-actions{grid-template-rows:auto auto minmax(0,1fr)}
  .wire-command.no-packet.no-actions{grid-template-rows:auto minmax(0,1fr)}
 }
+
+/* v0.31 — the event banner replaces the turn heading, never covers the board. */
+.app[data-game=wiretap][data-screen=game] .wire-turn{min-height:46px;align-items:center;padding:5px 8px;gap:7px}
+.wire-turn-base{display:flex;align-items:center;gap:7px;flex:1;min-width:0}
+.wire-turn:has(.wire-notice:not([hidden])) .wire-turn-base{display:none}
+.wire-turn .wire-notice{position:static;transform:none;width:auto;max-width:none;min-width:0;flex:1 1 0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;text-align:left;align-items:flex-start;gap:2px;overflow:visible}
+.wire-turn .wire-notice strong{font-size:clamp(15px,4.1vw,21px);line-height:1.12;color:#fff1d5;letter-spacing:0}
+.wire-turn .wire-notice span{font-size:clamp(11px,3.1vw,15px);line-height:1.1;color:#f5d59a;letter-spacing:0}
+.wire-turn .wire-notice.event-turn{align-items:center;text-align:center}
+.wire-turn .wire-notice.event-turn strong{font-size:clamp(17px,5.2vw,24px);letter-spacing:.055em}
+.wire-turn:has(.wire-notice.event-allow:not([hidden])),.wire-turn:has(.wire-notice.event-intercept:not([hidden])),.wire-turn:has(.wire-notice.event-miss:not([hidden])){border-color:#e1b967;background:linear-gradient(110deg,#5a442f,#30283c 70%);box-shadow:inset 3px 0 #f5d17f}
+.wire-skip{flex:none;font-size:11px;min-height:28px;padding:4px 8px;border-radius:5px;border-color:#a48eae;color:#eedfe9;background:#3c304a}
+.wire-signal.resolved{border-color:#ebc77b;background:linear-gradient(110deg,#5c4534,#2c253a);box-shadow:inset 3px 0 #f5d68e}
+.wire-command.watch .wire-board-area .cell.wire-gold-claim,.wire-board-area .cell.wire-gold-claim{
+ position:relative;z-index:2;border:3px solid #fff1b4!important;
+ box-shadow:0 0 0 2px #c99234,0 0 19px 4px #ffce68b0,inset 0 0 0 2px #f8cf77!important;
+ isolation:isolate;
+}
+.wire-board-area .cell.wire-gold-claim::after,.wc-board .wc-cell.wc-new-claim::after{
+ content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+ background:linear-gradient(130deg,#fff7cd80,transparent 36%,#f9c35925 65%,#fff2ab55);
+ box-shadow:inset 0 0 16px 2px #f4bf5d90;
+ animation:wire-claim-shimmer var(--claim-duration,2500ms) ease-in-out both;
+}
+.wire-board-area .cell.wire-gold-claim .claim-marker{position:relative;z-index:1}
+@keyframes wire-claim-shimmer{
+ 0%{opacity:.35} 13%{opacity:1} 35%{opacity:.40} 57%{opacity:.94} 78%{opacity:.45} 92%,100%{opacity:.22}
+}
+.wc-board .wc-cell.wc-new-claim{border:3px solid #ffe7a1;box-shadow:0 0 13px 2px #e9b54caf,inset 0 0 0 1px #f6d381;z-index:1}
+.wc-phase-strip{display:flex;align-items:center;gap:5px;width:100%;color:#d4c9e1;font-size:11px;font-weight:700;flex:none}
+.wc-phase-who{flex:none;font-size:11px;white-space:nowrap;color:#ede3cf}
+.wc-phase-step{display:flex;justify-content:center;align-items:center;flex:1;min-width:0;padding:5px 3px;border-radius:5px;border:1px solid #726480;background:#2b253a;color:#ad9bbd;line-height:1.1}
+.wc-phase-step.current{background:#634a36;border-color:#f0c67b;color:#fff0c7;box-shadow:inset 0 0 0 1px #cda36180}
+.wc-phase-step.past{background:#393341;color:#e1cfac;border-color:#9f886e}
+.wc-phase-arrow{flex:none;color:#c9ad7c;font-size:14px}
+@media(max-height:665px){
+ .app[data-game=wiretap][data-screen=game] .wire-turn{min-height:39px;padding:4px 7px}
+ .wire-turn .wire-notice strong{font-size:clamp(13px,3.7vw,17px)}
+ .wire-turn .wire-notice span{font-size:10px}
+ .wire-turn .wire-notice.event-turn strong{font-size:17px}
+ .wire-skip{min-height:25px;padding:3px 6px}
+ .wc-phase-strip,.wc-phase-who{font-size:10px}
+ .wc-phase-step{padding:3px 2px}
+}
+@media(prefers-reduced-motion:reduce){.wire-board-area .cell.wire-gold-claim::after,.wc-board .wc-cell.wc-new-claim::after{animation:none;opacity:.36}}
 </style></head><body><main id="app" class="app" data-screen="hub"></main><template id="font-licenses"><pre>Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -2700,10 +2745,11 @@ wiretap:{
  goal:'Secure five of the nine intelligence caches, either by sending encrypted orders or intercepting enemy orders.',
  intro:'Every cache has an address like d4. The first symbol encodes the letter (file), the second encodes the number (rank). Each player has a different key. If ○ means d / 2 and △ means b / 4, then ○ △ means d4.',
  rules:[
+ ['Turn phases','Start in Respond if an incoming request is waiting; otherwise start in Send. Allow resolves the incoming cache, gives the sender a point, and moves you into Send on the same turn.'],
  ['Transmit','Tap an unclaimed gold cache to send its secret code automatically. Sending ends your turn. You score only if your opponent lets the request through; a correct interception steals it.'],
  ['Intercept','Tap Intercept, then guess the target using the Enemy key. A correct guess earns you the cache; a wrong guess gives it to the sender. Either way, one Intercept is used and your turn ends.'],
  ['Probe','Tap Probe, then choose an enemy symbol, even one you already know. Its current letter and number are revealed without ending your turn. History reveals resolved addresses. New symbols fill empty entries in your enemy notes; conflicting old entries stay until you reset or probe them.'],
- ['Allow or rekey','Allow & transmit gives the opponent their requested cache, then lets you choose a cache to send. Rekey changes your own key when you next send, spending one Rekey. The opponent is not notified; their old notes remain. On your own turn, Reset Info clears your enemy notes for free when you suspect a rekey. History is preserved.'],
+ ['Rekey and reset','Rekey is available during Send. It changes your own key when you next transmit, spending one Rekey. The opponent is not notified; their old notes remain. On your own turn, Reset Info clears your enemy notes for free when you suspect a rekey. History is preserved.'],
  ['Win','First to five caches wins. If all caches are resolved, the higher count wins.']],
  tips:[
  ['Beginner','After a transmission resolves, check History and remember the file and rank mappings. Do not spend an intercept on an unsupported guess.'],
@@ -2771,10 +2817,13 @@ function wireCourseLessons(){
  const final=()=>{let s=fresh();for(let i of [0,5,12,19])claim(s,1,i);for(let i of [3,16,21,24])claim(s,0,i);request(s,1,8);s.tools[0]=[1,0,0];return s};
  const L=(chapter,title,desc,s,action,result,extra={})=>({chapter,title,desc,s,action,result,...extra});
  return [
- L(0,'Collect five caches','There are nine gold caches. You win by claiming five before Black does.',fresh(),['send',0],'You requested a5. You have not scored yet: Black gets a chance to respond.',{board:true,score:true,target:0,order:'request',cue:'Tap the gold cache at a5.'}),
- L(0,'Wait for Black’s reply','Sending a request ends your turn. Black can let the request through or try to steal it.',request(fresh(),0,0),['demoAllow'],'Black let it through. a5 is yours! White has one point.',{board:true,score:true,target:0,order:'request',cue:'Watch Black let your request through.'}),
- L(0,'Respond to Black','Black has now requested a cache. You do not know which one. Let Black’s request through for now.',request(one(),1,8),['allow'],'Black secured d4. Allowing a request does not end your turn.',{board:true,score:true,order:'hidden',cue:'Tap Allow & transmit.'}),
- L(0,'Send your own request','You still have your turn. Choose another gold cache to request.',basic(),['send',3],'You sent a new request. Now Black must respond. This is the basic turn cycle.',{board:true,score:true,target:3,order:'request',cue:'Tap d5.'}),
+ L(0,'Collect five caches','There are nine gold caches. Claim five before Black does. On the first turn, there is nothing to respond to, so you start in the Send phase.',fresh(),['send',0],'You sent a request for a5. Sending ends your turn, but does not give you a point yet.',{board:true,score:true,target:0,order:'request',phases:true,cue:'Tap the gold cache at a5.'}),
+ L(0,'Black responds to your request','Black’s turn starts in the Respond phase. Black can Allow your request or try to Intercept it.',request(fresh(),0,0),['demoAllow'],'Black allowed your request. You claimed a5 and scored one point. Black is still taking their turn: now Black enters the Send phase.',{board:true,score:true,target:0,order:'request',phases:true,cue:'Watch Black allow your request.'}),
+ L(0,'Your turn: Respond first','Black has sent a new request. Your turn starts in Respond. For now, allow Black to claim their hidden cache.',request(one(),1,8),['allow'],'Black claimed d4. You are still in control. Allow moves you from Respond to Send without ending your turn.',{board:true,score:true,order:'hidden',phases:true,cue:'Tap Allow · Black +1.'}),
+ L(0,'Your turn: Send next','There is no incoming request anymore. You are in the Send phase. Choose a gold cache to request, and your turn ends.',basic(),['send',3],'You sent a request for d5. Now Black must respond. You do not get the point until Black responds.',{board:true,score:true,target:3,order:'request',phases:true,cue:'Tap d5.'}),
+ L(0,'Black can steal your request','Instead of allowing, Black may guess which cache you requested. A correct Intercept gives that cache to Black.',request(basic(),0,3),['demoIntercept'],'Black intercepted d5 and scored. An Intercept ends Black’s turn immediately, so Black cannot send a request afterward. Your next turn starts in Send.',{board:true,score:true,target:3,order:'request',phases:true,cue:'Watch Black intercept your request.'}),
+ L(0,'When do you get to send?','If an incoming transmission is waiting for you, you must respond before choosing your own cache. Which response lets you send a new request on the same turn?',request(one(),1,8),['choice','allow'],'Allow resolves the incoming cache and moves you to Send. An Intercept, successful or not, ends your turn. A Probe gives a clue but leaves you in Respond.',{phases:true,phaseQuiz:true,choices:[['allow','Allow'],['intercept','Intercept'],['probe','Probe']],cue:'Choose the response that leads to Send.'}),
+
 
  L(1,'Find the letter first','Every square has an address, like d4. The letter names the vertical column (file).',fresh(),['file','d'],'The letter d identifies this entire column.',{board:true,axes:true,cue:'Tap d at the top.'}),
  L(1,'Find the number second','The number names the horizontal row (rank). Read d4 as column d, then row 4.',fresh(),['row',4],'Column d and row 4 cross at d4. Always read the letter first, number second.',{board:true,axes:true,file:'d',cue:'Tap 4 on the left.'}),
@@ -2789,13 +2838,13 @@ function wireCourseLessons(){
  L(2,'Learn the number from history','Black previously sent △ ◇ for a4. The second symbol gives the number. What row does ◇ mean?',clues(),['choice','4'],'◇ means row 4. Its key entry is b / 4.',{log:5,logSide:1,choices:[['2','Row 2'],['4','Row 4'],['5','Row 5']],key:'enemy',focus:3,single:true,cue:'Look at the number in a4.'}),
  L(2,'Decode Black’s first symbol','Black has now sent ★ ◇. Find ★ in the Enemy key. Use its letter, not its number.',clues(),['file','d'],'★ means column d. Black’s cache must be somewhere in this column.',{board:true,axes:true,code:[3,4],symbol:0,key:'enemy',focus:4,cue:'Tap the letter from ★.'}),
  L(2,'Decode Black’s second symbol','Look up ◇ in the Enemy key. Use its number, not its letter.',clues(),['row',4],'◇ means row 4. Where d and 4 meet is d4: Black’s secret target.',{board:true,axes:true,file:'d',code:[3,4],symbol:1,key:'enemy',focus:3,cue:'Tap the number from ◇.'}),
- L(2,'Steal Black’s cache','You know Black wants d4. Intercept lets you guess the target and claim it instead of Black.',clues(),['intercept',8],'Correct! White stole d4. Intercept uses one tool and ends your turn: you do not send a request too.',{board:true,score:true,row:4,file:'d',target:8,code:[3,4],key:'enemy',focus:[4,3],cue:'Tap Intercept, then d4.'}),
+ L(2,'Steal Black’s cache','You know Black wants d4. Intercept lets you guess the target and claim it instead of Black.',clues(),['intercept',8],'Correct! White stole d4. Intercept spends one tool and ends your turn. Black starts their next turn in Send.',{board:true,score:true,row:4,file:'d',target:8,code:[3,4],key:'enemy',focus:[4,3],phases:true,cue:'Tap Intercept, then d4.'}),
  L(2,'Your first independent interception','Black has sent a different code. Read the two symbols using the Enemy key, then intercept the cache yourself.',request(claim(claim(fresh(),1,5),1,3),1,0),['intercept',0],'Correct! △ △ means a5. You decoded the address and intercepted it without highlighted coordinates.',{board:true,score:true,code:[1,1],key:'enemy',unguided:true,cue:'Tap Intercept, then the decoded cache.'}),
 
- L(3,'Reveal an unknown symbol','Black sent ★ ◇. You know ◇, but not ★. A Probe reveals one symbol in the Enemy key without ending your turn.',partial(),['probe',4],'★ means d / 2 (column d, row 2). You used one Probe. You can still intercept or allow the request.',{code:[3,4],symbol:0,key:'enemy',focus:4,cue:'Tap Probe, then ★.'}),
+ L(3,'Reveal an unknown symbol','Black sent ★ ◇. You know ◇, but not ★. A Probe reveals one symbol in the Enemy key without ending your turn.',partial(),['probe',4],'★ means d / 2 (column d, row 2). A Probe does not resolve the request or end your turn. You stay in Respond and can Allow or Intercept.',{code:[3,4],symbol:0,key:'enemy',focus:4,phases:true,cue:'Tap Probe, then ★.'}),
  L(3,'Use the clue immediately','Now both symbols are known. ★ gives column d and ◇ gives row 4.',revealed(),['intercept',8],'White steals d4. A Probe helped you make a confident interception.',{board:true,score:true,row:4,file:'d',target:8,code:[3,4],key:'enemy',focus:[3,4],cue:'Tap Intercept, then d4.'}),
- L(3,'What if your guess is wrong?','In this demonstration, deliberately guess a5 without knowing Black’s key.',request(fresh(),1,8),['intercept',0],'Black’s target was d4. Black gets the point, you lose an Intercept, and your turn ends.',{board:true,score:true,target:0,code:[3,4],key:'enemy',cue:'Tap Intercept, then a5.'}),
- L(3,'Change your secret key','Black learns your key as your old requests resolve. Rekey secretly changes your key when you next send. Black will not be told.',exposed(),['rekey',8],'Your key changed and a request was sent. Black is not notified. Their old info remains until they reset it.',{board:true,key:'own',target:8,rekeyDemo:true,cue:'Tap Rekey, then d4.'}),
+ L(3,'What if your guess is wrong?','In this demonstration, deliberately guess a5 without knowing Black’s key.',request(fresh(),1,8),['intercept',0],'Black’s target was d4. Black scores, your Intercept is spent, and your turn ends. Black starts their turn in Send.',{board:true,score:true,target:0,code:[3,4],key:'enemy',phases:true,cue:'Tap Intercept, then a5.'}),
+ L(3,'Change your secret key','Black learns your key as your old requests resolve. Rekey is available in Send. It arms a new private key, which changes when you send. Black will not be told.',exposed(),['rekey',8],'Your key changed and a request was sent. Black is not notified. Their old info remains until they reset it.',{board:true,key:'own',target:8,rekeyDemo:true,phases:true,cue:'Tap Rekey, then d4.'}),
  L(3,'Suspect a rekey?','Black revealed ★ ★ at a5. But your notes say ★ means d / 2. The game does not detect rekeys for you. Clear your stale notes.',suspect(),['reset'],'Your enemy notes are blank. History remains, and new resolved orders or probes can build fresh knowledge. Resetting is free and does not end your turn.',{key:'enemy',log:0,resetDemo:true,cue:'Tap Reset Info.'}),
 
  L(4,'Save tools by using the board','You know the second symbol ◇ means row 4. The first symbol ★ is unknown. But a4 is already claimed, and only one gold cache remains on row 4.',partial(),['intercept',8],'You deduced d4 without spending a Probe. The board itself can reveal the answer.',{board:true,axes:true,score:true,row:4,code:[3,4],key:'enemy',focus:3,cue:'Intercept the only remaining gold cache in row 4.'}),
@@ -2829,10 +2878,12 @@ function wcClick(a,v){
  if(a==='wcRow'||a==='wcFile'||a==='wcChoice'){
   let type=a==='wcRow'?'row':a==='wcFile'?'file':'choice';
   if(action!==type||String(value)!==v)return fail(type==='row'?'Use the number, then tap its row on the left.':type==='file'?'Use the letter, then tap its column at the top.':l.title==='Try reading a code yourself'?'For the first ★ use the letter c; for the second ★ use the number 3.':'Look at the highlighted clue and try again.');
+  if(l.phaseQuiz&&v==='allow')resolvePacket(st);
   finish();return
  }
  if(a==='wcReset'&&action==='reset'){if(!resetEnemyInfo(st,0))return fail('Reset is not available.');finish();return}
  if(a==='wcHistory'&&action==='history'){finish();return}
+ if(a==='wcDemoIntercept'&&action==='demoIntercept'){apply(st,{k:'intercept',i:st.pending.i});finish();return}
  if(a==='wcAllow'){
   if(!['allow','demoAllow'].includes(action))return fail('In this exercise, do not allow Black to score.');
   resolvePacket(st);finish();return
@@ -2855,12 +2906,12 @@ function wcScore(st){
 }
 function wcBoard(l,st,c){
  let [action,value]=l.action,row=l.row??(c.done&&action==='row'?value:null),file=l.file??(c.done&&action==='file'?value:null),target=c.done&&row!==null&&file!==null?(5-row)*5+file.charCodeAt(0)-97:l.target,select=(!c.done&&(action==='send'||((action==='intercept'||action==='rekey')&&c.mode===action)));
- if(c.done&&action==='intercept')target=l.s.pending.i;
+ if(c.done&&['intercept','demoIntercept'].includes(action))target=l.s.pending.i;
  if(c.done&&action==='allow')target=l.s.pending.i;
  const arrow='<span class="wc-pointer" aria-hidden="true">↙</span>';
  const item=(r,f,i)=>{
-  const cache=st.caches.includes(i),owner=st.claims[i],focused=target===i,requested=st.pending?.p===0&&st.pending.i===i&&l.order!=='hidden';
-  return `<button type="button" class="wc-cell cell ${(r+f)%2?'alt':''} ${cache?'cache':''} ${owner===0?'claimedR':owner===1?'claimedB':''} ${row===5-r||file===String.fromCharCode(97+f)?'wc-band':''} ${row===5-r&&file===String.fromCharCode(97+f)?'wc-intersection':''} ${focused?'wc-target':''} ${requested?'wc-requested':''}" data-a="wcCell" data-v="${i}" ${!cache||!select?'disabled':''} aria-label="${coord(i,5)}${cache?', unclaimed cache':owner!==undefined?', claimed by '+C[owner]:''}"><span class="coord">${coord(i,5)}</span>${owner!==undefined?`<span class="claim-marker">${owner===0?'W':'B'}</span>`:cache?`<span class="wc-cache">${requested?'…':'≡'}</span>`:''}${focused?arrow:''}</button>`
+  const cache=st.caches.includes(i),owner=st.claims[i],newClaim=c.done&&owner!==undefined&&l.s.claims[i]===undefined,focused=target===i,requested=st.pending?.p===0&&st.pending.i===i&&l.order!=='hidden';
+  return `<button type="button" class="wc-cell cell ${(r+f)%2?'alt':''} ${cache?'cache':''} ${owner===0?'claimedR':owner===1?'claimedB':''} ${row===5-r||file===String.fromCharCode(97+f)?'wc-band':''} ${row===5-r&&file===String.fromCharCode(97+f)?'wc-intersection':''} ${focused?'wc-target':''} ${newClaim?'wc-new-claim':''} ${requested?'wc-requested':''}" data-a="wcCell" data-v="${i}" ${!cache||!select?'disabled':''} aria-label="${coord(i,5)}${cache?', unclaimed cache':owner!==undefined?', claimed by '+C[owner]:''}"><span class="coord">${coord(i,5)}</span>${owner!==undefined?`<span class="claim-marker">${owner===0?'W':'B'}</span>`:cache?`<span class="wc-cache">${requested?'…':'≡'}</span>`:''}${focused?arrow:''}</button>`
  };
  const label=(type,v)=>{const enabled=!c.done&&action===type,guide=enabled&&String(value)===String(v),active=type==='row'?row===v:file===v;return `<button type="button" class="wc-axis ${active?'wc-axis-active':''} ${guide?'wc-axis-guide':''}" data-a="${type==='row'?'wcRow':'wcFile'}" data-v="${v}" ${enabled?'':'disabled'} aria-label="${type==='row'?'Row':'Column'} ${v}">${guide?'<span aria-hidden="true">'+(type==='file'?'↓':'→')+'</span>':''}${v}</button>`};
  return `<div class="board-slot wc-board-slot" data-cols="6" data-rows="6"><div class="wc-board"><span></span>${Array.from({length:5},(_,f)=>label('file',String.fromCharCode(97+f))).join('')}${Array.from({length:5},(_,r)=>label('row',5-r)+Array.from({length:5},(_,f)=>item(r,f,r*5+f)).join('')).join('')}</div></div>`
@@ -2877,7 +2928,7 @@ function wcPacket(l,st,c){
  if(l.order&&!l.code){
   if(l.order==='hidden')return `<div class="wc-message"><span class="wc-message-icon">✉</span><div><b>${c.done?'Black’s request resolved':'Black’s hidden request'}</b><small>${c.done?'The location is now public.':'The target is secret until you respond.'}</small></div></div>`;
   if(st.pending)return '<div class="wc-message"><span class="wc-message-icon">✉</span><div><b>Request sent</b><small>Waiting for Black’s response.</small></div></div>';
-  if(c.done)return '<div class="wc-message"><span class="wc-message-icon">✓</span><div><b>Cache secured</b><small>White earns one point.</small></div></div>';
+  if(c.done){const log=st.logs.at(-1);return `<div class="wc-message"><span class="wc-message-icon">✓</span><div><b>${C[log.owner]} claimed ${coord(log.i,5)}</b><small>${C[log.owner]} earns one point.</small></div></div>`};
   return '';
  }
  let code=c.done&&st.pending?.p===0?st.pending.code:l.code;if(!code)return '';
@@ -2899,17 +2950,24 @@ function wcControls(l,st,c){
  if(a==='reset')return button('Reset Info','wcReset','','primary full');
  if(a==='history')return button('➜ History ('+st.logs.length+')','wcHistory','','primary full');
  if(a==='demoAllow')return button('Watch Black allow it','wcAllow','','primary full');
- if(a==='allow')return button('➜ Allow & transmit','wcAllow','','primary full');
+ if(a==='demoIntercept')return button('Watch Black intercept','wcDemoIntercept','','primary full');
+ if(a==='allow')return button('Allow · Black +1','wcAllow','','primary full');
  if(a==='probe'){
   if(c.mode==='probe')return `<div class="wc-choices wc-glyphs">${GL.map((g,i)=>button(g,'wcProbe',i,i===v?'primary':'')).join('')}</div>`;
   return button('➜ Probe · '+st.tools[0][1],'wcMode','probe','primary full');
  }
  if(a==='intercept'||a==='rekey'){
   const index=a==='intercept'?0:2,label=a==='intercept'?'Intercept':'Rekey';
-  if(l.full)return `<div class="wc-tools">${button('Intercept · '+st.tools[0][0],'wcMode','intercept',c.mode==='intercept'?'sel':'')}${btn('Probe · '+st.tools[0][1],'wcMode','probe','',!st.tools[0][1])}${btn('Rekey · '+st.tools[0][2],'wcMode','rekey','',!st.tools[0][2])}${button('Allow & transmit','wcAllow','','')}</div>`;
+  if(l.full)return `<div class="wc-tools">${button('Intercept · '+st.tools[0][0],'wcMode','intercept',c.mode==='intercept'?'sel':'')}${btn('Probe · '+st.tools[0][1],'wcMode','probe','',!st.tools[0][1])}${btn('Rekey · '+st.tools[0][2],'wcMode','rekey','',!st.tools[0][2])}${button('Allow · Black +1','wcAllow','','')}</div>`;
   return button((c.mode===a?'✓ ':'➜ ')+label+' · '+st.tools[0][index],'wcMode',a,c.mode===a?'sel full':'primary full');
  }
  return '';
+}
+function wcPhases(st,l,c){
+ if(!l.phases)return '';
+ if(st.winner!==null)return '';
+ let response=!!st.pending&&st.pending.p!==st.turn;
+ return `<div class="wc-phase-strip"><span class="wc-phase-who">${C[st.turn]}’s turn</span><span class="wc-phase-step ${response?'current':'past'}">Respond</span><span class="wc-phase-arrow">→</span><span class="wc-phase-step ${response?'':'current'}">Send</span></div>`;
 }
 function wireCourseRender(){
  const {c,l,st,action}=wcInfo(),chapters=['Claiming caches','Reading a code','Intercepting','Special tools','Your final test'];
@@ -2921,7 +2979,7 @@ function wireCourseRender(){
  const meter=`<div class="wc-meter" aria-label="Chapter ${l.chapter+1} of five">${chapters.map((_,i)=>`<i class="${i<l.chapter?'past':i===l.chapter?'current':''}"></i>`).join('')}</div>`;
  const heading=`<section class="wc-instruction ${c.done?'wc-success':''}">${navigation}${meter}<div class="wc-chapter">${esc(chapters[l.chapter])}</div><h1>${c.done?'✓ '+esc(l.title):esc(l.title)}</h1><p>${esc(c.done?l.result:l.desc)}</p></section>`;
  const direction=c.done?'':`<div class="wc-cue"><span aria-hidden="true">➜</span><strong>${esc(c.error||cue)}</strong></div>`;
- const content=`${l.score?wcScore(st):''}${wcPacket(l,st,c)}${wcHistory(l,st,c)}${l.full?`<div class="wc-key-duo">${wcKey({...l,key:'own'},st,c)}${wcKey(l,st,c)}</div>`:wcKey(l,st,c)}${l.board?wcBoard(l,st,c):''}`;
+ const content=`${wcPhases(st,l,c)}${l.score?wcScore(st):''}${wcPacket(l,st,c)}${wcHistory(l,st,c)}${l.full?`<div class="wc-key-duo">${wcKey({...l,key:'own'},st,c)}${wcKey(l,st,c)}</div>`:wcKey(l,st,c)}${l.board?wcBoard(l,st,c):''}`;
  const controls=wcControls(l,st,c);
  return `${header()}${framed(`<div class="wc-shell" data-fit-critical>${heading}<div class="wc-visual ${l.board?'wc-has-board':'wc-no-board'}">${content}</div><div class="wc-bottom">${direction}${controls}${c.done?btn(c.index===c.lessons.length-1?'Finish tutorial':'Continue ›','wcNext','','primary full'):''}</div></div>`)}`
 }
@@ -2930,8 +2988,8 @@ function wireCourseRender(){
 function wireViewer(){return cfg.mode==='online'?onlineSession?.player??s.turn:cfg.mode==='ai'?humanSide:reviewViewer??s.turn}
 function wireContext(){
  const v=wireViewer(),e=1-v,review=replayIndex!==null||replaying||reviewOnly,incoming=!!s.pending&&s.pending.p!==v,own=!!s.pending&&s.pending.p===v;
- const online=cfg.mode==='online',updating=online&&onlineBusy,active=s.winner===null&&!review&&!waiting&&!updating&&s.turn===v&&(!online||onlineView?.status==='playing');
- const phase=s.winner!==null?'over':review?'review':updating?'sync':!active?'wait':incoming?(probeSelect?'probe':actionMode==='intercept'?'intercept':'respond'):'send';
+ const online=cfg.mode==='online',updating=online&&onlineBusy,watching=wireIsPresenting(),active=s.winner===null&&!review&&!waiting&&!updating&&!watching&&s.turn===v&&(!online||onlineView?.status==='playing');
+ const phase=watching?'watch':s.winner!==null?'over':review?'review':updating?'sync':!active?'wait':incoming?(probeSelect?'probe':actionMode==='intercept'?'intercept':'respond'):'send';
  const map=s.secretRekey?{...s.intel[v]}:{};
  if(!s.secretRekey)for(const l of s.logs||[])if(l.p===e&&l.epoch===s.epoch[e]){map[l.code[0]]=rr(l.i,5)+1;map[l.code[1]]=cc(l.i,5)+1}
  if(!s.secretRekey)for(const [k,n] of Object.entries(s.known[v]||{}))if(+k.split(':')[0]===s.epoch[e])map[k.split(':')[1]]=n;
@@ -2944,13 +3002,15 @@ function wireTurnMarkup(w){
  else if(w.phase==='sync')title='UPDATING MATCH';
  else if(!w.active)title=C[s.turn].toUpperCase()+'’S TURN';
  else title=cfg.mode==='local'?C[w.v].toUpperCase()+'’S TURN':'YOUR TURN · '+C[w.v].toUpperCase();
- return `<div class="wire-turn ${kind}" role="status"><div class="wire-turn-icon">${teamMark(s.turn)}</div><div class="wire-turn-copy"><strong>${title}</strong></div></div>`
+ return `<div class="wire-turn ${kind}" role="status"><div class="wire-turn-base"><div class="wire-turn-icon">${teamMark(s.turn)}</div><div class="wire-turn-copy"><strong>${title}</strong></div></div><div class="wire-notice" aria-live="polite" hidden></div>${wireIsPresenting()?btn('Skip','wireSkip','','wire-skip'):''}</div>`
 }
 function wirePacketMarkup(w){
- const p=s.pending;if(!p)return '';
- const ids=displayCipher(p.code),caption=w.incoming?'INCOMING TRANSMISSION':'OUTGOING TRANSMISSION';
- const sender=w.incoming?'From '+C[p.p]:Number.isInteger(p.i)?'Sent: '+coord(p.i,5):'Sent';
- return `<div class="wire-signal ${w.incoming?'incoming':'outgoing'}" data-sender="${p.p}"><div class="wire-signal-head"><div><span class="wire-signal-label">${caption}</span><strong>${sender}</strong></div></div><div class="wire-signal-code">${ids.map((id,i)=>`<div class="wire-glyph ${i===0?'file':'rank'}"><strong>${GL[id]}</strong><small>${i===0?'File':'Rank'}</small></div>`).join('')}</div></div>`;
+ // During the resolution beat, show the now-public code and address before the next packet arrives.
+ const resolved=w.phase==='watch'?wireSequence?.event?.resolved:null;
+ const p=resolved||s.pending;if(!p)return '';
+ const ids=displayCipher(p.code),caption=resolved?'RESOLVED TRANSMISSION':w.incoming?'INCOMING TRANSMISSION':'OUTGOING TRANSMISSION';
+ const sender=resolved?'Cache '+coord(p.i,5):w.incoming?'From '+C[p.p]:Number.isInteger(p.i)?'Sent: '+coord(p.i,5):'Sent';
+ return `<div class="wire-signal ${resolved?'resolved':w.incoming?'incoming':'outgoing'}" data-sender="${p.p}"><div class="wire-signal-head"><div><span class="wire-signal-label">${caption}</span><strong>${sender}</strong></div></div><div class="wire-signal-code">${ids.map((id,i)=>`<div class="wire-glyph ${i===0?'file':'rank'}"><strong>${GL[id]}</strong><small>${i===0?'File':'Rank'}</small></div>`).join('')}</div></div>`;
 }
 function wireKeyMarkup(w){
  const panel=(p,values)=>{
@@ -2982,43 +3042,54 @@ function wireMatchBoard(orientation){
  const cells=Array.from({length:25},(_,k)=>{const i=orientation(k,25),cache=s.caches.includes(i),claim=s.claims[i],target=visibleTarget===i;
   return `<button type="button" class="cell ${(rr(i,5)+cc(i,5))%2?'alt':''} ${cache?'cache':''} ${claim===0?'claimedR':claim===1?'claimedB':''} ${cache&&canPick?'wire-pick':''} ${target?'wire-outgoing-target':''}" data-a="cache" data-v="${i}" ${!cache||!canPick?'disabled':''} aria-label="${coord(i,5)}${claim!==undefined?', secured by '+C[claim]:cache?', unclaimed cache':''}${target?', your pending request':''}"><span class="coord">${coord(i,5)}</span>${claim!==undefined?`<span class="claim-marker">${claim===0?'W':'B'}</span>`:cache?`<span class="cacheIcon">${target?'↗':'≡'}</span>`:''}</button>`
  });
- return `<div class="wire-command ${w.phase} ${packet?'has-packet':'no-packet'} ${actions?'has-actions':'no-actions'}">${packet?`<div class="wire-command-signal">${packet}</div>`:''}${wireKeyMarkup(w)}${actions}<div class="wire-board-area"><div class="board-slot" data-cols="5" data-rows="5"><div class="boardwrap"><div class="board" style="grid-template-columns:repeat(5,minmax(0,1fr))">${cells.join('')}</div></div></div><div class="wire-notice" role="status" aria-live="polite" hidden></div></div></div>`
+ return `<div class="wire-command ${w.phase} ${packet?'has-packet':'no-packet'} ${actions?'has-actions':'no-actions'}">${packet?`<div class="wire-command-signal">${packet}</div>`:''}${wireKeyMarkup(w)}${actions}<div class="wire-board-area"><div class="board-slot" data-cols="5" data-rows="5"><div class="boardwrap"><div class="board" style="grid-template-columns:repeat(5,minmax(0,1fr))">${cells.join('')}</div></div></div></div></div>`
 }
 // Construct chronological announcements solely from visible actions and resolved packets.
 // Enemy probes never expose the symbol or result; enemy sends never expose their target
 // or secret rekey flag, even in pass-and-play or AI mode with full local state.
 function wireFrameEvents(before,frame,viewer){
  const out=[],st=frame.state,a=frame.action,p=frame.actor;if(!a||!Number.isInteger(p))return out;
- const own=p===viewer,who=C[p],title=own?'You':who,add=(kind,headline,detail='',extra={})=>out.push({kind,headline,detail,actor:p,...extra});
+ const own=p===viewer,who=C[p],title=own?'You':who;
+ // A presentation-only state stops at each event. For a combined allow-and-send,
+ // resolving the old packet and sending the next packet are separate visible beats.
+ const stage=(pending=st.pending)=>own?null:{...clone(st),turn:p,winner:null,pending:pending?clone(pending):null};
+ const add=(kind,headline,detail='',extra={})=>out.push({kind,headline,detail,actor:p,...extra});
  if(a.k==='probe'){
    let n=own&&Number.isInteger(a.id)?(st.secretRekey?st.intel[p]?.[a.id]:st.known[p]?.[st.epoch[1-p]+':'+a.id]):undefined;
-   add('probe',own?'You probed '+GL[a.id]:who+' used a Probe',own&&n!==undefined?cipherPair(n):'');
+   add('probe',own?'You probed '+GL[a.id]:who+' used a Probe',own&&n!==undefined?cipherPair(n):'',{stage:stage()});
  }
  if(a.k==='resetInfo'){if(own)add('reset','Enemy info cleared');return out}
  const logs=(st.logs||[]).slice((before?.logs||[]).length);
  for(const log of logs){
-   let address=coord(log.i,5),detail=C[log.owner]+' +1 · '+address;
-   if(log.owner!==log.p)add('intercept',title+' intercepted '+address,C[log.owner]+' +1',{i:log.i,owner:log.owner});
-   else if(a.k==='intercept')add('miss',title+' missed the intercept',detail,{i:log.i,owner:log.owner});
-   else add('allow',title+' allowed '+address,C[log.owner]+' +1',{i:log.i,owner:log.owner});
+   const address=coord(log.i,5),detail=C[log.owner]+' claimed '+address+' · +1';
+   const extra={i:log.i,owner:log.owner,stage:stage(null),resolved:{p:log.p,i:log.i,code:log.code}};
+   if(log.owner!==log.p)add('intercept',title+' intercepted '+(own?C[log.p]+'’s request':'your request'),detail,extra);
+   else if(a.k==='intercept')add('miss',title+' missed the intercept',detail,extra);
+   else add('allow',title+' allowed '+(own?C[log.p]+'’s request':'your request'),detail,extra);
  }
  if(a.k==='send'&&st.pending?.p===p){
-   if(a.rekey&&(own||!st.secretRekey))add('rekey',own?'Your key changed':who+' rekeyed');
-   if(!own)add('send',who+' sent a transmission',cipherText(st.pending.code));
+   if(a.rekey&&(own||!st.secretRekey))add('rekey',own?'Your key changed':who+' rekeyed','',{stage:stage(null)});
+   if(!own)add('send',who+' sent a transmission','',{stage:stage()});
  }
- if(a.k==='timeout')add('turn',who+' ran out of time');
- if(a.k==='resign')add('turn',who+' resigned');
+ if(a.k==='timeout')add('timeout',who+' ran out of time');
+ if(a.k==='resign')add('resign',who+' resigned');
  return out
 }
 function wireOpponentStart(frames,v){
  let i=frames.length-1;while(i>0&&frames[i].actor===1-v)i--;return i+1
 }
-let wireVisualSeen=null,wireSequence=null;
+let wireVisualSeen=null,wireSequence=null,wireGoldCell=null;
+function wireIsPresenting(){return !!(wireSequence?.staged&&wireSequence.event&&!wireSequence.event.ready)}
+function wireClearGold(){
+ if(wireGoldCell){wireGoldCell.classList?.remove('wire-gold-claim');wireGoldCell=null}
+}
 function wireCancelSequence(){
- if(wireSequence){clearTimeout(wireSequence.timer);wireSequence=null}
+ if(wireSequence){if(wireSequence.staged&&cfg.mode!=='online')lastTick=performance.now();clearTimeout(wireSequence.timer);wireSequence=null}
+ wireClearGold();
  const el=root.querySelector?.('.wire-notice');if(el){el.hidden=true;el.innerHTML=''}
  const result=root.querySelector?.('.result-overlay');if(result?.style)result.style.visibility='';
 }
+function wireSkipSequence(){wireCancelSequence();render()}
 function wireAnimateElement(sel,frames,options){
  if(reduceMotion())return;try{root.querySelector?.(sel)?.animate?.(frames,options)}catch{}
 }
@@ -3026,44 +3097,56 @@ function wirePresent(event,animate=true){
  const el=root.querySelector?.('.wire-notice');if(!el)return;
  el.hidden=false;el.className='wire-notice event-'+event.kind;el.innerHTML=`<strong>${esc(event.headline)}</strong>${event.detail?`<span>${esc(event.detail)}</span>`:''}`;
  const result=root.querySelector?.('.result-overlay');if(result?.style)result.style.visibility='hidden';
- if(!animate||reduceMotion())return;
- wireAnimateElement('.wire-notice',[{opacity:0,transform:'translate(-50%, -9px) scale(.96)'},{opacity:1,transform:'translate(-50%, 0) scale(1)',offset:.15},{opacity:1,transform:'translate(-50%, 0) scale(1)',offset:.83},{opacity:0,transform:'translate(-50%, -3px) scale(.99)'}],{duration:event.ms,easing:'ease-out',fill:'forwards'});
+ wireClearGold();
  if(Number.isInteger(event.i)){
-   wireAnimateElement('[data-a="cache"][data-v="'+event.i+'"]',[{boxShadow:'inset 0 0 0 3px #ffedbd,0 0 20px #efbc70',filter:'brightness(1.45)'},{filter:'brightness(1)'}],{duration:event.ms,easing:'ease-out'});
-   wireAnimateElement('#clockbox'+event.owner,[{filter:'brightness(1.5)'},{filter:'brightness(1)'}],{duration:event.ms,easing:'ease-out'});
+   wireGoldCell=root.querySelector?.('[data-a="cache"][data-v="'+event.i+'"]');
+   if(wireGoldCell){wireGoldCell.classList?.add('wire-gold-claim');wireGoldCell.style?.setProperty?.('--claim-duration',event.ms+'ms')}
  }
- if(event.kind==='send')wireAnimateElement('.wire-signal',[{filter:'brightness(1.55)',transform:'translateY(-3px)'},{filter:'brightness(1)',transform:'translateY(0)'}],{duration:event.ms,easing:'ease-out'});
- if(event.kind==='probe')wireAnimateElement('.wire-key.enemy',[{filter:'brightness(1.5)'},{filter:'brightness(1)'}],{duration:event.ms,easing:'ease-out'});
- if(event.kind==='turn')wireAnimateElement('.wire-turn',[{filter:'brightness(1.5)'},{filter:'brightness(1)'}],{duration:event.ms,easing:'ease-out'});
+ if(!animate||reduceMotion())return;
+ // Quick entry, long readable hold, then a gentle transition to the next beat.
+ wireAnimateElement('.wire-notice',[{opacity:0,transform:'translateY(-3px)'},{opacity:1,transform:'translateY(0)',offset:.10},{opacity:1,transform:'translateY(0)',offset:.94},{opacity:0,transform:'translateY(2px)'}],{duration:event.ms,easing:'linear',fill:'forwards'});
+ if(Number.isInteger(event.i)){
+   wireAnimateElement('[data-a="cache"][data-v="'+event.i+'"]',[{filter:'brightness(1.05)'},{filter:'brightness(1.7)',offset:.14},{filter:'brightness(1.12)',offset:.34},{filter:'brightness(1.45)',offset:.57},{filter:'brightness(1.05)',offset:.82},{filter:'brightness(1)'}],{duration:event.ms,easing:'ease-in-out'});
+   wireAnimateElement('#clockbox'+event.owner,[{filter:'brightness(1)'},{filter:'brightness(1.48)',offset:.2},{filter:'brightness(1.15)',offset:.75},{filter:'brightness(1)'}],{duration:event.ms,easing:'ease-out'});
+ }
+ if(event.kind==='send')wireAnimateElement('.wire-signal',[{opacity:.45,filter:'brightness(1.5)',transform:'translateY(-5px)'},{opacity:1,filter:'brightness(1)',transform:'translateY(0)',offset:.35},{opacity:1}],{duration:event.ms,easing:'ease-out'});
+ if(event.kind==='probe')wireAnimateElement('.wire-key.enemy',[{filter:'brightness(1.5)'},{filter:'brightness(1.05)',offset:.75},{filter:'brightness(1)'}],{duration:event.ms,easing:'ease-out'});
+ if(event.kind==='turn')wireAnimateElement('.wire-turn',[{filter:'brightness(1.35)'},{filter:'brightness(1)'}],{duration:event.ms,easing:'ease-out'});
 }
 function wirePlayEvents(events){
  wireCancelSequence();if(!events.length||!root.querySelector?.('.wire-notice'))return;
- const seq={events,at:0,timer:null,event:null};wireSequence=seq;
+ const staged=events.some(e=>e.stage),seq={events,at:0,timer:null,event:null,staged,viewer:wireViewer(),idx:replayFrames.length-1,shown:false};wireSequence=seq;
  const next=()=>{if(wireSequence!==seq||screen!=='game'||G!=='wiretap'||waiting||rulesOpen||historyOpen||replayIndex!==null){if(wireSequence===seq)wireCancelSequence();return}
-   if(seq.at===events.length){wireCancelSequence();return}
-   const event=events[seq.at++];event.ms=event.kind==='turn'?850:event.kind==='send'?1100:1200;seq.event=event;
-   wirePresent(event);seq.timer=setTimeout(next,event.ms)
+   if(seq.at===events.length){wireCancelSequence();if(staged)render();return}
+   const event=events[seq.at++];event.ms=event.kind==='turn'?1350:event.kind==='send'?2000:Number.isInteger(event.i)?2500:event.kind==='probe'?2000:1700;
+   seq.event=event;seq.shown=false;
+   if(staged){render()}else{wirePresent(event);seq.shown=true}
+   seq.timer=setTimeout(next,event.ms)
  };next()
 }
 function wireVisual(){
  if(G!=='wiretap'||screen!=='game'||!s||tut||waiting||rulesOpen||historyOpen||replayIndex!==null||reviewOnly||replaying){wireCancelSequence();return}
+ // Nested render of a presentation snapshot: display the announced event, not
+ // another scan of the live move history.
+ if(wireSequence?.staged&&wireSequence.event&&wireSequence.idx===replayFrames.length-1){
+  wirePresent(wireSequence.event,!wireSequence.shown);wireSequence.shown=true;return
+ }
  const w=wireContext(),idx=replayFrames.length-1,identity=cfg.mode==='online'?'online:'+onlineSession?.code+':'+onlineSession?.created+':'+w.v:'local:'+token+':'+w.v;
  const same=wireVisualSeen?.identity===identity,previous=same?wireVisualSeen:null;
- // Online matches remember which opponent turn the player has already seen.
  let seen=-1;if(cfg.mode==='online'){try{seen=Number(localStorage.getItem('wire-notice-'+identity)??-1)}catch{}}
  let from=previous?previous.idx+1:Math.max(wireOpponentStart(replayFrames,w.v),seen+1,1);
  if(previous&&idx<previous.idx)from=idx+1;
  let events=[];
  for(let i=Math.max(1,from);i<=idx;i++)events.push(...wireFrameEvents(replayFrames[i-1].state,replayFrames[i],w.v));
  const newTurn=w.active&&(!previous||previous.turn!==w.v)&&(!previous&&idx<=seen?false:true);
- if(newTurn)events.push({kind:'turn',headline:cfg.mode==='local'?C[w.v]+'’s turn':'Your turn',detail:''});
+ if(newTurn)events.push({kind:'turn',headline:cfg.mode==='local'?C[w.v]+'’s turn':'Your turn',detail:'',ready:true});
  wireVisualSeen={identity,idx,turn:s.turn};
  if(cfg.mode==='online'&&idx>=0)try{localStorage.setItem('wire-notice-'+identity,String(Math.max(idx,seen)))}catch{}
  if(events.length)wirePlayEvents(events);
  else if(wireSequence?.event)wirePresent(wireSequence.event,false);
 }
 
-const COLLECTION_VERSION='v0.30', COLLECTION_TITLE='Contests of Wits';
+const COLLECTION_VERSION='v0.31', COLLECTION_TITLE='Contests of Wits';
 let G='tether', title=NAMES[G]; const root=document.querySelector('#app'), $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), btn=(label,action,d='',cls='',disabled=false)=>`<button type="button" class="${cls}" data-a="${action}" data-v="${esc(d)}" ${['mode','level','time','preset','side','interceptMode','probeMode','rekeyMode','sound'].includes(action)?'aria-pressed="'+(cls.split(' ').includes('sel')||action==='sound'&&cls.includes('on'))+'"':''} ${disabled?'disabled':''}>${label}</button>`, header=()=>pageHeader(title+' · '+COLLECTION_VERSION);
 let humanSide=0,reviewViewer=null,localMotionViewer=null,localHandoffPending=false;
 let cfg={mode:'ai',level:'medium',time:'2+2',mins:2,inc:2},configs=[defaultCfg(G),defaultCfg(G)],keys=[null,null],s=null,screen='hub',setupP=0,setupPreset=0,customText='',setupKey='',error='',sel=null,actionMode='',rekey=false,probeSelect=false,waiting=false,flip=false,clock=[120000,120000],lastTick=0,aiTimer=null,tut=null,tstep=0,done=false,note='',token=0,lastMove=null,rulesOpen=false,lastRenderScreen='',screenEnter=false,soundEnabled=true,audioCtx=null,menuRulesOpen=false,historyOpen=false,historyPage=0,resultDismissed=false,viewportHeight=0,fitQueued=false;
@@ -3418,7 +3501,7 @@ function openRender(){
  return `${header()}${framed(`<div class="open-shell" data-fit-critical><div class="open-header"><div><h1>${cfg.mode==='online'?'Your':'<span class="'+span(setupP)+'">'+C[setupP]+'</span>'} opening</h1><p>${cfg.mode==='online'?(onlineJoin?'Invitation · '+clockLabel(onlineJoin.initial)+(onlineJoin.increment?' + '+(onlineJoin.increment/1000)+'s':'')+(onlineJoin.randomSides?' · Random side':' · Black'):'Your side is assigned when the match begins.'):'Select a prepared strategy or create your own.'}</p></div>${cfg.mode==='online'?'':teamMark(setupP)}</div><div class="open-layout"><div class="panel"><div class="stack preset-list">${presets[G].map((x,i)=>btn(esc(x[0])+(i===0?'<span class="opening-recommended">Beginner pick</span>':''),'preset',i,'open-preset '+(i===0?'recommended ':'')+(setupPreset===i?'sel':''))).join('')}${btn('Custom','preset','custom','open-preset '+(setupPreset==='custom'?'sel':''))}</div></div><div class="panel open-preview"><div class="miniopening">${preview}</div>${setupPreset==='custom'?'<div><label class="formlabel" for="customCfg">Custom setup</label><input id="customCfg" value="'+esc(customText)+'" autocomplete="off"><p class="opening-note" style="margin-top:7px">'+configHint()+'</p></div>':''}${G==='wiretap'?'<div><label class="formlabel" for="setupKey">Secret key (○ △ □ ◇ ★)</label><input id="setupKey" value="'+esc(setupKey)+'" placeholder="Random unless entered" autocomplete="off"><p class="small" style="margin-top:7px">Assign files 1–5 (a–e) to the symbols once each, or leave blank for a random key.</p></div>':''}${error?'<div class="error" role="alert">'+esc(error)+'</div>':''}<div class="setupActions"> ${btn('Back',cfg.mode==='online'?(onlineJoin?'onlineLobby':'backSetup'):'menu')}${btn(cfg.mode==='local'&&setupP===0?'Lock & pass':cfg.mode==='online'?(onlineBusy?'Connecting…':onlineJoin?'Join match':'Create match'):'Begin match','confirm','','primary')}</div></div></div></div>`)}`
 }
 function panelClock(){let target=G==='wiretap'?5:G==='strata'?2:3;return `<div class="clockrow">${[0,1].map(p=>`<div id="clockbox${p}" class="clock ${s.turn===p?'active':''} ${span(p)} ${clock[p]===-1?'clock-unlimited':clock[p]>=3600000?'clock-long':''}"><div><div class="clock-label">${teamMark(p)}${C[p]}${cfg.mode==='online'&&onlineSession?.names?.[p]?' · '+esc(onlineSession.names[p]):''}${cfg.mode==='ai'&&p!==humanSide?' · AI':''}</div>${G==='fracture'?'<span class="small">Survive</span>':`<div class="clock-progress" aria-label="${s.score[p]} of ${target} points">${Array.from({length:target},(_,i)=>`<span class="score-pip ${i<s.score[p]?'on':''}"></span>`).join('')}</div>`}</div><strong id="clock${p}" ${clock[p]===-1?'aria-label="Unlimited"':''}>${format(clock[p])}</strong></div>`).join('')}</div>`}
-function getActs(){return replayIndex!==null||replaying||localHandoffPending||(!tut&&cfg.mode==='online'&&onlineView?.status!=='playing')?[]:legal(s)}
+function getActs(){return G==='wiretap'&&wireIsPresenting()||replayIndex!==null||replaying||localHandoffPending||(!tut&&cfg.mode==='online'&&onlineView?.status!=='playing')?[]:legal(s)}
 // The guided Wiretap lessons show the same controls and engine actions as matches,
 // but keep White's perspective fixed and annotate precisely the concept in focus.
 function wireLessonState(){
@@ -3528,7 +3611,12 @@ function gameBoard(){
  return html
 }
 let replayFrames=[],replayIndex=null,reviewOnly=false,replaying=false;
-function render(){let live=s,liveClock=clock;const review=replayIndex!==null&&screen==='game'&&replayFrames[replayIndex];if(review){reviewViewer=live?.turn??null;s=review.state;clock=review.clock||clock}try{renderCurrent()}finally{if(review){s=live;clock=liveClock;reviewViewer=null}}}
+function render(){let live=s,liveClock=clock,oldViewer=reviewViewer;const review=replayIndex!==null&&screen==='game'&&replayFrames[replayIndex];
+ if(G==='wiretap'&&wireSequence?.staged&&wireSequence.idx!==replayFrames.length-1)wireCancelSequence();
+ const staged=!review&&G==='wiretap'&&screen==='game'&&wireIsPresenting()&&wireSequence.event.stage;
+ if(review){reviewViewer=live?.turn??null;s=review.state;clock=review.clock||clock}
+ else if(staged){reviewViewer=wireSequence.viewer;s=staged}
+ try{renderCurrent()}finally{if(review||staged){s=live;clock=liveClock;reviewViewer=oldViewer}}}
 function renderCurrent(){
  if(G!=='wiretap'||screen!=='game')wireCancelSequence();
  let screenChanged=screen!==lastRenderScreen;lastRenderScreen=screen;
@@ -3555,7 +3643,7 @@ function renderCurrent(){
  if(G==='tether'&&s.score[0]===2&&s.score[1]===2&&s.winner===null)count+=' · '+Math.max(0,32-(s.finalTurns||0))+' turns left';
  let handoff=waiting&&!isTut&&s.winner===null?`<div class="cover"><div class="panel"><div class="brand">Pass the phone</div><div class="handoff-mark ${span(s.turn)}">${s.turn===0?'W':'B'}</div><h1 class="${span(s.turn)}">${C[s.turn]}</h1><p>Only ${C[s.turn]} should see the next screen.</p>${clock[s.turn]===-1?'':'<p class="small">Clock begins when you are ready.</p>'}${btn('Ready','ready','','primary full')}</div></div>`:'';
  let rules=rulesOpen?modalRules(title+' rules',fullRules(),'rules','Resume match'):'';
- let result=replayIndex===null&&!replaying&&!isTut&&s.winner!==null&&!resultDismissed&&!rulesOpen&&!historyOpen?endOverlay():'';
+ let result=replayIndex===null&&!replaying&&!isTut&&!(G==='wiretap'&&wireIsPresenting())&&s.winner!==null&&!resultDismissed&&!rulesOpen&&!historyOpen?endOverlay():'';
  let footer=!isTut&&!reviewOnly?`<aside class="stage-side">${status}<div class="footer" data-fit-critical>${cfg.mode==='local'?btn('Flip board','flip'):''}${s.winner!==null?btn('Result','showResult'):cfg.mode==='online'&&onlineView?.status==='playing'?btn('Resign','onlineResign'):''}${cfg.mode==='online'&&onlineView?.status==='opponent'?btn(onlineBusy?'Checking…':'Check for move','onlineRefresh','','primary',onlineBusy):''}${btn('Rules','rules','','',replaying)}${btn(cfg.mode==='online'?'Matches':'Menu','menu')}</div></aside>`:'';
  root.innerHTML=`${header()}${framed(`<div class="match-layout"><div class="stage-top">${top}</div><div class="stage-main">${G==='wiretap'&&!isTut?wireTurnMarkup(wireContext()):`<div class="hud"><b class="turn-pill ${span(isTut&&G==='wiretap'?0:s.turn)} ${cfg.mode==='online'&&onlineView?.status==='opponent'?'waiting-opponent-pill':''}">${teamMark(isTut&&G==='wiretap'?0:s.turn)}${turnLabel}</b><span class="hud-count">${count}</span></div>`}<div class="game-field" data-kind="${G}">${gameBoard()}</div>${!isTut?replayControls():''}</div>${footer}</div>`)}${handoff}${rules}${result}${historyOpen&&!handoff&&!rules?historyOverlay():''}`;
  fitScreen();
@@ -3564,7 +3652,7 @@ function renderCurrent(){
  if(screenChanged)animateEntry();
 }
 function animateEntry(){if(reduceMotion())return;try{let content=root.querySelector?.('.screen-frame');if(content?.animate)content.animate([{opacity:.66,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'});if(screen==='hub'&&root.querySelectorAll)Array.from(root.querySelectorAll('.hub-game')).forEach((e,i)=>e.animate?.([{opacity:.6,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:260,delay:i*19,easing:'cubic-bezier(.22,.8,.25,1)',fill:'backwards'}));}catch(e){}}
-function tick(){if(cfg.mode==='online'&&onlineSession){onlineTick();return}if(screen!=='game'||!s||s.winner!==null||waiting||localHandoffPending||rulesOpen)return;let now=performance.now();if(!lastTick)lastTick=now;if(clock[s.turn]===-1){lastTick=now;lastUrgency='';return}clock[s.turn]-=now-lastTick;lastTick=now;urgentCue(clock[s.turn],s.turn);if(clock[s.turn]<=0){clock[s.turn]=0;s.winner=other(s.turn);s.last=C[s.turn]+' ran out of time.';recordLocal({k:'timeout'},s.turn);replayIndex=null;clearTimeout(aiTimer);token++;render();return}for(let p=0;p<2;p++){let el=$('clock'+p);if(el&&replayIndex===null)el.textContent=format(clock[p]);let box=$('clockbox'+p);if(box&&replayIndex===null)box.classList.toggle('low',clock[p]>=0&&clock[p]<10000)}}
+function tick(){if(cfg.mode==='online'&&onlineSession){onlineTick();return}if(G==='wiretap'&&screen==='game'&&wireIsPresenting()){lastTick=performance.now();return}if(screen!=='game'||!s||s.winner!==null||waiting||localHandoffPending||rulesOpen)return;let now=performance.now();if(!lastTick)lastTick=now;if(clock[s.turn]===-1){lastTick=now;lastUrgency='';return}clock[s.turn]-=now-lastTick;lastTick=now;urgentCue(clock[s.turn],s.turn);if(clock[s.turn]<=0){clock[s.turn]=0;s.winner=other(s.turn);s.last=C[s.turn]+' ran out of time.';recordLocal({k:'timeout'},s.turn);replayIndex=null;clearTimeout(aiTimer);token++;render();return}for(let p=0;p<2;p++){let el=$('clock'+p);if(el&&replayIndex===null)el.textContent=format(clock[p]);let box=$('clockbox'+p);if(box&&replayIndex===null)box.classList.toggle('low',clock[p]>=0&&clock[p]<10000)}}
 function matches(a,b){return Object.keys(b).every(k=>a[k]===b[k])}
 function recordLocal(action,actor){if(!tut&&cfg.mode!=='online')replayFrames.push({state:clone(s),clock:clock.slice(),actor,action:clone(action)})}
 function perform(a){
@@ -3599,9 +3687,9 @@ function perform(a){
  if(showShiftWin){let id=token;setTimeout(()=>{if(id===token&&screen==='game'){resultDismissed=false;render()}},620)}
 
 }
-function scheduleAI(){clearTimeout(aiTimer);if(screen!=='game'||!s||s.winner!==null||cfg.mode!=='ai'||s.turn===humanSide||waiting||rulesOpen)return;let t=token;aiTimer=setTimeout(()=>{if(t!==token||screen!=='game'||!s||s.turn===humanSide||s.winner!==null||rulesOpen)return;if(replayIndex!==null){replayIndex=null;render()}let knownBefore=G==='wiretap'?Object.keys(s.known[s.turn]):[],probesBefore=G==='wiretap'?s.tools[s.turn][1]:0;let a=chooseAI(s,cfg.level);if(G==='wiretap'){if(s.secretRekey){if(s.tools[s.turn][1]<probesBefore)recordLocal({k:'probe',id:s.probeChoice[s.turn]},s.turn)}else{let added=Object.keys(s.known[s.turn]).filter(k=>!knownBefore.includes(k));for(let k of added)recordLocal({k:'probe',id:+k.split(':')[1]},s.turn)}}if(a)perform(a);else{s.winner=humanSide;s.last=C[1-humanSide]+' has no legal move.';recordLocal({k:'pass'},s.turn);render()}},G==='wiretap'?1000:cfg.level==='easy'?650:cfg.level==='medium'?750:850)}
+function scheduleAI(){clearTimeout(aiTimer);if(screen!=='game'||!s||s.winner!==null||cfg.mode!=='ai'||s.turn===humanSide||waiting||rulesOpen)return;let t=token;aiTimer=setTimeout(()=>{if(t!==token||screen!=='game'||!s||s.turn===humanSide||s.winner!==null||rulesOpen)return;if(replayIndex!==null){replayIndex=null;render()}let knownBefore=G==='wiretap'?Object.keys(s.known[s.turn]):[],probesBefore=G==='wiretap'?s.tools[s.turn][1]:0;let a=chooseAI(s,cfg.level);if(G==='wiretap'){if(s.secretRekey){if(s.tools[s.turn][1]<probesBefore)recordLocal({k:'probe',id:s.probeChoice[s.turn]},s.turn)}else{let added=Object.keys(s.known[s.turn]).filter(k=>!knownBefore.includes(k));for(let k of added)recordLocal({k:'probe',id:+k.split(':')[1]},s.turn)}}if(a)perform(a);else{s.winner=humanSide;s.last=C[1-humanSide]+' has no legal move.';recordLocal({k:'pass'},s.turn);render()}},G==='wiretap'?(wireSequence?.event&&Number.isInteger(wireSequence.event.i)?2500:1250):cfg.level==='easy'?650:cfg.level==='medium'?750:850)}
 function allowPacket(){if(!tut&&cfg.mode==='online'){onlineRequest('allow');return}if(G!=='wiretap'||!s.pending)return;if(tut&&tut[tstep].a.k!=='send'){note='Follow the lesson instruction instead.';render();return;}let before=clone(s),p=s.turn;resolvePacket(s);s.turn=p;actionMode='';probeSelect=false;note=tut&&G==='wiretap'?'':'Incoming operation resolved. Select your target.';recordLocal({k:'allow'},p);if(s.winner!==null){waiting=false;clearTimeout(aiTimer)}render();moveFeedback(before,{k:'allow'})}
-function gameplay(a,v){if(replayIndex!==null||replaying||localHandoffPending)return;if(!tut&&cfg.mode==='online'&&(onlineBusy||onlineView?.status!=='playing'))return;if(!s||waiting||rulesOpen||historyOpen||s.winner!==null||tut&&done||!tut&&cfg.mode==='ai'&&s.turn!==humanSide)return;let p=s.turn,acts=getActs(),i=+v;note='';if(a==='cell'){if(s.b[i]===p+1){selectFeedback();sel=sel===i?null:i;actionMode='';render();return}if(sel!==null&&G!=='shift'){let poss=acts.filter(x=>x.i===sel&&x.j===i);if(poss.length===1){perform(poss[0]);return}if(poss.length>1){actionMode='dest:'+i;render();return}}return}
+function gameplay(a,v){if(G==='wiretap'&&wireIsPresenting())return;if(replayIndex!==null||replaying||localHandoffPending)return;if(!tut&&cfg.mode==='online'&&(onlineBusy||onlineView?.status!=='playing'))return;if(!s||waiting||rulesOpen||historyOpen||s.winner!==null||tut&&done||!tut&&cfg.mode==='ai'&&s.turn!==humanSide)return;let p=s.turn,acts=getActs(),i=+v;note='';if(a==='cell'){if(s.b[i]===p+1){selectFeedback();sel=sel===i?null:i;actionMode='';render();return}if(sel!==null&&G!=='shift'){let poss=acts.filter(x=>x.i===sel&&x.j===i);if(poss.length===1){perform(poss[0]);return}if(poss.length>1){actionMode='dest:'+i;render();return}}return}
 if(a==='act'){perform(JSON.parse(v));return}if(a==='extract'){let x=acts.find(x=>x.k==='extract'&&x.i===sel);if(x)perform(x);return}if(a==='lane'){selectFeedback();sel=i;render();return}if(a==='contract'){let [q,j]=v.split(',').map(Number);let x=q===p&&acts.find(a=>a.i===sel&&a.j===j);if(x)perform(x);return}if(a==='meter'){selectFeedback();sel=i;render();return}if(a==='tower'){let x=acts.find(a=>a.i===sel&&a.j===i);if(x){perform(x);return}if(s.stacks[i].length){selectFeedback();sel=i===sel?null:i;render()}return}
 if(a==='resetInfo'&&G==='wiretap'&&!tut){if(!wireContext().active||!s.secretRekey||!Object.keys(s.intel[p]).length)return;if(cfg.mode==='online'){onlineRequest('resetInfo');return}tick();if(s.winner!==null)return;if(resetEnemyInfo(s,p)){recordLocal({k:'resetInfo'},p);sound('select');render()}return}
 if(a==='interceptMode'){selectFeedback();actionMode=actionMode==='intercept'?'':'intercept';probeSelect=false;render();return}if(a==='probeMode'){selectFeedback();probeSelect=!probeSelect;actionMode='';render();return}if(a==='rekeyMode'){selectFeedback();rekey=!rekey;render();return}if(a==='probe'){if(!tut&&cfg.mode==='online'){onlineRequest('probe',{id:i});return}if(tut){perform({k:'probe',id:i});return}if(probe(s,p,i)){recordLocal({k:'probe',id:i},p);probeSelect=false;note='Symbol mapping revealed.';render();sound('wiretap_probe');cueBurst(root.querySelector?.('.key-panel:nth-child(2)'), '#c6a9ff')}else{note='That symbol is already probed.';sound('error');render()}return}if(a==='allow'){allowPacket();return}if(a==='cache'){if(G==='wiretap'&&!tut&&probeSelect)return;let x;if(actionMode==='intercept')x=acts.find(a=>a.k==='intercept'&&a.i===i);else if(!s.pending)x=acts.find(a=>a.k==='send'&&a.i===i&&!!a.rekey===rekey);else{note='Allow the incoming order or choose Intercept first.';render();return}if(x)perform(x);return}}
@@ -3633,8 +3721,8 @@ async function onlineCheckAll(){if(checkingAll)return;checkingAll=true;if(screen
  checkingAll=false;if(screen==='onlineLobby'){onlineError=errors?'Some matches could not be checked.':'';if(!document.activeElement||!['INPUT','SELECT'].includes(document.activeElement.tagName))render();else {let el=root.querySelector?.('[data-a=onlineCheck]');if(el){el.removeAttribute('disabled');el.textContent='Check all'}}}else if(screen==='hub')render()
 }
 function onlineCreateSetup(){let g=onlineGameChoice;selectGame(g);cfg.mode='online';createDirect=true;screen='setupMenu';render()}
-function replayControls(){if(!replayFrames.length)return '';let i=replayIndex===null?replayFrames.length-1:replayIndex;return `<div class="replay-controls" data-fit-critical>${btn('‹','replayPrev','','',i===0||replaying)}<span>${i===replayFrames.length-1&&!reviewOnly?'Live':('Move '+i+' / '+(replayFrames.length-1))}</span>${btn('›','replayNext','','',i===replayFrames.length-1||replaying)}${reviewOnly?btn('Match','reviewBack'):replayIndex!==null?btn('Live','replayLive'):''}</div>`}
-function replayStep(delta){if(!replayFrames.length||replaying||localHandoffPending||cfg.mode==='online'&&performance.now()<onlineAnimatingUntil)return;let i=replayIndex===null?replayFrames.length-1:replayIndex,j=Math.max(0,Math.min(replayFrames.length-1,i+delta));if(j===i)return;let a=replayFrames[j].action,prior=replayFrames[i].state,frame=replayFrames[j].state;let snap=j>i&&a&&!['timeout','resign','probe','allow'].includes(a.k)?snapshot(prior,a):null;replayIndex=j===replayFrames.length-1&&!reviewOnly?null:j;lastMove=a?{a,cells:(a.k==='slide'||['move','push','pull','extract'].includes(a.k))?lastCells(frame,a):[]}:null;resetSel();resultDismissed=true;render();if(snap){let live=s;try{s=frame;playMoveVisual(snap)}finally{s=live}}}
+function replayControls(){if(!replayFrames.length)return '';let i=replayIndex===null?replayFrames.length-1:replayIndex;return `<div class="replay-controls" data-fit-critical>${btn('‹','replayPrev','','',i===0||replaying||G==='wiretap'&&wireIsPresenting())}<span>${i===replayFrames.length-1&&!reviewOnly?'Live':('Move '+i+' / '+(replayFrames.length-1))}</span>${btn('›','replayNext','','',i===replayFrames.length-1||replaying||G==='wiretap'&&wireIsPresenting())}${reviewOnly?btn('Match','reviewBack'):replayIndex!==null?btn('Live','replayLive'):''}</div>`}
+function replayStep(delta){if(G==='wiretap'&&wireIsPresenting())return;if(!replayFrames.length||replaying||localHandoffPending||cfg.mode==='online'&&performance.now()<onlineAnimatingUntil)return;let i=replayIndex===null?replayFrames.length-1:replayIndex,j=Math.max(0,Math.min(replayFrames.length-1,i+delta));if(j===i)return;let a=replayFrames[j].action,prior=replayFrames[i].state,frame=replayFrames[j].state;let snap=j>i&&a&&!['timeout','resign','probe','allow'].includes(a.k)?snapshot(prior,a):null;replayIndex=j===replayFrames.length-1&&!reviewOnly?null:j;lastMove=a?{a,cells:(a.k==='slide'||['move','push','pull','extract'].includes(a.k))?lastCells(frame,a):[]}:null;resetSel();resultDismissed=true;render();if(snap){let live=s;try{s=frame;playMoveVisual(snap)}finally{s=live}}}
 function replayLatest(v,prev){if(v.game==='wiretap'){const last=v.replay?.at(-1);if(last?.action&&last.actor===1-v.player)lastMove={a:last.action,cells:[]};return false}let entries=v.replay||[],idx=entries.length-1;
  if(idx<1||!['playing','finished'].includes(v.status))return false;
  let last=entries[idx],prior=entries[idx-1];if(last.actor!==1-v.player||!last.action)return false;
@@ -3774,6 +3862,6 @@ function submitOnlineName(){
 }
 root.addEventListener('submit',e=>{if(e.target.id==='onlineNameForm'){e.preventDefault();submitOnlineName()}});
 root.addEventListener('input',e=>{if(e.target.id==='mins')cfg.mins=e.target.value;if(e.target.id==='inc')cfg.inc=e.target.value;if(e.target.id==='customCfg')customText=e.target.value;if(e.target.id==='setupKey')setupKey=e.target.value;if(e.target.id==='onlineCode'){onlineCode=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);e.target.value=onlineCode}if(e.target.id==='onlineName'&&screen==='onlineLobby'){onlineNameDraft=e.target.value.slice(0,24)}if(e.target.id==='onlineGame')onlineGameChoice=e.target.value});
-root.addEventListener('click',e=>{let el=e.target.closest('[data-a]');if(!el)return;let a=el.dataset.a,v=el.dataset.v;if(G==='wiretap'&&screen==='game')wireCancelSequence();audioUnlock(true);if(a.startsWith('wc')){wcClick(a,v);return}if(a==='playSetup'){createDirect=false;screen='setupMenu';render();return}if(a==='readRules'){screen='readRules';render();return}if(a==='guide'){bookPage=0;bookDir='next';bookLeaf=null;bookSerial++;screen='guide';render();return}if(a==='bookPrev'||a==='bookNext'){turnPage(a==='bookPrev'?-1:1);return}if(a==='tutorialBegin'){startTutorial();return}if(a==='onlineHub'){onlineLobby();return}if(a==='onlineCheck'){onlineCheckAll();return}if(a==='replayPrev'||a==='replayNext'){replayStep(a==='replayPrev'?-1:1);return}if(a==='replayLive'){if(replaying)return;let a0=replayFrames.at(-1)?.action;replayIndex=null;lastMove=a0?{a:a0,cells:(a0.k==='slide'||['move','push','pull','extract'].includes(a0.k))?lastCells(s,a0):[]}:null;render();return}if(a==='reviewWait'&&replayFrames.length){reviewOnly=true;replayIndex=replayFrames.length-1;screen='game';resultDismissed=true;resetSel();render();return}if(a==='reviewBack'){reviewOnly=false;replayIndex=null;screen='onlineWait';render();return}if(a==='onlineLobby'){sound('select');onlineLobby();return}if(a==='onlineCreate'){sound('confirm');onlineJoin=null;onlineCreateSetup();return}if(a==='onlineJoin'){onlineJoinInfo();return}if(a==='onlineResume'){onlineOpenSaved(v);return}if(a==='onlineRemove'){onlineRemoveMatch(v);return}if(a==='onlineGenerateURL'){onlineGenerateInviteURL();return}if(a==='onlineCopyURL'){onlineCopyURL();return}if(a==='onlineReveal'){onlineRequest('reveal');return}if(a==='onlineRefresh'){onlineRequest('get');return}if(a==='onlineCopy'){onlineCopy();return}if(a==='onlineResign'){if(reviewOnly||replayIndex!==null)return;if(confirm('Resign this match?'))onlineRequest('resign');return}if(a==='sound'){toggleSound();return}if(['gameSelect','open','setupReady','tutorial'].includes(a)||a==='confirm'&&cfg.mode==='local'&&setupP===0)sound('confirm');else if(['hub','menu','mode','level','time','preset','side','openingCell','flip','menuRules','history','historyNext','historyPrev','dismissResult','showResult'].includes(a)||a==='next'&&tut&&tstep<tut.length-1)sound('select');if(a==='menuRules'){menuRulesOpen=!menuRulesOpen;render();return}if(a==='history'&&replayIndex!==null)return;if(a==='history'){if(tut&&G==='wiretap'&&screen==='tutorial'&&tut[tstep].wire?.kind==='history'&&historyOpen){done=true;note=''}historyOpen=!historyOpen;historyPage=0;render();return}if(a==='historyPrev'){historyPage=Math.max(0,historyPage-1);render();return}if(a==='historyNext'){historyPage++;render();return}if(a==='dismissResult'){resultDismissed=true;render();return}if(a==='showResult'){resultDismissed=false;render();return}if(a==='hub'){hub();return}if(a==='gameSelect'){selectGame(v);return}if(a==='menu'){if(cfg.mode==='online'&&onlineSession){onlineLobby();return}menu();return}if(a==='tutorial'){if(G==='wiretap'){startTutorial();return}screen='tutorialIntro';render();return}if(a==='wtBack'){if(screen==='tutorial'&&G==='wiretap'&&tut){tstep=Math.max(0,tstep-1);loadTut();render()}return}if(a==='next'){nextTut();return}if(a==='mode'){if(!createDirect){cfg.mode=v;render()}return}if(a==='side'){humanSide=+v;render();return}if(a==='level'){cfg.level=v;render();return}if(a==='time'){cfg.time=v;render();return}if(a==='open'){setupMode();return}if(a==='backSetup'){screen='setupMenu';render();return}if(a==='preset'){if(v==='custom'){customText=configString(setupPreset==='custom'?defaultCfg(G):presets[G][+setupPreset][1]);setupPreset='custom'}else setupPreset=+v;error='';render();return}if(a==='openingCell'&&setupPreset==='custom'){let i=+v,arr=parseConfig(customText).filter(Number.isInteger);if(arr.includes(i))arr=arr.filter(x=>x!==i);else if(arr.length<3)arr.push(i);else{error='Remove one piece before adding another.';render();return}customText=configString(arr);error='';render();return}if(a==='confirm'){setupFinish();return}if(a==='setupReady'){screen='opening';render();return}if(a==='ready'){waiting=false;lastTick=performance.now();render();sound('reveal');scheduleAI();return}if(a==='flip'){if(cfg.mode==='local'&&!localHandoffPending){flip=!flip;render()}return}if(a==='rules'){showRules();return}gameplay(a,v)});
+root.addEventListener('click',e=>{let el=e.target.closest('[data-a]');if(!el)return;let a=el.dataset.a,v=el.dataset.v;if(G==='wiretap'&&screen==='game'){if(a==='wireSkip'){wireSkipSequence();return}if(wireIsPresenting()&&!['menu','rules','onlineLobby','onlineResign','hub','flip'].includes(a))return;wireCancelSequence()}audioUnlock(true);if(a.startsWith('wc')){wcClick(a,v);return}if(a==='playSetup'){createDirect=false;screen='setupMenu';render();return}if(a==='readRules'){screen='readRules';render();return}if(a==='guide'){bookPage=0;bookDir='next';bookLeaf=null;bookSerial++;screen='guide';render();return}if(a==='bookPrev'||a==='bookNext'){turnPage(a==='bookPrev'?-1:1);return}if(a==='tutorialBegin'){startTutorial();return}if(a==='onlineHub'){onlineLobby();return}if(a==='onlineCheck'){onlineCheckAll();return}if(a==='replayPrev'||a==='replayNext'){replayStep(a==='replayPrev'?-1:1);return}if(a==='replayLive'){if(replaying)return;let a0=replayFrames.at(-1)?.action;replayIndex=null;lastMove=a0?{a:a0,cells:(a0.k==='slide'||['move','push','pull','extract'].includes(a0.k))?lastCells(s,a0):[]}:null;render();return}if(a==='reviewWait'&&replayFrames.length){reviewOnly=true;replayIndex=replayFrames.length-1;screen='game';resultDismissed=true;resetSel();render();return}if(a==='reviewBack'){reviewOnly=false;replayIndex=null;screen='onlineWait';render();return}if(a==='onlineLobby'){sound('select');onlineLobby();return}if(a==='onlineCreate'){sound('confirm');onlineJoin=null;onlineCreateSetup();return}if(a==='onlineJoin'){onlineJoinInfo();return}if(a==='onlineResume'){onlineOpenSaved(v);return}if(a==='onlineRemove'){onlineRemoveMatch(v);return}if(a==='onlineGenerateURL'){onlineGenerateInviteURL();return}if(a==='onlineCopyURL'){onlineCopyURL();return}if(a==='onlineReveal'){onlineRequest('reveal');return}if(a==='onlineRefresh'){onlineRequest('get');return}if(a==='onlineCopy'){onlineCopy();return}if(a==='onlineResign'){if(reviewOnly||replayIndex!==null)return;if(confirm('Resign this match?'))onlineRequest('resign');return}if(a==='sound'){toggleSound();return}if(['gameSelect','open','setupReady','tutorial'].includes(a)||a==='confirm'&&cfg.mode==='local'&&setupP===0)sound('confirm');else if(['hub','menu','mode','level','time','preset','side','openingCell','flip','menuRules','history','historyNext','historyPrev','dismissResult','showResult'].includes(a)||a==='next'&&tut&&tstep<tut.length-1)sound('select');if(a==='menuRules'){menuRulesOpen=!menuRulesOpen;render();return}if(a==='history'&&replayIndex!==null)return;if(a==='history'){if(tut&&G==='wiretap'&&screen==='tutorial'&&tut[tstep].wire?.kind==='history'&&historyOpen){done=true;note=''}historyOpen=!historyOpen;historyPage=0;render();return}if(a==='historyPrev'){historyPage=Math.max(0,historyPage-1);render();return}if(a==='historyNext'){historyPage++;render();return}if(a==='dismissResult'){resultDismissed=true;render();return}if(a==='showResult'){resultDismissed=false;render();return}if(a==='hub'){hub();return}if(a==='gameSelect'){selectGame(v);return}if(a==='menu'){if(cfg.mode==='online'&&onlineSession){onlineLobby();return}menu();return}if(a==='tutorial'){if(G==='wiretap'){startTutorial();return}screen='tutorialIntro';render();return}if(a==='wtBack'){if(screen==='tutorial'&&G==='wiretap'&&tut){tstep=Math.max(0,tstep-1);loadTut();render()}return}if(a==='next'){nextTut();return}if(a==='mode'){if(!createDirect){cfg.mode=v;render()}return}if(a==='side'){humanSide=+v;render();return}if(a==='level'){cfg.level=v;render();return}if(a==='time'){cfg.time=v;render();return}if(a==='open'){setupMode();return}if(a==='backSetup'){screen='setupMenu';render();return}if(a==='preset'){if(v==='custom'){customText=configString(setupPreset==='custom'?defaultCfg(G):presets[G][+setupPreset][1]);setupPreset='custom'}else setupPreset=+v;error='';render();return}if(a==='openingCell'&&setupPreset==='custom'){let i=+v,arr=parseConfig(customText).filter(Number.isInteger);if(arr.includes(i))arr=arr.filter(x=>x!==i);else if(arr.length<3)arr.push(i);else{error='Remove one piece before adding another.';render();return}customText=configString(arr);error='';render();return}if(a==='confirm'){setupFinish();return}if(a==='setupReady'){screen='opening';render();return}if(a==='ready'){waiting=false;lastTick=performance.now();render();sound('reveal');scheduleAI();return}if(a==='flip'){if(cfg.mode==='local'&&!localHandoffPending){flip=!flip;render()}return}if(a==='rules'){showRules();return}gameplay(a,v)});
 if(typeof document.addEventListener==='function')document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(rulesOpen){e.preventDefault();showRules()}else if(historyOpen){historyOpen=false;render()}else if(menuRulesOpen){menuRulesOpen=false;render()}else if(s?.winner!==null&&s){resultDismissed=true;render()}}});if(typeof window!=='undefined'){window.addEventListener('pagehide',audioBackground);window.addEventListener('pageshow',audioForeground);document.addEventListener('visibilitychange',()=>{if(document.hidden)audioBackground();else audioForeground()});window.addEventListener('blur',()=>{if(audioInitialized)audioNeedsRestore=true});window.addEventListener('focus',audioForeground);const unlockFromGesture=()=>audioUnlock(true);window.addEventListener('pointerup',unlockFromGesture,{capture:true,passive:true});window.addEventListener('touchend',unlockFromGesture,{capture:true,passive:true});window.addEventListener('click',unlockFromGesture,{capture:true,passive:true});window.addEventListener('keydown',unlockFromGesture,{capture:true,passive:true});window.addEventListener('resize',requestFit,{passive:true});window.addEventListener('orientationchange',requestFit,{passive:true});globalThis.visualViewport?.addEventListener('resize',requestFit,{passive:true});document.addEventListener('focusin',requestFit);document.addEventListener('focusout',requestFit);if(document.fonts?.ready)document.fonts.ready.then(requestFit).catch(()=>{})}setInterval(tick,100);render();bootInvite().then(opened=>{if(!opened&&savedOnline().length)onlineCheckAll()});
 </script></body></html>

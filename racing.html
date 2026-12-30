@@ -359,7 +359,7 @@ body.screen-locked{overflow:hidden;overscroll-behavior:none}
 </style></head><body><div id="app"><div class="loading"><div class="stack"><div class="crest">♞</div><h2>International Aristocrats Horsey Racing Club</h2><span class="loader"></span></div></div></div><div id="layer"></div><div id="toast"></div>
 <script>
 'use strict';
-const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.35';
+const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.36';
 const $=s=>document.querySelector(s),app=$('#app'),layer=$('#layer'),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=n=>'$'+Number(n).toLocaleString(),clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),DAY=864e5,HOUR=36e5,LIVE=60000;
 const deviceZone=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Tokyo'}catch{return 'Asia/Tokyo'}})();
 function get(k,def){try{return JSON.parse(localStorage.getItem('rc-'+k))??def}catch{return def}}
@@ -792,7 +792,7 @@ function renderPreRace(time){
  const flagStep=Math.max(125,size*.66);for(let i=Math.floor((worldCam*.45-w*.5)/flagStep)-1;i<Math.ceil((worldCam*.45+w*.5)/flagStep)+1;i++){const x=w*.5+i*flagStep-worldCam*.45,y=h*.22,fh=Math.min(48,h*.075);ctx.fillStyle='#d6c49c9b';ctx.fillRect(x,y-fh*.58,2.4,fh*1.9);ctx.fillStyle=i%2?'#b89046b0':'#1b4e38d0';ctx.beginPath();ctx.moveTo(x+2,y-fh);ctx.quadraticCurveTo(x+fh*.45,y-fh*.84+Math.sin(elapsed*2+i)*5,x+fh*.95,y-fh*.62);ctx.lineTo(x+fh*.72,y-fh*.20);ctx.quadraticCurveTo(x+fh*.29,y-fh*.34+Math.sin(elapsed*2.6+i)*5,x+2,y-fh*.52);ctx.closePath();ctx.fill()}
  const base=h*.84,visible=[];
  field.forEach((horse,i)=>{
-  const x=w*.5+(i-center)*spacing;if(x<-size*.57||x>w+size*.57)return;
+  const x=w*.5+(i-center)*spacing; // Let the actual canvas clip the portrait naturally.
   const j={...jockeyDefaults,...(horse.jockey||(horse.mine?me()?.jockey:null)||{})};
   preRaceMount(ctx,x,base,size,horse,j,elapsed+i*.83,reduce);
   visible.push({horse,x,y:Math.max(h*.075+Math.max(50,Math.min(77,spacing*.17)),base-size*.73-12)});
@@ -1471,7 +1471,7 @@ function beginRaceView(r){
  if($('#gooseCutin')&&assets.goose)$('#gooseCutin').src=assets.goose.src;playMusic(['race','race2','race3'][Math.floor(r.t/21600000)%3],true);anim=requestAnimationFrame(renderRace);
 }
 function drawCourse(c,w,h,camX,zoom,time,origin=w*.53,worldZoom=zoom){
- let im=assets.track,horizon=Math.round(h*.33),ground=h-horizon,unit=Math.max(.45,worldZoom);
+ let im=assets.track,horizon=Math.round(h*.33),ground=h-horizon,unit=Math.max(.035,worldZoom);
  c.fillStyle='#172f28';c.fillRect(0,0,w,h);
  if(ready('track')){
   const sw=im.naturalWidth,sh=im.naturalHeight,split=sh*.51,farW=1550*(.80+.20*unit),nearW=1900*unit;
@@ -1532,6 +1532,44 @@ function drawBuckFall(c,x,y,size,j,age){
  const rot=-Math.PI*.50*ease-Math.sin(f*Math.PI)*1.6;
  c.save();c.translate(rx,ry);c.rotate(rot);const rh=size*(j?.build===4?.48:.41),rw=rh*rider.width/rider.height;c.drawImage(rider,-rw*.5,-rh*.5,rw,rh);c.restore();
 }
+// All animated runners use one projection. Keep active runners inside it
+// during every camera move; the returning camera must not cull top lanes.
+function raceLaneGap(w,h,n,compact){
+ return Math.min(compact?60:55,h*.46/Math.max(1,n-1));
+}
+function raceProjectedSize(scale,i,n,w,h,compact){
+ const ceiling=Math.min(350,h*.64,w*.62),floor=Math.min(105,h*.21,w*.18,ceiling);
+ return clamp((compact?188:192)*scale,floor,ceiling)*(1+(i/Math.max(1,n-1)-.5)*.12);
+}
+function fitRaceCamera(old,target,points,w,h,compact,n,cx,cy,groundTop,dt){
+ const sx=compact?.85:1,sy=compact?1.03:.91;
+ const minX=Math.min(...points.map(q=>q.x)),maxX=Math.max(...points.map(q=>q.x));
+ const minY=Math.min(...points.map(q=>q.y)),maxY=Math.max(...points.map(q=>q.y));
+ function bounds(z){
+  const scale=z*sx,ys=scale*sy,maxSize=raceProjectedSize(scale,n-1,n,w,h,compact);
+  const pad=Math.max(8,maxSize*.79+5),top=Math.max(groundTop+7,maxSize*.91+8),bottom=h-Math.max(10,maxSize*.18+5);
+  const loX=maxX-(w-cx-pad)/scale,hiX=minX+(cx-pad)/scale;
+  const loY=maxY-(bottom-cy)/ys,hiY=minY+(cy-top)/ys;
+  return {loX,hiX,loY,hiY,ok:loX<=hiX&&loY<=hiY};
+ }
+ function capped(z){
+  if(bounds(z).ok)return z;
+  let lo=.035,hi=z;
+  // Binary search a fitting zoom; the smallest possible field is well within
+  // the canvas even with a 16-Horsey field split across the 1,000m course.
+  for(let i=0;i<14;i++){const m=(lo+hi)/2;if(bounds(m).ok)lo=m;else hi=m}
+  return lo;
+ }
+ const fitted=capped(Math.max(.035,target.z));
+ const desired=fitted<target.z?fitted*.975:fitted;
+ let z=old?lerp(old.z,desired,1-Math.exp(-dt*2.1)):desired;
+ z=capped(z);
+ const b=bounds(z);
+ const tx=clamp(target.x,b.loX,b.hiX),ty=clamp(target.y,b.loY,b.hiY);
+ const x=old?clamp(lerp(old.x,tx,1-Math.exp(-dt*3.1)),b.loX,b.hiX):tx;
+ const y=old?clamp(lerp(old.y,ty,1-Math.exp(-dt*2.1)),b.loY,b.hiY):ty;
+ return {x,y,z};
+}
 function renderRace(time){
  const S=raceSession,c=$('#raceCanvas');if(!S||!c)return;const r=S.r,f=r.field,paths=r.paths,dt=clamp((time-S.last)/1000,.001,.15);S.last=time;
  const elapsed=clamp(time-S.epoch,0,S.len),runEnd=S.len-S.tail,p=clamp((elapsed-S.leadIn)/(runEnd-S.leadIn),0,1),simTick=p*S.maxTick;
@@ -1539,7 +1577,7 @@ function renderRace(time){
  const wCss=c.clientWidth||800,hCss=c.clientHeight||450,ratio=wCss/hCss,ww=Math.round(clamp(wCss*(Math.min(1.65,devicePixelRatio||1)),700,1480)),hh=Math.round(ww/ratio);
  if(c.width!==ww||c.height!==hh){c.width=ww;c.height=hh}
  const ctx=c.getContext('2d'),w=c.width,h=c.height,compact=ratio<1.22,n=f.length,worldScale=4.5,trackLength=1000*worldScale;
- const laneGap=compact?60:55,baseLanes=f.map((_,i)=>(i-(n-1)/2)*laneGap),visRank=rank.filter(z=>!r.finish.find(q=>q.id===f[z.i].id)?.dnf||z.v>0),mine=f.findIndex(x=>x.mine);
+ const laneGap=raceLaneGap(w,h,n,compact),baseLanes=f.map((_,i)=>(i-(n-1)/2)*laneGap),visRank=rank.filter(z=>!r.finish.find(q=>q.id===f[z.i].id)?.dnf||z.v>0),mine=f.findIndex(x=>x.mine);
  let focus=leader.i,shot='PACK',targetZoom=compact?1.12:1.0;
  const rel=p,autoOwned=mine>=0,goose=r.events.find(e=>e.kind==='goose'),gooseAge=goose?simTick-goose.tick:-1000,gooseDuration=goose?.duration||7,majorGoose=!!goose?.affected?.length,gooseActive=!!goose&&gooseAge>=0&&gooseAge<gooseDuration&&!closed,gooseElapsed=goose?elapsed-(S.leadIn+goose.tick/S.maxTick*(runEnd-S.leadIn)):Infinity,gooseReveal=!!goose&&gooseElapsed>=0&&gooseElapsed<(majorGoose?1850:2800)&&!closed;
  const gPhase=clamp(gooseAge/gooseDuration,0,1);
@@ -1570,10 +1608,17 @@ function renderRace(time){
  if(gooseActive&&raceCamera==='auto')targetX=gooseDistance*worldScale;
  if(buckShot)targetX=pos[buckLane]*worldScale;
  let targetY=buckShot?baseLanes[buckLane]*.88:gooseActive&&majorGoose&&raceCamera==='auto'?((gooseLane-(n-1)/2)*laneGap)*.62:broad?0:baseLanes[focus]*(n<=4?.35:.60);
- if(!S.cam)S.cam={x:targetX,y:targetY,z:targetZoom};
- S.cam.x=lerp(S.cam.x,targetX,1-Math.exp(-dt*3.1));S.cam.y=lerp(S.cam.y,targetY,1-Math.exp(-dt*2.1));S.cam.z=lerp(S.cam.z,targetZoom,1-Math.exp(-dt*1.18));
-
- let z=S.cam.z,screenScale=z*(compact?.85:1),cx=w*(rel>.90?.52:.53),cy=h*.61,groundTop=h*.33;
+ // Reuse these exact positions for camera framing and sprite drawing.
+ // Fall victims are kept in the shot during their incident. A stationary
+ // Horsey that has already DNF'd can then move out of the view naturally.
+ const falls=f.map(h=>r.events.find(e=>(e.id?e.id===h.id:e.name===h.name)&&e.text.includes('bucks')&&e.tick<=simTick));
+ const displayed=pos.map((distance,i)=>{const crossing=paths[i].findIndex(x=>x>=1000);return distance+(distance>=999.5?clamp((simTick-Math.max(0,crossing))*3.4+Math.max(0,elapsed-runEnd)*.011,0,115):0)});
+ const focusPoints=displayed.flatMap((distance,i)=>!falls[i]||simTick-falls[i].tick<6?[{x:distance*worldScale,y:baseLanes[i]}]:[]);
+ if(gooseActive&&raceCamera==='auto'&&Number.isFinite(gooseDistance))focusPoints.push({x:gooseDistance*worldScale,y:(gooseLane-(n-1)/2)*laneGap});
+ if(!focusPoints.length)focusPoints.push({x:displayed[focus]*worldScale,y:baseLanes[focus]});
+ const cx=w*(rel>.90?.52:.53),cy=h*.61,groundTop=h*.33;
+ S.cam=fitRaceCamera(S.cam,{x:targetX,y:targetY,z:targetZoom},focusPoints,w,h,compact,n,cx,cy,groundTop,dt);
+ let z=S.cam.z,screenScale=z*(compact?.85:1);
  drawCourse(ctx,w,h,S.cam.x,z,time,cx,screenScale);
  // Fixed finish marker and starting gate exist in world coordinates, never scroll in place.
  const screenX=d=>cx+(d*worldScale-S.cam.x)*screenScale;
@@ -1581,7 +1626,7 @@ function renderRace(time){
  for(let meter=100;meter<=900;meter+=100){let mx=screenX(meter);if(mx>-60&&mx<w+60)courseMarker(ctx,mx,h,groundTop,(1000-meter)+'m',false,screenScale)}
  if(finishX>-60&&finishX<w+60)courseMarker(ctx,finishX,h,groundTop,'FIN',true,screenScale)
  if(elapsed<S.leadIn+2200&&gateX>=-40&&gateX<w+40)courseMarker(ctx,gateX,h,groundTop,'START',true,screenScale)
- // Draw distant lanes first; crop naturally when the tracking camera is close.
+ // Draw every lane, back to front. Only the real canvas edges clip artwork.
  const worldY=i=>cy+((i-(n-1)/2)*laneGap-S.cam.y)*screenScale*(compact?1.03:.91);
  for(let i=0;i<n;i++){let laneY=worldY(i)+30*screenScale;if(laneY>groundTop&&laneY<h){ctx.strokeStyle='#f8e2ad17';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,laneY);ctx.lineTo(w,laneY);ctx.stroke()}}
  const labels=[];
@@ -1597,12 +1642,10 @@ function renderRace(time){
  let gooseDrawn=false;
  for(let i=0;i<n;i++){
  if(gooseActive&&!gooseDrawn&&i>=gooseLane){drawGoose();gooseDrawn=true}
- let horse=f[i],distance=pos[i],prev=progressAt(paths[i],Math.max(0,simTick-.75)),v=distance-prev,finished=distance>=999.5,fallEvent=r.events.find(e=>(e.id?e.id===horse.id:e.name===horse.name)&&e.text.includes('bucks')&&e.tick<=simTick),fall=!!fallEvent;
+ let horse=f[i],distance=pos[i],prev=progressAt(paths[i],Math.max(0,simTick-.75)),v=distance-prev,finished=distance>=999.5,fallEvent=falls[i],fall=!!fallEvent;
  let run=elapsed>=S.leadIn&&!fall&&(v>.02||finished)&&(!closed||elapsed<runEnd+900);
- let crossing=paths[i].findIndex(x=>x>=1000),extra=finished?clamp((simTick-Math.max(0,crossing))*3.4+Math.max(0,elapsed-runEnd)*.011,0,115):0;
- // All runners retain individual world positions; completed horses gallop through the line and slow.
- let x=screenX(distance+extra),y=worldY(i),size=clamp((compact?188:192)*screenScale,105,350)*(1+(i/(Math.max(1,n-1))-.5)*.12);
- if(x<-size||x>w+size||y<groundTop-8||y>h+size*.28)continue;
+  // All runners retain individual world positions; completed horses gallop through the line and slow.
+  const x=screenX(displayed[i]),y=worldY(i),size=raceProjectedSize(screenScale,i,n,w,h,compact);
  let stride=elapsed*.0105+i*1.87+distance*.042;
  const reaction=majorGoose&&goose.affected.find(a=>a.id===horse.id&&simTick>=a.start-1&&simTick<a.end+2);
  let dodge=0,lean=0;if(reaction&&!fall){const age=simTick-reaction.start,env=smooth(-1,1.5,age)*(1-smooth(reaction.end-reaction.start-1,reaction.end-reaction.start+2,age));dodge=Math.sin(age*.70+i)*size*.11*env;lean=Math.sin(age*.95+i)*.14*env;stride*=.86}
