@@ -1832,6 +1832,73 @@ button:focus-visible{outline:2px solid #f7e2bc;outline-offset:3px}
  .wc-phase-step{padding:3px 2px}
 }
 @media(prefers-reduced-motion:reduce){.wire-board-area .cell.wire-gold-claim::after,.wc-board .wc-cell.wc-new-claim::after{animation:none;opacity:.36}}
+
+/* v0.32 — cinematic special actions. The overlay occupies no layout space and
+   is gone before the existing gold-cache reveal. All styling is Wiretap-only. */
+.wire-special[hidden]{display:none!important}
+.wc-visual{position:relative}
+.wc-has-board>.wire-special{grid-column:auto;grid-row:auto}
+.wire-special{
+ --ws-accent:#f8dc99;--ws-rgb:248,220,153;--ws-ms:2400ms;
+ position:absolute;inset:0;z-index:12;display:grid;place-items:center;
+ container-type:size;isolation:isolate;overflow:hidden;border-radius:8px;
+ pointer-events:none;color:var(--ws-accent);
+ animation:ws-reveal var(--ws-ms) ease-in-out both;animation-delay:calc(-1 * var(--ws-elapsed,0ms));
+}
+.wire-special.ws-miss{--ws-accent:#eab9bb;--ws-rgb:234,185,187}
+.wire-special.ws-probe{--ws-accent:#d7c1fa;--ws-rgb:215,193,250}
+.wire-special.ws-rekey{--ws-accent:#bde3cb;--ws-rgb:189,227,203}
+.ws-scrim{position:absolute;inset:0;z-index:-3;background:radial-gradient(ellipse at center,rgba(var(--ws-rgb),.12),transparent 69%),linear-gradient(150deg,#20172df8,#100e19fa 85%);border:1px solid rgba(var(--ws-rgb),.72);border-radius:inherit}
+.ws-flare{position:absolute;inset:-35%;z-index:-2;background:linear-gradient(115deg,transparent 42%,rgba(var(--ws-rgb),.22) 50%,transparent 58%);animation:ws-light 1300ms cubic-bezier(.22,.66,.24,1) both}
+.ws-frame{position:absolute;inset:5%;z-index:-1;border:1px solid rgba(var(--ws-rgb),.20);background:
+ linear-gradient(var(--ws-accent),var(--ws-accent)) top left/23px 2px no-repeat,
+ linear-gradient(var(--ws-accent),var(--ws-accent)) top left/2px 23px no-repeat,
+ linear-gradient(var(--ws-accent),var(--ws-accent)) top right/23px 2px no-repeat,
+ linear-gradient(var(--ws-accent),var(--ws-accent)) top right/2px 23px no-repeat,
+ linear-gradient(var(--ws-accent),var(--ws-accent)) bottom left/23px 2px no-repeat,
+ linear-gradient(var(--ws-accent),var(--ws-accent)) bottom left/2px 23px no-repeat,
+ linear-gradient(var(--ws-accent),var(--ws-accent)) bottom right/23px 2px no-repeat,
+ linear-gradient(var(--ws-accent),var(--ws-accent)) bottom right/2px 23px no-repeat;
+ animation:ws-frame-in 600ms cubic-bezier(.12,.85,.25,1) both;
+}
+.ws-card{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(4px,3cqh,14px);width:94%;max-height:100%;text-align:center;padding:6px}
+.ws-emblem{
+ position:relative;display:grid;place-items:center;flex:none;width:clamp(35px,28cqh,112px);aspect-ratio:1;
+ border:1px solid rgba(var(--ws-rgb),.6);border-radius:50%;
+ background:radial-gradient(circle,rgba(var(--ws-rgb),.17),rgba(var(--ws-rgb),.035) 58%,transparent 59%);
+ box-shadow:0 0 25px rgba(var(--ws-rgb),.20),inset 0 0 12px rgba(var(--ws-rgb),.13);
+ animation:ws-emblem-in 750ms cubic-bezier(.16,1,.30,1) both;
+}
+.ws-orbit{position:absolute;inset:8%;border-radius:50%;border:1px dashed rgba(var(--ws-rgb),.66);animation:ws-orbit 2100ms linear both}
+.ws-orbit.inner{inset:22%;border-style:solid;opacity:.5;animation-direction:reverse}
+.ws-emblem-core{position:relative;display:grid;place-items:center;width:58%;height:58%;border-radius:50%;border:1px solid rgba(var(--ws-rgb),.70);background:#1c1827;font:700 clamp(18px,15cqh,54px)/1 var(--body);color:var(--ws-accent);box-shadow:0 0 17px rgba(var(--ws-rgb),.32)}
+.ws-copy{min-width:0;display:flex;flex-direction:column;align-items:center;gap:clamp(3px,1.7cqh,7px);animation:ws-copy-in 700ms cubic-bezier(.16,1,.30,1) both}
+.ws-actor{font:700 clamp(9px,3.4cqh,13px)/1.1 var(--body);letter-spacing:.17em;color:var(--ws-accent)}
+.ws-copy strong{font:700 clamp(19px,min(8cqw,15cqh),42px)/1.07 var(--heading);letter-spacing:.025em;color:#fff8e9;text-shadow:0 3px 18px rgba(var(--ws-rgb),.28);max-width:100%;white-space:nowrap}
+.ws-detail{font:700 clamp(10px,min(4.5cqw,5.7cqh),18px)/1.15 var(--body);color:var(--ws-accent)}
+.ws-crosshair{position:absolute;left:-12%;right:-12%;top:50%;height:1px;background:linear-gradient(90deg,transparent,var(--ws-accent) 27%,transparent 42%,transparent 58%,var(--ws-accent) 73%,transparent)}
+.ws-crosshair.vertical{transform:rotate(90deg)}
+.ws-lock{position:absolute;width:22%;height:72%;top:14%;border-block:2px solid var(--ws-accent);animation:ws-lock 650ms cubic-bezier(.14,.9,.25,1) both}
+.ws-lock.left{left:-12%;border-left:2px solid var(--ws-accent);--lock-x:-25px}
+.ws-lock.right{right:-12%;border-right:2px solid var(--ws-accent);--lock-x:25px}
+.ws-radar{position:absolute;inset:4%;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg,transparent 255deg,rgba(var(--ws-rgb),.48) 359deg,transparent);animation:ws-scan 1700ms linear both}
+.ws-sweep{position:absolute;inset:0;border-radius:50%;border-top:2px solid var(--ws-accent);animation:ws-scan 1700ms linear both}
+.ws-cipher-ring{position:absolute;inset:3%;display:grid;place-items:center;border-radius:50%;animation:ws-rekey-spin 1400ms cubic-bezier(.19,.73,.16,1) both}
+.ws-cipher-ring b{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;justify-content:center;align-items:flex-start;padding-top:1%;transform:rotate(calc(var(--glyph-index)*72deg));font:700 clamp(9px,4cqh,15px)/1 var(--body)}
+.ws-rekey .ws-emblem-core{width:47%;height:47%;font-size:clamp(18px,10cqh,39px)}
+.wire-board-area .cell.wire-gold-claim::after{animation-delay:var(--claim-delay,0ms)}
+@keyframes ws-reveal{0%{opacity:0;transform:scale(.98)}10%{opacity:1;transform:scale(1)}86%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.015)}}
+@keyframes ws-light{0%{transform:translateX(-75%)}100%{transform:translateX(75%)}}
+@keyframes ws-frame-in{from{opacity:0;transform:scale(1.12)}to{opacity:1;transform:scale(1)}}
+@keyframes ws-emblem-in{from{opacity:0;transform:scale(.68)}to{opacity:1;transform:scale(1)}}
+@keyframes ws-copy-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ws-orbit{from{transform:rotate(-35deg)}to{transform:rotate(30deg)}}
+@keyframes ws-lock{from{opacity:0;transform:translateX(var(--lock-x))}to{opacity:1;transform:translateX(0)}}
+@keyframes ws-scan{from{transform:rotate(-90deg)}to{transform:rotate(450deg)}}
+@keyframes ws-rekey-spin{from{transform:rotate(-180deg)}to{transform:rotate(216deg)}}
+@keyframes ws-reduced{0%,88%{opacity:1}100%{opacity:0}}
+@container (max-height:170px){.ws-card{flex-direction:row;gap:10px}.ws-emblem{width:clamp(35px,33cqh,62px)}.ws-copy strong{font-size:clamp(16px,min(7cqw,17cqh),28px)}.ws-copy{gap:3px}.ws-actor{font-size:9px}.ws-detail{font-size:clamp(10px,4cqw,13px)}}
+@media(prefers-reduced-motion:reduce){.wire-special{animation:ws-reduced var(--ws-ms) linear both;animation-delay:calc(-1 * var(--ws-elapsed,0ms))}.wire-special *{animation:none!important}.wire-board-area .cell.wire-gold-claim::after{animation:none}}
 </style></head><body><main id="app" class="app" data-screen="hub"></main><template id="font-licenses"><pre>Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -2855,6 +2922,12 @@ function beginWireCourse(){wireCourse={lessons:wireCourseLessons(),index:0};load
 function loadWireCourse(i){const c=wireCourse;c.index=Math.max(0,Math.min(i,c.lessons.length-1));c.state=clone(c.lessons[c.index].s);c.done=false;c.mode='';c.error='';}
 function wcInfo(){const c=wireCourse,l=c.lessons[c.index],st=c.state;return {c,l,st,action:l.action[0],value:l.action[1]}}
 function wcPolish(result=false){
+ if(result&&wireCourse){
+  const {l,st,action,value}=wcInfo();
+  const actor=action==='demoIntercept'?1:0;
+  const a=action==='probe'?{k:'probe',id:value}:action==='intercept'||action==='demoIntercept'?{k:'intercept',i:l.s.pending.i}:action==='rekey'?{k:'send',i:value,rekey:true}:null;
+  if(a){const event=wireFrameEvents(l.s,{state:st,actor,action:a},0).find(wireIsSpecial);if(event)wireShowSpecial(event,0)}
+ }
  if(reduceMotion()||!root.querySelector)return;
  try{
   const selector=result?'.wc-instruction':'.wc-visual';
@@ -2981,11 +3054,11 @@ function wireCourseRender(){
  const direction=c.done?'':`<div class="wc-cue"><span aria-hidden="true">➜</span><strong>${esc(c.error||cue)}</strong></div>`;
  const content=`${wcPhases(st,l,c)}${l.score?wcScore(st):''}${wcPacket(l,st,c)}${wcHistory(l,st,c)}${l.full?`<div class="wc-key-duo">${wcKey({...l,key:'own'},st,c)}${wcKey(l,st,c)}</div>`:wcKey(l,st,c)}${l.board?wcBoard(l,st,c):''}`;
  const controls=wcControls(l,st,c);
- return `${header()}${framed(`<div class="wc-shell" data-fit-critical>${heading}<div class="wc-visual ${l.board?'wc-has-board':'wc-no-board'}">${content}</div><div class="wc-bottom">${direction}${controls}${c.done?btn(c.index===c.lessons.length-1?'Finish tutorial':'Continue ›','wcNext','','primary full'):''}</div></div>`)}`
+ return `${header()}${framed(`<div class="wc-shell" data-fit-critical>${heading}<div class="wc-visual ${l.board?'wc-has-board':'wc-no-board'}">${content}<div class="wire-special" aria-hidden="true" hidden></div></div><div class="wc-bottom">${direction}${controls}${c.done?btn(c.index===c.lessons.length-1?'Finish tutorial':'Continue ›','wcNext','','primary full'):''}</div></div>`)}`
 }
 
 // Match UI: private keys and unresolved enemy targets are never exposed.
-function wireViewer(){return cfg.mode==='online'?onlineSession?.player??s.turn:cfg.mode==='ai'?humanSide:reviewViewer??s.turn}
+function wireViewer(){return cfg.mode==='online'?onlineSession?.player??s.turn:cfg.mode==='ai'?humanSide:localMotionViewer??reviewViewer??s.turn}
 function wireContext(){
  const v=wireViewer(),e=1-v,review=replayIndex!==null||replaying||reviewOnly,incoming=!!s.pending&&s.pending.p!==v,own=!!s.pending&&s.pending.p===v;
  const online=cfg.mode==='online',updating=online&&onlineBusy,watching=wireIsPresenting(),active=s.winner===null&&!review&&!waiting&&!updating&&!watching&&s.turn===v&&(!online||onlineView?.status==='playing');
@@ -3002,7 +3075,7 @@ function wireTurnMarkup(w){
  else if(w.phase==='sync')title='UPDATING MATCH';
  else if(!w.active)title=C[s.turn].toUpperCase()+'’S TURN';
  else title=cfg.mode==='local'?C[w.v].toUpperCase()+'’S TURN':'YOUR TURN · '+C[w.v].toUpperCase();
- return `<div class="wire-turn ${kind}" role="status"><div class="wire-turn-base"><div class="wire-turn-icon">${teamMark(s.turn)}</div><div class="wire-turn-copy"><strong>${title}</strong></div></div><div class="wire-notice" aria-live="polite" hidden></div>${wireIsPresenting()?btn('Skip','wireSkip','','wire-skip'):''}</div>`
+ return `<div class="wire-turn ${kind}" role="status"><div class="wire-turn-base"><div class="wire-turn-icon">${teamMark(s.turn)}</div><div class="wire-turn-copy"><strong>${title}</strong></div></div><div class="wire-notice" aria-live="polite" hidden></div>${wireIsPresenting()||localHandoffPending&&cfg.mode==='local'?btn('Skip','wireSkip','','wire-skip'):''}</div>`
 }
 function wirePacketMarkup(w){
  // During the resolution beat, show the now-public code and address before the next packet arrives.
@@ -3042,7 +3115,7 @@ function wireMatchBoard(orientation){
  const cells=Array.from({length:25},(_,k)=>{const i=orientation(k,25),cache=s.caches.includes(i),claim=s.claims[i],target=visibleTarget===i;
   return `<button type="button" class="cell ${(rr(i,5)+cc(i,5))%2?'alt':''} ${cache?'cache':''} ${claim===0?'claimedR':claim===1?'claimedB':''} ${cache&&canPick?'wire-pick':''} ${target?'wire-outgoing-target':''}" data-a="cache" data-v="${i}" ${!cache||!canPick?'disabled':''} aria-label="${coord(i,5)}${claim!==undefined?', secured by '+C[claim]:cache?', unclaimed cache':''}${target?', your pending request':''}"><span class="coord">${coord(i,5)}</span>${claim!==undefined?`<span class="claim-marker">${claim===0?'W':'B'}</span>`:cache?`<span class="cacheIcon">${target?'↗':'≡'}</span>`:''}</button>`
  });
- return `<div class="wire-command ${w.phase} ${packet?'has-packet':'no-packet'} ${actions?'has-actions':'no-actions'}">${packet?`<div class="wire-command-signal">${packet}</div>`:''}${wireKeyMarkup(w)}${actions}<div class="wire-board-area"><div class="board-slot" data-cols="5" data-rows="5"><div class="boardwrap"><div class="board" style="grid-template-columns:repeat(5,minmax(0,1fr))">${cells.join('')}</div></div></div></div></div>`
+ return `<div class="wire-command ${w.phase} ${packet?'has-packet':'no-packet'} ${actions?'has-actions':'no-actions'}">${packet?`<div class="wire-command-signal">${packet}</div>`:''}${wireKeyMarkup(w)}${actions}<div class="wire-board-area"><div class="board-slot" data-cols="5" data-rows="5"><div class="boardwrap"><div class="board" style="grid-template-columns:repeat(5,minmax(0,1fr))">${cells.join('')}</div></div></div><div class="wire-special" aria-hidden="true" hidden></div></div></div>`
 }
 // Construct chronological announcements solely from visible actions and resolved packets.
 // Enemy probes never expose the symbol or result; enemy sends never expose their target
@@ -3056,7 +3129,7 @@ function wireFrameEvents(before,frame,viewer){
  const add=(kind,headline,detail='',extra={})=>out.push({kind,headline,detail,actor:p,...extra});
  if(a.k==='probe'){
    let n=own&&Number.isInteger(a.id)?(st.secretRekey?st.intel[p]?.[a.id]:st.known[p]?.[st.epoch[1-p]+':'+a.id]):undefined;
-   add('probe',own?'You probed '+GL[a.id]:who+' used a Probe',own&&n!==undefined?cipherPair(n):'',{stage:stage()});
+   add('probe',own?'You probed '+GL[a.id]:who+' used a Probe',own&&n!==undefined?cipherPair(n):'',{stage:stage(),...(own&&Number.isInteger(a.id)?{probeSymbol:GL[a.id]}:{})});
  }
  if(a.k==='resetInfo'){if(own)add('reset','Enemy info cleared');return out}
  const logs=(st.logs||[]).slice((before?.logs||[]).length);
@@ -3078,18 +3151,59 @@ function wireFrameEvents(before,frame,viewer){
 function wireOpponentStart(frames,v){
  let i=frames.length-1;while(i>0&&frames[i].actor===1-v)i--;return i+1
 }
-let wireVisualSeen=null,wireSequence=null,wireGoldCell=null;
+let wireVisualSeen=null,wireSequence=null,wireGoldCell=null,wireSpecialEl=null,wireLocalHandoffTimer=null;
+function wireIsSpecial(event){return !!event&&['intercept','miss','probe','rekey'].includes(event.kind)}
+function wireCinematicMs(event){return !wireIsSpecial(event)?0:['intercept','miss'].includes(event.kind)?2100:2400}
+function wireEventMs(event){return event.kind==='turn'?1350:event.kind==='send'?2000:Number.isInteger(event.i)?2500+wireCinematicMs(event):wireIsSpecial(event)?wireCinematicMs(event):1700}
+function wireSpecialMarkup(event,viewer){
+ if(!wireIsSpecial(event))return '';
+ const own=event.actor===viewer,actor=own?'YOUR':Number.isInteger(event.actor)?C[event.actor].toUpperCase()+'’S':'';
+ let title,caption='',graphic;
+ if(event.kind==='intercept'||event.kind==='miss'){
+    title=event.kind==='intercept'?'INTERCEPTED':'INTERCEPT MISSED';caption=actor+' INTERCEPT';
+    graphic='<div class="ws-emblem ws-intercept"><i class="ws-orbit"></i><i class="ws-orbit inner"></i><i class="ws-crosshair"></i><i class="ws-crosshair vertical"></i><span class="ws-emblem-core">'+(event.kind==='intercept'?'✓':'×')+'</span><i class="ws-lock left"></i><i class="ws-lock right"></i></div>';
+ }else if(event.kind==='probe'){
+    title='PROBE';caption=own?'YOU USED A':C[event.actor].toUpperCase()+' USED A';
+    // Only the probing player sees the queried symbol and its returned value.
+    graphic='<div class="ws-emblem ws-probe"><i class="ws-orbit"></i><i class="ws-orbit inner"></i><i class="ws-radar"></i><span class="ws-emblem-core">'+(own&&event.probeSymbol?esc(event.probeSymbol):'?')+'</span><i class="ws-sweep"></i></div>';
+ }else{
+    title='REKEYED';caption=own?'YOUR PRIVATE KEY':actor+' KEY';
+    graphic='<div class="ws-emblem ws-rekey"><i class="ws-orbit"></i><i class="ws-orbit inner"></i><div class="ws-cipher-ring">'+GL.map((g,i)=>'<b style="--glyph-index:'+i+'">'+esc(g)+'</b>').join('')+'</div><span class="ws-emblem-core">↻</span></div>';
+ }
+ const detail=event.kind==='probe'&&!own?'':event.kind==='rekey'?(own?'New key active':'Key changed'):event.detail;
+ return `<div class="ws-scrim"></div><div class="ws-flare"></div><div class="ws-frame"></div><div class="ws-card">${graphic}<div class="ws-copy"><span class="ws-actor">${esc(caption)}</span><strong>${title}</strong>${detail?`<span class="ws-detail">${esc(detail)}</span>`:''}</div></div>`
+}
+function wireClearSpecial(){
+ if(wireSpecialEl){wireSpecialEl.hidden=true;wireSpecialEl.innerHTML='';wireSpecialEl.className='wire-special';wireSpecialEl=null}
+}
+function wireShowSpecial(event,viewer,animate=true){
+ if(!wireIsSpecial(event))return;
+ const el=root.querySelector?.('.wire-special');if(!el)return;
+ if(wireSpecialEl===el&&!animate)return;
+ wireClearSpecial();wireSpecialEl=el;el.className='wire-special ws-'+event.kind;el.style?.setProperty?.('--ws-ms',wireCinematicMs(event)+'ms');el.style?.setProperty?.('--ws-elapsed',Math.max(0,event.started?performance.now()-event.started:0)+'ms');
+ el.innerHTML=wireSpecialMarkup(event,viewer);el.hidden=false;
+}
+function wireAiDelay(){
+ const event=wireSequence?.event;
+ return wireIsSpecial(event)?Math.max(1250,event.ms||wireEventMs(event))+100:Number.isInteger(event?.i)?2500:1250
+}
+function wireFinishLocalHandoff(){
+ if(G!=='wiretap'||cfg.mode!=='local'||!localHandoffPending)return false;
+ clearTimeout(wireLocalHandoffTimer);wireLocalHandoffTimer=null;
+ localHandoffPending=false;waiting=s.winner===null;localMotionViewer=waiting?null:localMotionViewer;flip=false;lastTick=performance.now();render();return true
+}
+
 function wireIsPresenting(){return !!(wireSequence?.staged&&wireSequence.event&&!wireSequence.event.ready)}
 function wireClearGold(){
  if(wireGoldCell){wireGoldCell.classList?.remove('wire-gold-claim');wireGoldCell=null}
 }
 function wireCancelSequence(){
  if(wireSequence){if(wireSequence.staged&&cfg.mode!=='online')lastTick=performance.now();clearTimeout(wireSequence.timer);wireSequence=null}
- wireClearGold();
+ wireClearGold();wireClearSpecial();
  const el=root.querySelector?.('.wire-notice');if(el){el.hidden=true;el.innerHTML=''}
  const result=root.querySelector?.('.result-overlay');if(result?.style)result.style.visibility='';
 }
-function wireSkipSequence(){wireCancelSequence();render()}
+function wireSkipSequence(){wireCancelSequence();if(!wireFinishLocalHandoff())render()}
 function wireAnimateElement(sel,frames,options){
  if(reduceMotion())return;try{root.querySelector?.(sel)?.animate?.(frames,options)}catch{}
 }
@@ -3097,17 +3211,17 @@ function wirePresent(event,animate=true){
  const el=root.querySelector?.('.wire-notice');if(!el)return;
  el.hidden=false;el.className='wire-notice event-'+event.kind;el.innerHTML=`<strong>${esc(event.headline)}</strong>${event.detail?`<span>${esc(event.detail)}</span>`:''}`;
  const result=root.querySelector?.('.result-overlay');if(result?.style)result.style.visibility='hidden';
- wireClearGold();
+ wireClearGold();if(wireIsSpecial(event))wireShowSpecial(event,wireSequence?.viewer??wireViewer(),animate);else wireClearSpecial();
  if(Number.isInteger(event.i)){
    wireGoldCell=root.querySelector?.('[data-a="cache"][data-v="'+event.i+'"]');
-   if(wireGoldCell){wireGoldCell.classList?.add('wire-gold-claim');wireGoldCell.style?.setProperty?.('--claim-duration',event.ms+'ms')}
+   if(wireGoldCell){wireGoldCell.classList?.add('wire-gold-claim');wireGoldCell.style?.setProperty?.('--claim-duration','2500ms');wireGoldCell.style?.setProperty?.('--claim-delay',wireCinematicMs(event)+'ms')}
  }
  if(!animate||reduceMotion())return;
  // Quick entry, long readable hold, then a gentle transition to the next beat.
  wireAnimateElement('.wire-notice',[{opacity:0,transform:'translateY(-3px)'},{opacity:1,transform:'translateY(0)',offset:.10},{opacity:1,transform:'translateY(0)',offset:.94},{opacity:0,transform:'translateY(2px)'}],{duration:event.ms,easing:'linear',fill:'forwards'});
  if(Number.isInteger(event.i)){
-   wireAnimateElement('[data-a="cache"][data-v="'+event.i+'"]',[{filter:'brightness(1.05)'},{filter:'brightness(1.7)',offset:.14},{filter:'brightness(1.12)',offset:.34},{filter:'brightness(1.45)',offset:.57},{filter:'brightness(1.05)',offset:.82},{filter:'brightness(1)'}],{duration:event.ms,easing:'ease-in-out'});
-   wireAnimateElement('#clockbox'+event.owner,[{filter:'brightness(1)'},{filter:'brightness(1.48)',offset:.2},{filter:'brightness(1.15)',offset:.75},{filter:'brightness(1)'}],{duration:event.ms,easing:'ease-out'});
+   wireAnimateElement('[data-a="cache"][data-v="'+event.i+'"]',[{filter:'brightness(1.05)'},{filter:'brightness(1.7)',offset:.14},{filter:'brightness(1.12)',offset:.34},{filter:'brightness(1.45)',offset:.57},{filter:'brightness(1.05)',offset:.82},{filter:'brightness(1)'}],{duration:2500,delay:wireCinematicMs(event),easing:'ease-in-out'});
+   wireAnimateElement('#clockbox'+event.owner,[{filter:'brightness(1)'},{filter:'brightness(1.48)',offset:.2},{filter:'brightness(1.15)',offset:.75},{filter:'brightness(1)'}],{duration:2500,delay:wireCinematicMs(event),easing:'ease-out'});
  }
  if(event.kind==='send')wireAnimateElement('.wire-signal',[{opacity:.45,filter:'brightness(1.5)',transform:'translateY(-5px)'},{opacity:1,filter:'brightness(1)',transform:'translateY(0)',offset:.35},{opacity:1}],{duration:event.ms,easing:'ease-out'});
  if(event.kind==='probe')wireAnimateElement('.wire-key.enemy',[{filter:'brightness(1.5)'},{filter:'brightness(1.05)',offset:.75},{filter:'brightness(1)'}],{duration:event.ms,easing:'ease-out'});
@@ -3118,7 +3232,7 @@ function wirePlayEvents(events){
  const staged=events.some(e=>e.stage),seq={events,at:0,timer:null,event:null,staged,viewer:wireViewer(),idx:replayFrames.length-1,shown:false};wireSequence=seq;
  const next=()=>{if(wireSequence!==seq||screen!=='game'||G!=='wiretap'||waiting||rulesOpen||historyOpen||replayIndex!==null){if(wireSequence===seq)wireCancelSequence();return}
    if(seq.at===events.length){wireCancelSequence();if(staged)render();return}
-   const event=events[seq.at++];event.ms=event.kind==='turn'?1350:event.kind==='send'?2000:Number.isInteger(event.i)?2500:event.kind==='probe'?2000:1700;
+   const event=events[seq.at++];event.ms=wireEventMs(event);event.started=performance.now();
    seq.event=event;seq.shown=false;
    if(staged){render()}else{wirePresent(event);seq.shown=true}
    seq.timer=setTimeout(next,event.ms)
@@ -3146,7 +3260,7 @@ function wireVisual(){
  else if(wireSequence?.event)wirePresent(wireSequence.event,false);
 }
 
-const COLLECTION_VERSION='v0.31', COLLECTION_TITLE='Contests of Wits';
+const COLLECTION_VERSION='v0.32', COLLECTION_TITLE='Contests of Wits';
 let G='tether', title=NAMES[G]; const root=document.querySelector('#app'), $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), btn=(label,action,d='',cls='',disabled=false)=>`<button type="button" class="${cls}" data-a="${action}" data-v="${esc(d)}" ${['mode','level','time','preset','side','interceptMode','probeMode','rekeyMode','sound'].includes(action)?'aria-pressed="'+(cls.split(' ').includes('sel')||action==='sound'&&cls.includes('on'))+'"':''} ${disabled?'disabled':''}>${label}</button>`, header=()=>pageHeader(title+' · '+COLLECTION_VERSION);
 let humanSide=0,reviewViewer=null,localMotionViewer=null,localHandoffPending=false;
 let cfg={mode:'ai',level:'medium',time:'2+2',mins:2,inc:2},configs=[defaultCfg(G),defaultCfg(G)],keys=[null,null],s=null,screen='hub',setupP=0,setupPreset=0,customText='',setupKey='',error='',sel=null,actionMode='',rekey=false,probeSelect=false,waiting=false,flip=false,clock=[120000,120000],lastTick=0,aiTimer=null,tut=null,tstep=0,done=false,note='',token=0,lastMove=null,rulesOpen=false,lastRenderScreen='',screenEnter=false,soundEnabled=true,audioCtx=null,menuRulesOpen=false,historyOpen=false,historyPage=0,resultDismissed=false,viewportHeight=0,fitQueued=false;
@@ -3652,7 +3766,7 @@ function renderCurrent(){
  if(screenChanged)animateEntry();
 }
 function animateEntry(){if(reduceMotion())return;try{let content=root.querySelector?.('.screen-frame');if(content?.animate)content.animate([{opacity:.66,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'});if(screen==='hub'&&root.querySelectorAll)Array.from(root.querySelectorAll('.hub-game')).forEach((e,i)=>e.animate?.([{opacity:.6,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:260,delay:i*19,easing:'cubic-bezier(.22,.8,.25,1)',fill:'backwards'}));}catch(e){}}
-function tick(){if(cfg.mode==='online'&&onlineSession){onlineTick();return}if(G==='wiretap'&&screen==='game'&&wireIsPresenting()){lastTick=performance.now();return}if(screen!=='game'||!s||s.winner!==null||waiting||localHandoffPending||rulesOpen)return;let now=performance.now();if(!lastTick)lastTick=now;if(clock[s.turn]===-1){lastTick=now;lastUrgency='';return}clock[s.turn]-=now-lastTick;lastTick=now;urgentCue(clock[s.turn],s.turn);if(clock[s.turn]<=0){clock[s.turn]=0;s.winner=other(s.turn);s.last=C[s.turn]+' ran out of time.';recordLocal({k:'timeout'},s.turn);replayIndex=null;clearTimeout(aiTimer);token++;render();return}for(let p=0;p<2;p++){let el=$('clock'+p);if(el&&replayIndex===null)el.textContent=format(clock[p]);let box=$('clockbox'+p);if(box&&replayIndex===null)box.classList.toggle('low',clock[p]>=0&&clock[p]<10000)}}
+function tick(){if(cfg.mode==='online'&&onlineSession){onlineTick();return}if(G==='wiretap'&&screen==='game'&&(wireIsPresenting()||cfg.mode==='ai'&&s?.turn!==humanSide&&wireIsSpecial(wireSequence?.event))){lastTick=performance.now();return}if(screen!=='game'||!s||s.winner!==null||waiting||localHandoffPending||rulesOpen)return;let now=performance.now();if(!lastTick)lastTick=now;if(clock[s.turn]===-1){lastTick=now;lastUrgency='';return}clock[s.turn]-=now-lastTick;lastTick=now;urgentCue(clock[s.turn],s.turn);if(clock[s.turn]<=0){clock[s.turn]=0;s.winner=other(s.turn);s.last=C[s.turn]+' ran out of time.';recordLocal({k:'timeout'},s.turn);replayIndex=null;clearTimeout(aiTimer);token++;render();return}for(let p=0;p<2;p++){let el=$('clock'+p);if(el&&replayIndex===null)el.textContent=format(clock[p]);let box=$('clockbox'+p);if(box&&replayIndex===null)box.classList.toggle('low',clock[p]>=0&&clock[p]<10000)}}
 function matches(a,b){return Object.keys(b).every(k=>a[k]===b[k])}
 function recordLocal(action,actor){if(!tut&&cfg.mode!=='online')replayFrames.push({state:clone(s),clock:clock.slice(),actor,action:clone(action)})}
 function perform(a){
@@ -3680,6 +3794,15 @@ function perform(a){
   let id=token;render();playMoveVisual(snap);moveFeedback(before,a);
   setTimeout(()=>{if(id!==token||screen!=='game'||!localHandoffPending)return;localHandoffPending=false;localMotionViewer=null;waiting=true;flip=false;render()},620);return;
  }
+ // Special actions in pass-and-play are shown privately to the acting player
+ // before the privacy cover appears. The other player will see only public effects.
+ if(G==='wiretap'&&cfg.mode==='local'&&(a.k==='intercept'||a.k==='send'&&a.rekey)){
+  localHandoffPending=true;localMotionViewer=p;historyOpen=false;let id=token;
+  render();moveFeedback(before,a);
+  if(root.querySelector?.('.wire-special'))wireLocalHandoffTimer=setTimeout(()=>{if(id===token&&screen==='game'&&localHandoffPending)wireFinishLocalHandoff()},a.k==='intercept'?4600:2400);
+  else wireFinishLocalHandoff();
+  return
+ }
  if(s.winner===null&&cfg.mode==='local'){waiting=true;flip=false;historyOpen=false}
  let showShiftWin=G==='shift'&&a.k==='slide'&&snap&&!reduceMotion()&&s.winner!==null;
  if(showShiftWin)resultDismissed=true;
@@ -3687,7 +3810,7 @@ function perform(a){
  if(showShiftWin){let id=token;setTimeout(()=>{if(id===token&&screen==='game'){resultDismissed=false;render()}},620)}
 
 }
-function scheduleAI(){clearTimeout(aiTimer);if(screen!=='game'||!s||s.winner!==null||cfg.mode!=='ai'||s.turn===humanSide||waiting||rulesOpen)return;let t=token;aiTimer=setTimeout(()=>{if(t!==token||screen!=='game'||!s||s.turn===humanSide||s.winner!==null||rulesOpen)return;if(replayIndex!==null){replayIndex=null;render()}let knownBefore=G==='wiretap'?Object.keys(s.known[s.turn]):[],probesBefore=G==='wiretap'?s.tools[s.turn][1]:0;let a=chooseAI(s,cfg.level);if(G==='wiretap'){if(s.secretRekey){if(s.tools[s.turn][1]<probesBefore)recordLocal({k:'probe',id:s.probeChoice[s.turn]},s.turn)}else{let added=Object.keys(s.known[s.turn]).filter(k=>!knownBefore.includes(k));for(let k of added)recordLocal({k:'probe',id:+k.split(':')[1]},s.turn)}}if(a)perform(a);else{s.winner=humanSide;s.last=C[1-humanSide]+' has no legal move.';recordLocal({k:'pass'},s.turn);render()}},G==='wiretap'?(wireSequence?.event&&Number.isInteger(wireSequence.event.i)?2500:1250):cfg.level==='easy'?650:cfg.level==='medium'?750:850)}
+function scheduleAI(){clearTimeout(aiTimer);if(screen!=='game'||!s||s.winner!==null||cfg.mode!=='ai'||s.turn===humanSide||waiting||rulesOpen)return;let t=token;aiTimer=setTimeout(()=>{if(t!==token||screen!=='game'||!s||s.turn===humanSide||s.winner!==null||rulesOpen)return;if(replayIndex!==null){replayIndex=null;render()}let knownBefore=G==='wiretap'?Object.keys(s.known[s.turn]):[],probesBefore=G==='wiretap'?s.tools[s.turn][1]:0;let a=chooseAI(s,cfg.level);if(G==='wiretap'){if(s.secretRekey){if(s.tools[s.turn][1]<probesBefore)recordLocal({k:'probe',id:s.probeChoice[s.turn]},s.turn)}else{let added=Object.keys(s.known[s.turn]).filter(k=>!knownBefore.includes(k));for(let k of added)recordLocal({k:'probe',id:+k.split(':')[1]},s.turn)}}if(a)perform(a);else{s.winner=humanSide;s.last=C[1-humanSide]+' has no legal move.';recordLocal({k:'pass'},s.turn);render()}},G==='wiretap'?wireAiDelay():cfg.level==='easy'?650:cfg.level==='medium'?750:850)}
 function allowPacket(){if(!tut&&cfg.mode==='online'){onlineRequest('allow');return}if(G!=='wiretap'||!s.pending)return;if(tut&&tut[tstep].a.k!=='send'){note='Follow the lesson instruction instead.';render();return;}let before=clone(s),p=s.turn;resolvePacket(s);s.turn=p;actionMode='';probeSelect=false;note=tut&&G==='wiretap'?'':'Incoming operation resolved. Select your target.';recordLocal({k:'allow'},p);if(s.winner!==null){waiting=false;clearTimeout(aiTimer)}render();moveFeedback(before,{k:'allow'})}
 function gameplay(a,v){if(G==='wiretap'&&wireIsPresenting())return;if(replayIndex!==null||replaying||localHandoffPending)return;if(!tut&&cfg.mode==='online'&&(onlineBusy||onlineView?.status!=='playing'))return;if(!s||waiting||rulesOpen||historyOpen||s.winner!==null||tut&&done||!tut&&cfg.mode==='ai'&&s.turn!==humanSide)return;let p=s.turn,acts=getActs(),i=+v;note='';if(a==='cell'){if(s.b[i]===p+1){selectFeedback();sel=sel===i?null:i;actionMode='';render();return}if(sel!==null&&G!=='shift'){let poss=acts.filter(x=>x.i===sel&&x.j===i);if(poss.length===1){perform(poss[0]);return}if(poss.length>1){actionMode='dest:'+i;render();return}}return}
 if(a==='act'){perform(JSON.parse(v));return}if(a==='extract'){let x=acts.find(x=>x.k==='extract'&&x.i===sel);if(x)perform(x);return}if(a==='lane'){selectFeedback();sel=i;render();return}if(a==='contract'){let [q,j]=v.split(',').map(Number);let x=q===p&&acts.find(a=>a.i===sel&&a.j===j);if(x)perform(x);return}if(a==='meter'){selectFeedback();sel=i;render();return}if(a==='tower'){let x=acts.find(a=>a.i===sel&&a.j===i);if(x){perform(x);return}if(s.stacks[i].length){selectFeedback();sel=i===sel?null:i;render()}return}
