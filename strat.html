@@ -1833,45 +1833,72 @@ button:focus-visible{outline:2px solid #f7e2bc;outline-offset:3px}
 }
 @media(prefers-reduced-motion:reduce){.wire-board-area .cell.wire-gold-claim::after,.wc-board .wc-cell.wc-new-claim::after{animation:none;opacity:.36}}
 
-/* v0.33 — quick, informative feedback. Keep the board visible and the turn
-   heading fixed; the latest result remains after the flash. */
-.wire-turn:has(.wire-notice:not([hidden])) .wire-turn-base{display:flex}
-.wire-turn-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.wire-turn-base{min-height:20px}
-.app[data-game=wiretap][data-screen=game] .wire-turn-copy{flex:1;display:block;white-space:nowrap}
-.app[data-game=wiretap][data-screen=game] .wire-turn-copy strong{font-size:clamp(13px,3.7vw,17px);letter-spacing:.025em}
-.wire-phase{flex:none;font:700 clamp(10px,2.9vw,13px)/1 var(--body);letter-spacing:.07em;color:#ddd1e8;padding:4px 7px;background:#241d31;border:1px solid #9079a9;border-radius:4px}
-.wire-phase.current{color:#fff0bd;background:#5b4937;border-color:#efcc8b}
-.wire-turn .wire-notice{display:block;color:#f6d995;font:600 clamp(11px,3.1vw,14px)/1.25 var(--body);text-align:left;padding-left:27px}
-.wire-turn .wire-notice[hidden]{display:none!important}
-.wire-turn .wire-notice.event-turn{text-align:left}
-.wire-turn:has(.wire-notice.event-allow:not([hidden])),.wire-turn:has(.wire-notice.event-intercept:not([hidden])),.wire-turn:has(.wire-notice.event-miss:not([hidden])){border-color:inherit;box-shadow:inset 3px 0 #aa90c9;background:inherit}
-.wire-turn.your:has(.wire-notice:not([hidden])){border-color:#ebcf91;background:linear-gradient(110deg,#544337,#332d3e);box-shadow:inset 3px 0 #f4d89e}
-.wire-turn.their:has(.wire-notice:not([hidden])){border-color:#a590bc;background:linear-gradient(100deg,#44364f,#262335);box-shadow:inset 3px 0 #aa90c9}
-.wire-glyph small{display:flex;gap:4px;align-items:center;justify-content:center}
-.wire-glyph small .wire-decoded{color:#f7d798;font-weight:800;font-size:clamp(12px,3.5vw,16px)}
+/* v0.32 — cinematic special actions. The overlay occupies no layout space and
+   is gone before the existing gold-cache reveal. All styling is Wiretap-only. */
 .wire-special[hidden]{display:none!important}
 .wc-visual{position:relative}
 .wc-has-board>.wire-special{grid-column:auto;grid-row:auto}
 .wire-special{
- --ws-accent:#f6d78f;--ws-ms:780ms;
+ --ws-accent:#f8dc99;--ws-rgb:248,220,153;--ws-ms:2400ms;
  position:absolute;inset:0;z-index:12;display:grid;place-items:center;
- pointer-events:none;color:var(--ws-accent);overflow:hidden;border-radius:8px;
- animation:ws-reveal var(--ws-ms) ease-out both;animation-delay:calc(-1 * var(--ws-elapsed,0ms));
+ container-type:size;isolation:isolate;overflow:hidden;border-radius:8px;
+ pointer-events:none;color:var(--ws-accent);
+ animation:ws-reveal var(--ws-ms) ease-in-out both;animation-delay:calc(-1 * var(--ws-elapsed,0ms));
 }
-.wire-special.ws-miss{--ws-accent:#f0b9bc}
-.wire-special.ws-probe{--ws-accent:#dbc3ff}
-.wire-special.ws-rekey{--ws-accent:#bce4ce}
-.ws-card{width:max-content;max-width:94%;display:flex;align-items:center;justify-content:center;gap:10px;padding:9px 15px;border:1px solid var(--ws-accent);border-radius:8px;background:linear-gradient(115deg,#251e32fa,#171420f5);box-shadow:0 6px 20px #0009,inset 0 1px #fff2;min-width:0}
-.ws-emblem{width:clamp(29px,8vw,44px);aspect-ratio:1;display:grid;place-items:center;flex:none;border:1px solid var(--ws-accent);border-radius:50%;font:700 clamp(20px,6vw,30px)/1 var(--body);background:#2a2437}
-.ws-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
-.ws-copy strong{font:700 clamp(15px,4.8vw,24px)/1.05 var(--body);color:#fff7e9;letter-spacing:-.015em}
-.ws-detail{font:700 clamp(11px,3.4vw,15px)/1.1 var(--body);color:var(--ws-accent)}
-.wire-board-area .cell.wire-gold-claim::after{animation-delay:0ms}
-@keyframes ws-reveal{0%{opacity:0;transform:translateY(4px)}12%,82%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-3px)}}
-@keyframes ws-reduced{0%,90%{opacity:1}100%{opacity:0}}
-@media(max-height:665px){.app[data-game=wiretap][data-screen=game] .wire-turn{min-height:42px;padding:4px 7px}.wire-turn-main{gap:2px}.wire-turn .wire-notice{font-size:11px;padding-left:0}.wire-phase{font-size:10px;padding:3px 5px}.ws-card{padding:6px 10px;gap:7px}}
-@media(prefers-reduced-motion:reduce){.wire-special{animation:ws-reduced var(--ws-ms) linear both;animation-delay:calc(-1 * var(--ws-elapsed,0ms))}}
+.wire-special.ws-miss{--ws-accent:#eab9bb;--ws-rgb:234,185,187}
+.wire-special.ws-probe{--ws-accent:#d7c1fa;--ws-rgb:215,193,250}
+.wire-special.ws-rekey{--ws-accent:#bde3cb;--ws-rgb:189,227,203}
+.ws-scrim{position:absolute;inset:0;z-index:-3;background:radial-gradient(ellipse at center,rgba(var(--ws-rgb),.12),transparent 69%),linear-gradient(150deg,#20172df8,#100e19fa 85%);border:1px solid rgba(var(--ws-rgb),.72);border-radius:inherit}
+.ws-flare{position:absolute;inset:-35%;z-index:-2;background:linear-gradient(115deg,transparent 42%,rgba(var(--ws-rgb),.22) 50%,transparent 58%);animation:ws-light 1300ms cubic-bezier(.22,.66,.24,1) both}
+.ws-frame{position:absolute;inset:5%;z-index:-1;border:1px solid rgba(var(--ws-rgb),.20);background:
+ linear-gradient(var(--ws-accent),var(--ws-accent)) top left/23px 2px no-repeat,
+ linear-gradient(var(--ws-accent),var(--ws-accent)) top left/2px 23px no-repeat,
+ linear-gradient(var(--ws-accent),var(--ws-accent)) top right/23px 2px no-repeat,
+ linear-gradient(var(--ws-accent),var(--ws-accent)) top right/2px 23px no-repeat,
+ linear-gradient(var(--ws-accent),var(--ws-accent)) bottom left/23px 2px no-repeat,
+ linear-gradient(var(--ws-accent),var(--ws-accent)) bottom left/2px 23px no-repeat,
+ linear-gradient(var(--ws-accent),var(--ws-accent)) bottom right/23px 2px no-repeat,
+ linear-gradient(var(--ws-accent),var(--ws-accent)) bottom right/2px 23px no-repeat;
+ animation:ws-frame-in 600ms cubic-bezier(.12,.85,.25,1) both;
+}
+.ws-card{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(4px,3cqh,14px);width:94%;max-height:100%;text-align:center;padding:6px}
+.ws-emblem{
+ position:relative;display:grid;place-items:center;flex:none;width:clamp(35px,28cqh,112px);aspect-ratio:1;
+ border:1px solid rgba(var(--ws-rgb),.6);border-radius:50%;
+ background:radial-gradient(circle,rgba(var(--ws-rgb),.17),rgba(var(--ws-rgb),.035) 58%,transparent 59%);
+ box-shadow:0 0 25px rgba(var(--ws-rgb),.20),inset 0 0 12px rgba(var(--ws-rgb),.13);
+ animation:ws-emblem-in 750ms cubic-bezier(.16,1,.30,1) both;
+}
+.ws-orbit{position:absolute;inset:8%;border-radius:50%;border:1px dashed rgba(var(--ws-rgb),.66);animation:ws-orbit 2100ms linear both}
+.ws-orbit.inner{inset:22%;border-style:solid;opacity:.5;animation-direction:reverse}
+.ws-emblem-core{position:relative;display:grid;place-items:center;width:58%;height:58%;border-radius:50%;border:1px solid rgba(var(--ws-rgb),.70);background:#1c1827;font:700 clamp(18px,15cqh,54px)/1 var(--body);color:var(--ws-accent);box-shadow:0 0 17px rgba(var(--ws-rgb),.32)}
+.ws-copy{min-width:0;display:flex;flex-direction:column;align-items:center;gap:clamp(3px,1.7cqh,7px);animation:ws-copy-in 700ms cubic-bezier(.16,1,.30,1) both}
+.ws-actor{font:700 clamp(9px,3.4cqh,13px)/1.1 var(--body);letter-spacing:.17em;color:var(--ws-accent)}
+.ws-copy strong{font:700 clamp(19px,min(8cqw,15cqh),42px)/1.07 var(--heading);letter-spacing:.025em;color:#fff8e9;text-shadow:0 3px 18px rgba(var(--ws-rgb),.28);max-width:100%;white-space:nowrap}
+.ws-detail{font:700 clamp(10px,min(4.5cqw,5.7cqh),18px)/1.15 var(--body);color:var(--ws-accent)}
+.ws-crosshair{position:absolute;left:-12%;right:-12%;top:50%;height:1px;background:linear-gradient(90deg,transparent,var(--ws-accent) 27%,transparent 42%,transparent 58%,var(--ws-accent) 73%,transparent)}
+.ws-crosshair.vertical{transform:rotate(90deg)}
+.ws-lock{position:absolute;width:22%;height:72%;top:14%;border-block:2px solid var(--ws-accent);animation:ws-lock 650ms cubic-bezier(.14,.9,.25,1) both}
+.ws-lock.left{left:-12%;border-left:2px solid var(--ws-accent);--lock-x:-25px}
+.ws-lock.right{right:-12%;border-right:2px solid var(--ws-accent);--lock-x:25px}
+.ws-radar{position:absolute;inset:4%;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg,transparent 255deg,rgba(var(--ws-rgb),.48) 359deg,transparent);animation:ws-scan 1700ms linear both}
+.ws-sweep{position:absolute;inset:0;border-radius:50%;border-top:2px solid var(--ws-accent);animation:ws-scan 1700ms linear both}
+.ws-cipher-ring{position:absolute;inset:3%;display:grid;place-items:center;border-radius:50%;animation:ws-rekey-spin 1400ms cubic-bezier(.19,.73,.16,1) both}
+.ws-cipher-ring b{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;justify-content:center;align-items:flex-start;padding-top:1%;transform:rotate(calc(var(--glyph-index)*72deg));font:700 clamp(9px,4cqh,15px)/1 var(--body)}
+.ws-rekey .ws-emblem-core{width:47%;height:47%;font-size:clamp(18px,10cqh,39px)}
+.wire-board-area .cell.wire-gold-claim::after{animation-delay:var(--claim-delay,0ms)}
+@keyframes ws-reveal{0%{opacity:0;transform:scale(.98)}10%{opacity:1;transform:scale(1)}86%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.015)}}
+@keyframes ws-light{0%{transform:translateX(-75%)}100%{transform:translateX(75%)}}
+@keyframes ws-frame-in{from{opacity:0;transform:scale(1.12)}to{opacity:1;transform:scale(1)}}
+@keyframes ws-emblem-in{from{opacity:0;transform:scale(.68)}to{opacity:1;transform:scale(1)}}
+@keyframes ws-copy-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ws-orbit{from{transform:rotate(-35deg)}to{transform:rotate(30deg)}}
+@keyframes ws-lock{from{opacity:0;transform:translateX(var(--lock-x))}to{opacity:1;transform:translateX(0)}}
+@keyframes ws-scan{from{transform:rotate(-90deg)}to{transform:rotate(450deg)}}
+@keyframes ws-rekey-spin{from{transform:rotate(-180deg)}to{transform:rotate(216deg)}}
+@keyframes ws-reduced{0%,88%{opacity:1}100%{opacity:0}}
+@container (max-height:170px){.ws-card{flex-direction:row;gap:10px}.ws-emblem{width:clamp(35px,33cqh,62px)}.ws-copy strong{font-size:clamp(16px,min(7cqw,17cqh),28px)}.ws-copy{gap:3px}.ws-actor{font-size:9px}.ws-detail{font-size:clamp(10px,4cqw,13px)}}
+@media(prefers-reduced-motion:reduce){.wire-special{animation:ws-reduced var(--ws-ms) linear both;animation-delay:calc(-1 * var(--ws-elapsed,0ms))}.wire-special *{animation:none!important}.wire-board-area .cell.wire-gold-claim::after{animation:none}}
 </style></head><body><main id="app" class="app" data-screen="hub"></main><template id="font-licenses"><pre>Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -2859,8 +2886,8 @@ function wireCourseLessons(){
  return [
  L(0,'Collect five caches','There are nine gold caches. Claim five before Black does. On the first turn, there is nothing to respond to, so you start in the Send phase.',fresh(),['send',0],'You sent a request for a5. Sending ends your turn, but does not give you a point yet.',{board:true,score:true,target:0,order:'request',phases:true,cue:'Tap the gold cache at a5.'}),
  L(0,'Black responds to your request','Black’s turn starts in the Respond phase. Black can Allow your request or try to Intercept it.',request(fresh(),0,0),['demoAllow'],'Black allowed your request. You claimed a5 and scored one point. Black is still taking their turn: now Black enters the Send phase.',{board:true,score:true,target:0,order:'request',phases:true,cue:'Watch Black allow your request.'}),
- L(0,'Your turn: Respond first','Black has sent a new request. Your turn starts in Respond. For now, allow Black to claim their hidden cache.',request(one(),1,8),['allow'],'Black took d4. You are still in control: the phase changes from Respond to Send. Choose your own cache next.',{board:true,score:true,order:'hidden',phases:true,cue:'Tap Allow · Black +1.'}),
- L(0,'Your turn: Send next','There is no incoming request anymore. You are in the Send phase. Choose a gold cache to request, and your turn ends.',basic(),['send',3],'Request sent for d5. Black’s turn begins in Respond. You do not score until Black answers.',{board:true,score:true,target:3,order:'request',phases:true,cue:'Tap d5.'}),
+ L(0,'Your turn: Respond first','Black has sent a new request. Your turn starts in Respond. For now, allow Black to claim their hidden cache.',request(one(),1,8),['allow'],'Black claimed d4. You are still in control. Allow moves you from Respond to Send without ending your turn.',{board:true,score:true,order:'hidden',phases:true,cue:'Tap Allow · Black +1.'}),
+ L(0,'Your turn: Send next','There is no incoming request anymore. You are in the Send phase. Choose a gold cache to request, and your turn ends.',basic(),['send',3],'You sent a request for d5. Now Black must respond. You do not get the point until Black responds.',{board:true,score:true,target:3,order:'request',phases:true,cue:'Tap d5.'}),
  L(0,'Black can steal your request','Instead of allowing, Black may guess which cache you requested. A correct Intercept gives that cache to Black.',request(basic(),0,3),['demoIntercept'],'Black intercepted d5 and scored. An Intercept ends Black’s turn immediately, so Black cannot send a request afterward. Your next turn starts in Send.',{board:true,score:true,target:3,order:'request',phases:true,cue:'Watch Black intercept your request.'}),
  L(0,'When do you get to send?','If an incoming transmission is waiting for you, you must respond before choosing your own cache. Which response lets you send a new request on the same turn?',request(one(),1,8),['choice','allow'],'Allow resolves the incoming cache and moves you to Send. An Intercept, successful or not, ends your turn. A Probe gives a clue but leaves you in Respond.',{phases:true,phaseQuiz:true,choices:[['allow','Allow'],['intercept','Intercept'],['probe','Probe']],cue:'Choose the response that leads to Send.'}),
 
@@ -2881,7 +2908,7 @@ function wireCourseLessons(){
  L(2,'Steal Black’s cache','You know Black wants d4. Intercept lets you guess the target and claim it instead of Black.',clues(),['intercept',8],'Correct! White stole d4. Intercept spends one tool and ends your turn. Black starts their next turn in Send.',{board:true,score:true,row:4,file:'d',target:8,code:[3,4],key:'enemy',focus:[4,3],phases:true,cue:'Tap Intercept, then d4.'}),
  L(2,'Your first independent interception','Black has sent a different code. Read the two symbols using the Enemy key, then intercept the cache yourself.',request(claim(claim(fresh(),1,5),1,3),1,0),['intercept',0],'Correct! △ △ means a5. You decoded the address and intercepted it without highlighted coordinates.',{board:true,score:true,code:[1,1],key:'enemy',unguided:true,cue:'Tap Intercept, then the decoded cache.'}),
 
- L(3,'Reveal an unknown symbol','Black sent ★ ◇. You know ◇, but not ★. A Probe reveals one symbol in the Enemy key without ending your turn.',partial(),['probe',4],'★ means d / 2. The incoming code now shows the known file and rank clues. You stay in Respond: Allow or Intercept next.',{code:[3,4],symbol:0,key:'enemy',focus:4,phases:true,cue:'Tap Probe, then ★.'}),
+ L(3,'Reveal an unknown symbol','Black sent ★ ◇. You know ◇, but not ★. A Probe reveals one symbol in the Enemy key without ending your turn.',partial(),['probe',4],'★ means d / 2 (column d, row 2). A Probe does not resolve the request or end your turn. You stay in Respond and can Allow or Intercept.',{code:[3,4],symbol:0,key:'enemy',focus:4,phases:true,cue:'Tap Probe, then ★.'}),
  L(3,'Use the clue immediately','Now both symbols are known. ★ gives column d and ◇ gives row 4.',revealed(),['intercept',8],'White steals d4. A Probe helped you make a confident interception.',{board:true,score:true,row:4,file:'d',target:8,code:[3,4],key:'enemy',focus:[3,4],cue:'Tap Intercept, then d4.'}),
  L(3,'What if your guess is wrong?','In this demonstration, deliberately guess a5 without knowing Black’s key.',request(fresh(),1,8),['intercept',0],'Black’s target was d4. Black scores, your Intercept is spent, and your turn ends. Black starts their turn in Send.',{board:true,score:true,target:0,code:[3,4],key:'enemy',phases:true,cue:'Tap Intercept, then a5.'}),
  L(3,'Change your secret key','Black learns your key as your old requests resolve. Rekey is available in Send. It arms a new private key, which changes when you send. Black will not be told.',exposed(),['rekey',8],'Your key changed and a request was sent. Black is not notified. Their old info remains until they reset it.',{board:true,key:'own',target:8,rekeyDemo:true,phases:true,cue:'Tap Rekey, then d4.'}),
@@ -2978,12 +3005,9 @@ function wcPacket(l,st,c){
   return '';
  }
  let code=c.done&&st.pending?.p===0?st.pending.code:l.code;if(!code)return '';
- let own=(l.key==='own'||st.pending?.p===0),type=own?'Your outgoing code':'Black’s incoming code';
- // Introduce the match's in-line clue display after the player learns how to decode manually.
- const word=(id,i)=>{if(l.chapter<3)return i===0?'FILE · LETTER':'RANK · NUMBER';const n=own?st.keys[0][id]:st.intel[0]?.[id];return (i===0?'FILE · ':'RANK · ')+(n===undefined?'?':i===0?String.fromCharCode(96+n):6-n)};
-
+ let type=(l.key==='own'||st.pending?.p===0)?'Your outgoing code':'Black’s incoming code';
  if(c.done&&l.action[0]==='intercept')type='Resolved code';
- return `<div class="wc-packet"><div class="wc-label">${type}</div><div class="wc-code">${displayCipher(code).map((id,i)=>`<div class="wc-code-part ${l.symbol===i?'wc-code-lit':''}"><b>${GL[id]}</b><span aria-hidden="true">→</span><small>${word(id,i)}</small></div>`).join('')}</div></div>`
+ return `<div class="wc-packet"><div class="wc-label">${type}</div><div class="wc-code">${displayCipher(code).map((id,i)=>`<div class="wc-code-part ${l.symbol===i?'wc-code-lit':''}"><b>${GL[id]}</b><span aria-hidden="true">→</span><small>${i===0?'FILE · LETTER':'RANK · NUMBER'}</small></div>`).join('')}</div></div>`
 }
 function wcHistory(l,st,c){
  if(l.history&&!c.done)return '';
@@ -3051,18 +3075,15 @@ function wireTurnMarkup(w){
  else if(w.phase==='sync')title='UPDATING MATCH';
  else if(!w.active)title=C[s.turn].toUpperCase()+'’S TURN';
  else title=cfg.mode==='local'?C[w.v].toUpperCase()+'’S TURN':'YOUR TURN · '+C[w.v].toUpperCase();
- const phase=w.active?(w.phase==='send'?'SEND':'RESPOND'):w.phase==='watch'?(wireSequence?.event?.kind==='send'?'SEND':'RESPOND'):'';
- const recap=!w.review&&!wireIsPresenting()&&!waiting?wireRecap(w.v):'';
- return `<div class="wire-turn ${kind}" role="status"><div class="wire-turn-main"><div class="wire-turn-base"><div class="wire-turn-icon">${teamMark(s.turn)}</div><div class="wire-turn-copy"><strong>${title}</strong></div>${phase?`<b class="wire-phase ${w.active?'current':''}">${phase}</b>`:''}</div><div class="wire-notice" aria-live="polite" ${recap?'':'hidden'}>${recap?esc(recap):''}</div></div>${wireIsPresenting()||localHandoffPending&&cfg.mode==='local'?btn('Skip','wireSkip','','wire-skip'):''}</div>`
+ return `<div class="wire-turn ${kind}" role="status"><div class="wire-turn-base"><div class="wire-turn-icon">${teamMark(s.turn)}</div><div class="wire-turn-copy"><strong>${title}</strong></div></div><div class="wire-notice" aria-live="polite" hidden></div>${wireIsPresenting()||localHandoffPending&&cfg.mode==='local'?btn('Skip','wireSkip','','wire-skip'):''}</div>`
 }
 function wirePacketMarkup(w){
  // During the resolution beat, show the now-public code and address before the next packet arrives.
  const resolved=w.phase==='watch'?wireSequence?.event?.resolved:null;
  const p=resolved||s.pending;if(!p)return '';
  const ids=displayCipher(p.code),caption=resolved?'RESOLVED TRANSMISSION':w.incoming?'INCOMING TRANSMISSION':'OUTGOING TRANSMISSION';
- const clue=(id,i)=>{let n=resolved||w.own?(Number.isInteger(p.i)?(i===0?cc(p.i,5)+1:rr(p.i,5)+1):undefined):w.map[id];return n===undefined||n===null?'?':i===0?String.fromCharCode(96+n):String(6-n)};
  const sender=resolved?'Cache '+coord(p.i,5):w.incoming?'From '+C[p.p]:Number.isInteger(p.i)?'Sent: '+coord(p.i,5):'Sent';
- return `<div class="wire-signal ${resolved?'resolved':w.incoming?'incoming':'outgoing'}" data-sender="${p.p}"><div class="wire-signal-head"><div><span class="wire-signal-label">${caption}</span><strong>${sender}</strong></div></div><div class="wire-signal-code">${ids.map((id,i)=>`<div class="wire-glyph ${i===0?'file':'rank'}"><strong>${GL[id]}</strong><small>${i===0?'File':'Rank'} <b class="wire-decoded">${clue(id,i)}</b></small></div>`).join('')}</div></div>`;
+ return `<div class="wire-signal ${resolved?'resolved':w.incoming?'incoming':'outgoing'}" data-sender="${p.p}"><div class="wire-signal-head"><div><span class="wire-signal-label">${caption}</span><strong>${sender}</strong></div></div><div class="wire-signal-code">${ids.map((id,i)=>`<div class="wire-glyph ${i===0?'file':'rank'}"><strong>${GL[id]}</strong><small>${i===0?'File':'Rank'}</small></div>`).join('')}</div></div>`;
 }
 function wireKeyMarkup(w){
  const panel=(p,values)=>{
@@ -3127,54 +3148,30 @@ function wireFrameEvents(before,frame,viewer){
  if(a.k==='resign')add('resign',who+' resigned');
  return out
 }
-// Compact, persistent outcome. The turn heading never disappears during feedback.
-function wireShortEvent(event,viewer){
- const who=event.actor===viewer?'You':Number.isInteger(event.actor)?C[event.actor]:'';
- const address=Number.isInteger(event.i)?coord(event.i,5):'';
- const won=Number.isInteger(event.owner)?C[event.owner]+' took '+address:'';
- switch(event.kind){
-  case 'intercept':return who?who+' intercepted '+address:event.headline;
-  case 'miss':return who?who+' missed · '+won:event.headline+' · '+event.detail;
-  case 'allow':return who?who+' allowed · '+won:event.headline+' · '+event.detail;
-  case 'probe':return event.actor===viewer?'You probed '+(event.probeSymbol||'')+(event.detail?' · '+event.detail:''):who+' used a Probe';
-  case 'rekey':return who+' rekeyed';
-  case 'send':return who+' sent a transmission';
-  case 'turn':return '';
-  default:return event.headline||'';
- }
-}
-function wireRecap(viewer){
- if(replayFrames.length<2)return '';
- const end=replayFrames.length-1,actor=replayFrames[end].actor;
- let start=end;while(start>1&&replayFrames[start-1].actor===actor)start--;
- const events=[];for(let i=start;i<=end;i++)events.push(...wireFrameEvents(replayFrames[i-1].state,replayFrames[i],viewer));
- const meaningful=events.filter(e=>e.kind!=='turn'&&e.kind!=='send');
- if(!meaningful.length)return '';
- const last=meaningful.at(-1),claim=meaningful.findLast(e=>Number.isInteger(e.i));
- if(last.kind==='rekey'&&claim)return wireShortEvent(last,viewer)+' · '+C[claim.owner]+' took '+coord(claim.i,5);
- if(claim&&meaningful.some(e=>e.kind==='probe')){
-  const who=claim.actor===viewer?'You':C[claim.actor];
-  return who+' probed, then '+(claim.kind==='allow'?'allowed':claim.kind==='intercept'?'intercepted':'missed')+' · '+C[claim.owner]+' took '+coord(claim.i,5);
- }
- return wireShortEvent(last,viewer);
-}
 function wireOpponentStart(frames,v){
  let i=frames.length-1;while(i>0&&frames[i].actor===1-v)i--;return i+1
 }
 let wireVisualSeen=null,wireSequence=null,wireGoldCell=null,wireSpecialEl=null,wireLocalHandoffTimer=null;
 function wireIsSpecial(event){return !!event&&['intercept','miss','probe','rekey'].includes(event.kind)}
-const WIRE_CLAIM_MS=1100;
-function wireCinematicMs(event){return wireIsSpecial(event)?780:0}
-function wireEventMs(event){return event.kind==='turn'?250:event.kind==='send'?550:Number.isInteger(event.i)?WIRE_CLAIM_MS:wireIsSpecial(event)?wireCinematicMs(event):650}
+function wireCinematicMs(event){return !wireIsSpecial(event)?0:['intercept','miss'].includes(event.kind)?2100:2400}
+function wireEventMs(event){return event.kind==='turn'?1350:event.kind==='send'?2000:Number.isInteger(event.i)?2500+wireCinematicMs(event):wireIsSpecial(event)?wireCinematicMs(event):1700}
 function wireSpecialMarkup(event,viewer){
  if(!wireIsSpecial(event))return '';
- const own=event.actor===viewer,who=own?'You':Number.isInteger(event.actor)?C[event.actor]:'';
- let label,detail='',icon;
- if(event.kind==='intercept'){label=who+' intercepted!';detail=C[event.owner]+' took '+coord(event.i,5);icon='✓'}
- else if(event.kind==='miss'){label=who+' missed the intercept';detail=C[event.owner]+' took '+coord(event.i,5);icon='×'}
- else if(event.kind==='probe'){label=who+' used a Probe';detail=own?(event.probeSymbol||'')+(event.detail?' = '+event.detail:''):'';icon='◎'}
- else{label=own?'You rekeyed':who+' rekeyed';icon='↻'}
- return `<div class="ws-card"><div class="ws-emblem">${icon}</div><div class="ws-copy"><strong>${esc(label)}</strong>${detail?`<span class="ws-detail">${esc(detail)}</span>`:''}</div></div>`
+ const own=event.actor===viewer,actor=own?'YOUR':Number.isInteger(event.actor)?C[event.actor].toUpperCase()+'’S':'';
+ let title,caption='',graphic;
+ if(event.kind==='intercept'||event.kind==='miss'){
+    title=event.kind==='intercept'?'INTERCEPTED':'INTERCEPT MISSED';caption=actor+' INTERCEPT';
+    graphic='<div class="ws-emblem ws-intercept"><i class="ws-orbit"></i><i class="ws-orbit inner"></i><i class="ws-crosshair"></i><i class="ws-crosshair vertical"></i><span class="ws-emblem-core">'+(event.kind==='intercept'?'✓':'×')+'</span><i class="ws-lock left"></i><i class="ws-lock right"></i></div>';
+ }else if(event.kind==='probe'){
+    title='PROBE';caption=own?'YOU USED A':C[event.actor].toUpperCase()+' USED A';
+    // Only the probing player sees the queried symbol and its returned value.
+    graphic='<div class="ws-emblem ws-probe"><i class="ws-orbit"></i><i class="ws-orbit inner"></i><i class="ws-radar"></i><span class="ws-emblem-core">'+(own&&event.probeSymbol?esc(event.probeSymbol):'?')+'</span><i class="ws-sweep"></i></div>';
+ }else{
+    title='REKEYED';caption=own?'YOUR PRIVATE KEY':actor+' KEY';
+    graphic='<div class="ws-emblem ws-rekey"><i class="ws-orbit"></i><i class="ws-orbit inner"></i><div class="ws-cipher-ring">'+GL.map((g,i)=>'<b style="--glyph-index:'+i+'">'+esc(g)+'</b>').join('')+'</div><span class="ws-emblem-core">↻</span></div>';
+ }
+ const detail=event.kind==='probe'&&!own?'':event.kind==='rekey'?(own?'New key active':'Key changed'):event.detail;
+ return `<div class="ws-scrim"></div><div class="ws-flare"></div><div class="ws-frame"></div><div class="ws-card">${graphic}<div class="ws-copy"><span class="ws-actor">${esc(caption)}</span><strong>${title}</strong>${detail?`<span class="ws-detail">${esc(detail)}</span>`:''}</div></div>`
 }
 function wireClearSpecial(){
  if(wireSpecialEl){wireSpecialEl.hidden=true;wireSpecialEl.innerHTML='';wireSpecialEl.className='wire-special';wireSpecialEl=null}
@@ -3188,7 +3185,7 @@ function wireShowSpecial(event,viewer,animate=true){
 }
 function wireAiDelay(){
  const event=wireSequence?.event;
- return event&&(wireIsSpecial(event)||Number.isInteger(event.i))?wireEventMs(event)+70:450
+ return wireIsSpecial(event)?Math.max(1250,event.ms||wireEventMs(event))+100:Number.isInteger(event?.i)?2500:1250
 }
 function wireFinishLocalHandoff(){
  if(G!=='wiretap'||cfg.mode!=='local'||!localHandoffPending)return false;
@@ -3203,7 +3200,7 @@ function wireClearGold(){
 function wireCancelSequence(){
  if(wireSequence){if(wireSequence.staged&&cfg.mode!=='online')lastTick=performance.now();clearTimeout(wireSequence.timer);wireSequence=null}
  wireClearGold();wireClearSpecial();
- const el=root.querySelector?.('.wire-notice');if(el){const recap=G==='wiretap'&&screen==='game'&&s&&replayIndex===null&&!waiting&&!historyOpen&&!rulesOpen?wireRecap(wireViewer()):'';el.className='wire-notice';el.hidden=!recap;el.innerHTML=esc(recap)}
+ const el=root.querySelector?.('.wire-notice');if(el){el.hidden=true;el.innerHTML=''}
  const result=root.querySelector?.('.result-overlay');if(result?.style)result.style.visibility='';
 }
 function wireSkipSequence(){wireCancelSequence();if(!wireFinishLocalHandoff())render()}
@@ -3212,30 +3209,29 @@ function wireAnimateElement(sel,frames,options){
 }
 function wirePresent(event,animate=true){
  const el=root.querySelector?.('.wire-notice');if(!el)return;
- const viewer=wireSequence?.viewer??wireViewer(),summary=event.kind==='turn'?wireRecap(viewer):wireShortEvent(event,viewer);
- el.hidden=!summary;el.className='wire-notice event-'+event.kind;el.innerHTML=esc(summary);
+ el.hidden=false;el.className='wire-notice event-'+event.kind;el.innerHTML=`<strong>${esc(event.headline)}</strong>${event.detail?`<span>${esc(event.detail)}</span>`:''}`;
  const result=root.querySelector?.('.result-overlay');if(result?.style)result.style.visibility='hidden';
  wireClearGold();if(wireIsSpecial(event))wireShowSpecial(event,wireSequence?.viewer??wireViewer(),animate);else wireClearSpecial();
  if(Number.isInteger(event.i)){
    wireGoldCell=root.querySelector?.('[data-a="cache"][data-v="'+event.i+'"]');
-   if(wireGoldCell){wireGoldCell.classList?.add('wire-gold-claim');wireGoldCell.style?.setProperty?.('--claim-duration',WIRE_CLAIM_MS+'ms');wireGoldCell.style?.setProperty?.('--claim-delay','0ms')}
+   if(wireGoldCell){wireGoldCell.classList?.add('wire-gold-claim');wireGoldCell.style?.setProperty?.('--claim-duration','2500ms');wireGoldCell.style?.setProperty?.('--claim-delay',wireCinematicMs(event)+'ms')}
  }
  if(!animate||reduceMotion())return;
- // The outcome stays readable; only its entry animates.
- wireAnimateElement('.wire-notice',[{opacity:.65},{opacity:1}],{duration:140,easing:'ease-out'});
+ // Quick entry, long readable hold, then a gentle transition to the next beat.
+ wireAnimateElement('.wire-notice',[{opacity:0,transform:'translateY(-3px)'},{opacity:1,transform:'translateY(0)',offset:.10},{opacity:1,transform:'translateY(0)',offset:.94},{opacity:0,transform:'translateY(2px)'}],{duration:event.ms,easing:'linear',fill:'forwards'});
  if(Number.isInteger(event.i)){
-   wireAnimateElement('[data-a="cache"][data-v="'+event.i+'"]',[{filter:'brightness(1.05)'},{filter:'brightness(1.7)',offset:.14},{filter:'brightness(1.12)',offset:.34},{filter:'brightness(1.45)',offset:.57},{filter:'brightness(1.05)',offset:.82},{filter:'brightness(1)'}],{duration:WIRE_CLAIM_MS,delay:0,easing:'ease-in-out'});
-   wireAnimateElement('#clockbox'+event.owner,[{filter:'brightness(1)'},{filter:'brightness(1.48)',offset:.2},{filter:'brightness(1.15)',offset:.75},{filter:'brightness(1)'}],{duration:WIRE_CLAIM_MS,delay:0,easing:'ease-out'});
+   wireAnimateElement('[data-a="cache"][data-v="'+event.i+'"]',[{filter:'brightness(1.05)'},{filter:'brightness(1.7)',offset:.14},{filter:'brightness(1.12)',offset:.34},{filter:'brightness(1.45)',offset:.57},{filter:'brightness(1.05)',offset:.82},{filter:'brightness(1)'}],{duration:2500,delay:wireCinematicMs(event),easing:'ease-in-out'});
+   wireAnimateElement('#clockbox'+event.owner,[{filter:'brightness(1)'},{filter:'brightness(1.48)',offset:.2},{filter:'brightness(1.15)',offset:.75},{filter:'brightness(1)'}],{duration:2500,delay:wireCinematicMs(event),easing:'ease-out'});
  }
  if(event.kind==='send')wireAnimateElement('.wire-signal',[{opacity:.45,filter:'brightness(1.5)',transform:'translateY(-5px)'},{opacity:1,filter:'brightness(1)',transform:'translateY(0)',offset:.35},{opacity:1}],{duration:event.ms,easing:'ease-out'});
- if(event.kind==='probe'&&event.actor===viewer)wireAnimateElement('.wire-key.enemy',[{filter:'brightness(1.5)'},{filter:'brightness(1.05)',offset:.75},{filter:'brightness(1)'}],{duration:event.ms,easing:'ease-out'});
+ if(event.kind==='probe')wireAnimateElement('.wire-key.enemy',[{filter:'brightness(1.5)'},{filter:'brightness(1.05)',offset:.75},{filter:'brightness(1)'}],{duration:event.ms,easing:'ease-out'});
  if(event.kind==='turn')wireAnimateElement('.wire-turn',[{filter:'brightness(1.35)'},{filter:'brightness(1)'}],{duration:event.ms,easing:'ease-out'});
 }
 function wirePlayEvents(events){
  wireCancelSequence();if(!events.length||!root.querySelector?.('.wire-notice'))return;
  const staged=events.some(e=>e.stage),seq={events,at:0,timer:null,event:null,staged,viewer:wireViewer(),idx:replayFrames.length-1,shown:false};wireSequence=seq;
  const next=()=>{if(wireSequence!==seq||screen!=='game'||G!=='wiretap'||waiting||rulesOpen||historyOpen||replayIndex!==null){if(wireSequence===seq)wireCancelSequence();return}
-   if(seq.at===events.length){wireCancelSequence();render();return}
+   if(seq.at===events.length){wireCancelSequence();if(staged)render();return}
    const event=events[seq.at++];event.ms=wireEventMs(event);event.started=performance.now();
    seq.event=event;seq.shown=false;
    if(staged){render()}else{wirePresent(event);seq.shown=true}
@@ -3264,7 +3260,7 @@ function wireVisual(){
  else if(wireSequence?.event)wirePresent(wireSequence.event,false);
 }
 
-const COLLECTION_VERSION='v0.33', COLLECTION_TITLE='Contests of Wits';
+const COLLECTION_VERSION='v0.32', COLLECTION_TITLE='Contests of Wits';
 let G='tether', title=NAMES[G]; const root=document.querySelector('#app'), $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), btn=(label,action,d='',cls='',disabled=false)=>`<button type="button" class="${cls}" data-a="${action}" data-v="${esc(d)}" ${['mode','level','time','preset','side','interceptMode','probeMode','rekeyMode','sound'].includes(action)?'aria-pressed="'+(cls.split(' ').includes('sel')||action==='sound'&&cls.includes('on'))+'"':''} ${disabled?'disabled':''}>${label}</button>`, header=()=>pageHeader(title+' · '+COLLECTION_VERSION);
 let humanSide=0,reviewViewer=null,localMotionViewer=null,localHandoffPending=false;
 let cfg={mode:'ai',level:'medium',time:'2+2',mins:2,inc:2},configs=[defaultCfg(G),defaultCfg(G)],keys=[null,null],s=null,screen='hub',setupP=0,setupPreset=0,customText='',setupKey='',error='',sel=null,actionMode='',rekey=false,probeSelect=false,waiting=false,flip=false,clock=[120000,120000],lastTick=0,aiTimer=null,tut=null,tstep=0,done=false,note='',token=0,lastMove=null,rulesOpen=false,lastRenderScreen='',screenEnter=false,soundEnabled=true,audioCtx=null,menuRulesOpen=false,historyOpen=false,historyPage=0,resultDismissed=false,viewportHeight=0,fitQueued=false;
@@ -3803,7 +3799,7 @@ function perform(a){
  if(G==='wiretap'&&cfg.mode==='local'&&(a.k==='intercept'||a.k==='send'&&a.rekey)){
   localHandoffPending=true;localMotionViewer=p;historyOpen=false;let id=token;
   render();moveFeedback(before,a);
-  if(root.querySelector?.('.wire-special'))wireLocalHandoffTimer=setTimeout(()=>{if(id===token&&screen==='game'&&localHandoffPending)wireFinishLocalHandoff()},a.k==='intercept'?WIRE_CLAIM_MS:wireCinematicMs({kind:'rekey'}));
+  if(root.querySelector?.('.wire-special'))wireLocalHandoffTimer=setTimeout(()=>{if(id===token&&screen==='game'&&localHandoffPending)wireFinishLocalHandoff()},a.k==='intercept'?4600:2400);
   else wireFinishLocalHandoff();
   return
  }
