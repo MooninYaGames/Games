@@ -1839,7 +1839,7 @@ button:focus-visible{outline:2px solid #f7e2bc;outline-offset:3px}
 .wc-visual{position:relative}
 .wc-has-board>.wire-special{grid-column:auto;grid-row:auto}
 .wire-special{
- --ws-accent:#f8dc99;--ws-rgb:248,220,153;--ws-ms:2400ms;
+ --ws-accent:#f8dc99;--ws-rgb:248,220,153;--ws-ms:1440ms;
  position:absolute;inset:0;z-index:12;display:grid;place-items:center;
  container-type:size;isolation:isolate;overflow:hidden;border-radius:8px;
  pointer-events:none;color:var(--ws-accent);
@@ -1849,7 +1849,7 @@ button:focus-visible{outline:2px solid #f7e2bc;outline-offset:3px}
 .wire-special.ws-probe{--ws-accent:#d7c1fa;--ws-rgb:215,193,250}
 .wire-special.ws-rekey{--ws-accent:#bde3cb;--ws-rgb:189,227,203}
 .ws-scrim{position:absolute;inset:0;z-index:-3;background:radial-gradient(ellipse at center,rgba(var(--ws-rgb),.12),transparent 69%),linear-gradient(150deg,#20172df8,#100e19fa 85%);border:1px solid rgba(var(--ws-rgb),.72);border-radius:inherit}
-.ws-flare{position:absolute;inset:-35%;z-index:-2;background:linear-gradient(115deg,transparent 42%,rgba(var(--ws-rgb),.22) 50%,transparent 58%);animation:ws-light 1300ms cubic-bezier(.22,.66,.24,1) both}
+.ws-flare{position:absolute;inset:-35%;z-index:-2;background:linear-gradient(115deg,transparent 42%,rgba(var(--ws-rgb),.22) 50%,transparent 58%);animation:ws-light 780ms cubic-bezier(.22,.66,.24,1) both}
 .ws-frame{position:absolute;inset:5%;z-index:-1;border:1px solid rgba(var(--ws-rgb),.20);background:
  linear-gradient(var(--ws-accent),var(--ws-accent)) top left/23px 2px no-repeat,
  linear-gradient(var(--ws-accent),var(--ws-accent)) top left/2px 23px no-repeat,
@@ -1859,7 +1859,7 @@ button:focus-visible{outline:2px solid #f7e2bc;outline-offset:3px}
  linear-gradient(var(--ws-accent),var(--ws-accent)) bottom left/2px 23px no-repeat,
  linear-gradient(var(--ws-accent),var(--ws-accent)) bottom right/23px 2px no-repeat,
  linear-gradient(var(--ws-accent),var(--ws-accent)) bottom right/2px 23px no-repeat;
- animation:ws-frame-in 600ms cubic-bezier(.12,.85,.25,1) both;
+ animation:ws-frame-in 360ms cubic-bezier(.12,.85,.25,1) both;
 }
 .ws-card{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(4px,3cqh,14px);width:94%;max-height:100%;text-align:center;padding:6px}
 .ws-emblem{
@@ -1867,23 +1867,23 @@ button:focus-visible{outline:2px solid #f7e2bc;outline-offset:3px}
  border:1px solid rgba(var(--ws-rgb),.6);border-radius:50%;
  background:radial-gradient(circle,rgba(var(--ws-rgb),.17),rgba(var(--ws-rgb),.035) 58%,transparent 59%);
  box-shadow:0 0 25px rgba(var(--ws-rgb),.20),inset 0 0 12px rgba(var(--ws-rgb),.13);
- animation:ws-emblem-in 750ms cubic-bezier(.16,1,.30,1) both;
+ animation:ws-emblem-in 450ms cubic-bezier(.16,1,.30,1) both;
 }
-.ws-orbit{position:absolute;inset:8%;border-radius:50%;border:1px dashed rgba(var(--ws-rgb),.66);animation:ws-orbit 2100ms linear both}
+.ws-orbit{position:absolute;inset:8%;border-radius:50%;border:1px dashed rgba(var(--ws-rgb),.66);animation:ws-orbit 1260ms linear both}
 .ws-orbit.inner{inset:22%;border-style:solid;opacity:.5;animation-direction:reverse}
 .ws-emblem-core{position:relative;display:grid;place-items:center;width:58%;height:58%;border-radius:50%;border:1px solid rgba(var(--ws-rgb),.70);background:#1c1827;font:700 clamp(18px,15cqh,54px)/1 var(--body);color:var(--ws-accent);box-shadow:0 0 17px rgba(var(--ws-rgb),.32)}
-.ws-copy{min-width:0;display:flex;flex-direction:column;align-items:center;gap:clamp(3px,1.7cqh,7px);animation:ws-copy-in 700ms cubic-bezier(.16,1,.30,1) both}
+.ws-copy{min-width:0;display:flex;flex-direction:column;align-items:center;gap:clamp(3px,1.7cqh,7px);animation:ws-copy-in 420ms cubic-bezier(.16,1,.30,1) both}
 .ws-actor{font:700 clamp(9px,3.4cqh,13px)/1.1 var(--body);letter-spacing:.17em;color:var(--ws-accent)}
 .ws-copy strong{font:700 clamp(19px,min(8cqw,15cqh),42px)/1.07 var(--heading);letter-spacing:.025em;color:#fff8e9;text-shadow:0 3px 18px rgba(var(--ws-rgb),.28);max-width:100%;white-space:nowrap}
 .ws-detail{font:700 clamp(10px,min(4.5cqw,5.7cqh),18px)/1.15 var(--body);color:var(--ws-accent)}
 .ws-crosshair{position:absolute;left:-12%;right:-12%;top:50%;height:1px;background:linear-gradient(90deg,transparent,var(--ws-accent) 27%,transparent 42%,transparent 58%,var(--ws-accent) 73%,transparent)}
 .ws-crosshair.vertical{transform:rotate(90deg)}
-.ws-lock{position:absolute;width:22%;height:72%;top:14%;border-block:2px solid var(--ws-accent);animation:ws-lock 650ms cubic-bezier(.14,.9,.25,1) both}
+.ws-lock{position:absolute;width:22%;height:72%;top:14%;border-block:2px solid var(--ws-accent);animation:ws-lock 390ms cubic-bezier(.14,.9,.25,1) both}
 .ws-lock.left{left:-12%;border-left:2px solid var(--ws-accent);--lock-x:-25px}
 .ws-lock.right{right:-12%;border-right:2px solid var(--ws-accent);--lock-x:25px}
-.ws-radar{position:absolute;inset:4%;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg,transparent 255deg,rgba(var(--ws-rgb),.48) 359deg,transparent);animation:ws-scan 1700ms linear both}
-.ws-sweep{position:absolute;inset:0;border-radius:50%;border-top:2px solid var(--ws-accent);animation:ws-scan 1700ms linear both}
-.ws-cipher-ring{position:absolute;inset:3%;display:grid;place-items:center;border-radius:50%;animation:ws-rekey-spin 1400ms cubic-bezier(.19,.73,.16,1) both}
+.ws-radar{position:absolute;inset:4%;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg,transparent 255deg,rgba(var(--ws-rgb),.48) 359deg,transparent);animation:ws-scan 1020ms linear both}
+.ws-sweep{position:absolute;inset:0;border-radius:50%;border-top:2px solid var(--ws-accent);animation:ws-scan 1020ms linear both}
+.ws-cipher-ring{position:absolute;inset:3%;display:grid;place-items:center;border-radius:50%;animation:ws-rekey-spin 840ms cubic-bezier(.19,.73,.16,1) both}
 .ws-cipher-ring b{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;justify-content:center;align-items:flex-start;padding-top:1%;transform:rotate(calc(var(--glyph-index)*72deg));font:700 clamp(9px,4cqh,15px)/1 var(--body)}
 .ws-rekey .ws-emblem-core{width:47%;height:47%;font-size:clamp(18px,10cqh,39px)}
 .wire-board-area .cell.wire-gold-claim::after{animation-delay:var(--claim-delay,0ms)}
@@ -1899,6 +1899,46 @@ button:focus-visible{outline:2px solid #f7e2bc;outline-offset:3px}
 @keyframes ws-reduced{0%,88%{opacity:1}100%{opacity:0}}
 @container (max-height:170px){.ws-card{flex-direction:row;gap:10px}.ws-emblem{width:clamp(35px,33cqh,62px)}.ws-copy strong{font-size:clamp(16px,min(7cqw,17cqh),28px)}.ws-copy{gap:3px}.ws-actor{font-size:9px}.ws-detail{font-size:clamp(10px,4cqw,13px)}}
 @media(prefers-reduced-motion:reduce){.wire-special{animation:ws-reduced var(--ws-ms) linear both;animation-delay:calc(-1 * var(--ws-elapsed,0ms))}.wire-special *{animation:none!important}.wire-board-area .cell.wire-gold-claim::after{animation:none}}
+
+
+/* v0.32.1 — reserve the largest existing control layout, without adding any
+   visible panels or labels. The board occupies the same grid track in every
+   phase (including resolution playback), with the original responsive fitter. */
+.app[data-game=wiretap][data-screen=game] .wire-command{
+ --wire-console-gap:5px;
+ grid-template-columns:minmax(0,1fr);
+ grid-template-rows:auto minmax(112px,1fr);
+ grid-template-areas:"console" "board";
+ gap:var(--wire-console-gap);
+}
+.wire-console{grid-area:console;display:grid;grid-template-areas:"stack";min-width:0;align-self:start}
+.wire-console-live,.wire-console-reserve{grid-area:stack;display:flex;flex-direction:column;gap:var(--wire-console-gap);min-width:0;align-self:start}
+/* The live stack cannot resize the reserved track when a control disappears. */
+.wire-console-live{contain:size;align-self:stretch;min-height:0}
+.wire-console-live>*{min-width:0;flex-shrink:0}
+.wire-console-live:has(.error){overflow-y:auto}
+.wire-console-reserve,.wire-turn-reserve{visibility:hidden;pointer-events:none;user-select:none}
+.wire-console-reserve>*{min-width:0}
+.app[data-game=wiretap][data-screen=game] .wire-turn{display:grid;grid-template-areas:"turn";grid-template-columns:minmax(0,1fr)}
+.wire-turn-live,.wire-turn-reserve{grid-area:turn;display:flex;align-items:center;gap:7px;min-width:0}
+.wire-turn-live{contain:size;align-self:stretch;min-height:0}
+.wire-reserve-notice{display:flex;flex-direction:column;flex:1 1 0;gap:2px;min-width:0}
+.wire-reserve-notice strong{font-size:clamp(15px,4.1vw,21px);line-height:1.12;font-weight:700;letter-spacing:0}
+.wire-reserve-notice span{font-size:clamp(11px,3.1vw,15px);line-height:1.1;font-weight:600;letter-spacing:0}
+@media (min-width:760px),(orientation:landscape) and (min-width:600px){
+ .app[data-game=wiretap][data-screen=game] .wire-command{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:minmax(112px,1fr);grid-template-areas:"console board"}
+}
+@media(max-height:665px){
+ .app[data-game=wiretap][data-screen=game] .wire-command{--wire-console-gap:3px}
+ .wire-reserve-notice strong{font-size:clamp(13px,3.7vw,17px)}
+ .wire-reserve-notice span{font-size:10px}
+}
+@media(orientation:landscape) and (max-height:460px) and (min-width:600px){
+ .app[data-game=wiretap][data-screen=game] .wire-command{grid-template-columns:minmax(0,1fr) minmax(0,.95fr)}
+}
+@media(orientation:portrait){
+ .app[data-game=wiretap][data-screen=game] .stage-side .footer button{white-space:nowrap;min-width:0}
+}
 </style></head><body><main id="app" class="app" data-screen="hub"></main><template id="font-licenses"><pre>Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -3075,7 +3115,7 @@ function wireTurnMarkup(w){
  else if(w.phase==='sync')title='UPDATING MATCH';
  else if(!w.active)title=C[s.turn].toUpperCase()+'’S TURN';
  else title=cfg.mode==='local'?C[w.v].toUpperCase()+'’S TURN':'YOUR TURN · '+C[w.v].toUpperCase();
- return `<div class="wire-turn ${kind}" role="status"><div class="wire-turn-base"><div class="wire-turn-icon">${teamMark(s.turn)}</div><div class="wire-turn-copy"><strong>${title}</strong></div></div><div class="wire-notice" aria-live="polite" hidden></div>${wireIsPresenting()||localHandoffPending&&cfg.mode==='local'?btn('Skip','wireSkip','','wire-skip'):''}</div>`
+ return `<div class="wire-turn ${kind}" role="status"><div class="wire-turn-live"><div class="wire-turn-base"><div class="wire-turn-icon">${teamMark(s.turn)}</div><div class="wire-turn-copy"><strong>${title}</strong></div></div><div class="wire-notice" aria-live="polite" hidden></div>${wireIsPresenting()||localHandoffPending&&cfg.mode==='local'?btn('Skip','wireSkip','','wire-skip'):''}</div><div class="wire-turn-reserve" aria-hidden="true" inert><div class="wire-reserve-notice"><strong>Example interception completed</strong><span>Player claimed a cache · +1</span></div><button type="button" class="wire-skip" disabled>Skip</button></div></div>`
 }
 function wirePacketMarkup(w){
  // During the resolution beat, show the now-public code and address before the next packet arrives.
@@ -3109,13 +3149,20 @@ function wireActions(w){
  const err=cfg.mode==='online'&&onlineError?onlineError:'';
  return actions||err?`<div class="wire-action-area ${w.active?'active':''}">${actions}${err?`<div class="error">${esc(err)}</div>`:''}</div>`:'';
 }
+// An inert sizing reference reserves the tallest ordinary control stack.
+// Its contents are generic, not game data, and it never receives interaction.
+function wireConsoleReserve(){
+ const glyph=(i)=>`<div class="wire-glyph"><strong>○</strong><small>${i?'Rank':'File'}</small></div>`;
+ const key=()=>`<section class="wire-key"><div class="wire-key-head"><b>Key</b><button type="button" class="wire-history" disabled>History</button></div><div class="wire-key-entries">${Array.from({length:5},()=>'<div class="wire-key-entry"><b>○</b><span><i class="wire-key-coordinate">a</i><i class="wire-key-slash">/</i><i class="wire-key-coordinate">5</i></span></div>').join('')}</div><div class="wire-stock"><span>2 intercept</span><span>1 probe</span><span>1 rekey</span></div></section>`;
+ return `<div class="wire-console-reserve" aria-hidden="true" inert><div class="wire-command-signal"><div class="wire-signal"><div class="wire-signal-head"><div><span class="wire-signal-label">REFERENCE TRANSMISSION</span><strong>Sample text</strong></div></div><div class="wire-signal-code">${glyph(0)}${glyph(1)}</div></div></div><div class="wire-keys"><div class="wire-key-grid">${key()}${key()}</div></div><div class="wire-action-area"><div class="wire-probe-label">Sample symbol selection</div><div class="wire-probe">${Array.from({length:5},()=>'<button type="button" disabled>○</button>').join('')}<button type="button" disabled>Cancel</button></div></div></div>`;
+}
 function wireMatchBoard(orientation){
  const w=wireContext(),canPick=w.phase==='send'||w.phase==='intercept',packet=wirePacketMarkup(w),actions=wireActions(w);
  const visibleTarget=w.own&&Number.isInteger(s.pending.i)?s.pending.i:null;
  const cells=Array.from({length:25},(_,k)=>{const i=orientation(k,25),cache=s.caches.includes(i),claim=s.claims[i],target=visibleTarget===i;
   return `<button type="button" class="cell ${(rr(i,5)+cc(i,5))%2?'alt':''} ${cache?'cache':''} ${claim===0?'claimedR':claim===1?'claimedB':''} ${cache&&canPick?'wire-pick':''} ${target?'wire-outgoing-target':''}" data-a="cache" data-v="${i}" ${!cache||!canPick?'disabled':''} aria-label="${coord(i,5)}${claim!==undefined?', secured by '+C[claim]:cache?', unclaimed cache':''}${target?', your pending request':''}"><span class="coord">${coord(i,5)}</span>${claim!==undefined?`<span class="claim-marker">${claim===0?'W':'B'}</span>`:cache?`<span class="cacheIcon">${target?'↗':'≡'}</span>`:''}</button>`
  });
- return `<div class="wire-command ${w.phase} ${packet?'has-packet':'no-packet'} ${actions?'has-actions':'no-actions'}">${packet?`<div class="wire-command-signal">${packet}</div>`:''}${wireKeyMarkup(w)}${actions}<div class="wire-board-area"><div class="board-slot" data-cols="5" data-rows="5"><div class="boardwrap"><div class="board" style="grid-template-columns:repeat(5,minmax(0,1fr))">${cells.join('')}</div></div></div><div class="wire-special" aria-hidden="true" hidden></div></div></div>`
+ return `<div class="wire-command ${w.phase} ${packet?'has-packet':'no-packet'} ${actions?'has-actions':'no-actions'}"><div class="wire-console"><div class="wire-console-live">${packet?`<div class="wire-command-signal">${packet}</div>`:''}${wireKeyMarkup(w)}${actions}</div>${wireConsoleReserve()}</div><div class="wire-board-area"><div class="board-slot" data-cols="5" data-rows="5"><div class="boardwrap"><div class="board" style="grid-template-columns:repeat(5,minmax(0,1fr))">${cells.join('')}</div></div></div><div class="wire-special" aria-hidden="true" hidden></div></div></div>`
 }
 // Construct chronological announcements solely from visible actions and resolved packets.
 // Enemy probes never expose the symbol or result; enemy sends never expose their target
@@ -3153,7 +3200,7 @@ function wireOpponentStart(frames,v){
 }
 let wireVisualSeen=null,wireSequence=null,wireGoldCell=null,wireSpecialEl=null,wireLocalHandoffTimer=null;
 function wireIsSpecial(event){return !!event&&['intercept','miss','probe','rekey'].includes(event.kind)}
-function wireCinematicMs(event){return !wireIsSpecial(event)?0:['intercept','miss'].includes(event.kind)?2100:2400}
+function wireCinematicMs(event){return !wireIsSpecial(event)?0:['intercept','miss'].includes(event.kind)?1260:1440}
 function wireEventMs(event){return event.kind==='turn'?1350:event.kind==='send'?2000:Number.isInteger(event.i)?2500+wireCinematicMs(event):wireIsSpecial(event)?wireCinematicMs(event):1700}
 function wireSpecialMarkup(event,viewer){
  if(!wireIsSpecial(event))return '';
@@ -3260,7 +3307,7 @@ function wireVisual(){
  else if(wireSequence?.event)wirePresent(wireSequence.event,false);
 }
 
-const COLLECTION_VERSION='v0.32', COLLECTION_TITLE='Contests of Wits';
+const COLLECTION_VERSION='v0.32.1', COLLECTION_TITLE='Contests of Wits';
 let G='tether', title=NAMES[G]; const root=document.querySelector('#app'), $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), btn=(label,action,d='',cls='',disabled=false)=>`<button type="button" class="${cls}" data-a="${action}" data-v="${esc(d)}" ${['mode','level','time','preset','side','interceptMode','probeMode','rekeyMode','sound'].includes(action)?'aria-pressed="'+(cls.split(' ').includes('sel')||action==='sound'&&cls.includes('on'))+'"':''} ${disabled?'disabled':''}>${label}</button>`, header=()=>pageHeader(title+' · '+COLLECTION_VERSION);
 let humanSide=0,reviewViewer=null,localMotionViewer=null,localHandoffPending=false;
 let cfg={mode:'ai',level:'medium',time:'2+2',mins:2,inc:2},configs=[defaultCfg(G),defaultCfg(G)],keys=[null,null],s=null,screen='hub',setupP=0,setupPreset=0,customText='',setupKey='',error='',sel=null,actionMode='',rekey=false,probeSelect=false,waiting=false,flip=false,clock=[120000,120000],lastTick=0,aiTimer=null,tut=null,tstep=0,done=false,note='',token=0,lastMove=null,rulesOpen=false,lastRenderScreen='',screenEnter=false,soundEnabled=true,audioCtx=null,menuRulesOpen=false,historyOpen=false,historyPage=0,resultDismissed=false,viewportHeight=0,fitQueued=false;
@@ -3799,7 +3846,7 @@ function perform(a){
  if(G==='wiretap'&&cfg.mode==='local'&&(a.k==='intercept'||a.k==='send'&&a.rekey)){
   localHandoffPending=true;localMotionViewer=p;historyOpen=false;let id=token;
   render();moveFeedback(before,a);
-  if(root.querySelector?.('.wire-special'))wireLocalHandoffTimer=setTimeout(()=>{if(id===token&&screen==='game'&&localHandoffPending)wireFinishLocalHandoff()},a.k==='intercept'?4600:2400);
+  if(root.querySelector?.('.wire-special'))wireLocalHandoffTimer=setTimeout(()=>{if(id===token&&screen==='game'&&localHandoffPending)wireFinishLocalHandoff()},a.k==='intercept'?wireEventMs({kind:'intercept',i:0}):wireCinematicMs({kind:'rekey'}));
   else wireFinishLocalHandoff();
   return
  }
