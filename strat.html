@@ -1899,96 +1899,6 @@ button:focus-visible{outline:2px solid #f7e2bc;outline-offset:3px}
 @keyframes ws-reduced{0%,88%{opacity:1}100%{opacity:0}}
 @container (max-height:170px){.ws-card{flex-direction:row;gap:10px}.ws-emblem{width:clamp(35px,33cqh,62px)}.ws-copy strong{font-size:clamp(16px,min(7cqw,17cqh),28px)}.ws-copy{gap:3px}.ws-actor{font-size:9px}.ws-detail{font-size:clamp(10px,4cqw,13px)}}
 @media(prefers-reduced-motion:reduce){.wire-special{animation:ws-reduced var(--ws-ms) linear both;animation-delay:calc(-1 * var(--ws-elapsed,0ms))}.wire-special *{animation:none!important}.wire-board-area .cell.wire-gold-claim::after{animation:none}}
-
-
-/* v0.32.1 — reserve the largest existing control layout, without adding any
-   visible panels or labels. The board occupies the same grid track in every
-   phase (including resolution playback), with the original responsive fitter. */
-.app[data-game=wiretap][data-screen=game] .wire-command{
- --wire-console-gap:5px;
- grid-template-columns:minmax(0,1fr);
- grid-template-rows:auto minmax(112px,1fr);
- grid-template-areas:"console" "board";
- gap:var(--wire-console-gap);
-}
-.wire-console{grid-area:console;display:grid;grid-template-areas:"stack";min-width:0;align-self:start}
-.wire-console-live,.wire-console-reserve{grid-area:stack;display:flex;flex-direction:column;gap:var(--wire-console-gap);min-width:0;align-self:start}
-/* The live stack cannot resize the reserved track when a control disappears. */
-.wire-console-live{contain:size;align-self:stretch;min-height:0}
-.wire-console-live>*{min-width:0;flex-shrink:0}
-.wire-console-live:has(.error){overflow-y:auto}
-.wire-console-reserve,.wire-turn-reserve{visibility:hidden;pointer-events:none;user-select:none}
-.wire-console-reserve>*{min-width:0}
-.app[data-game=wiretap][data-screen=game] .wire-turn{display:grid;grid-template-areas:"turn";grid-template-columns:minmax(0,1fr)}
-.wire-turn-live,.wire-turn-reserve{grid-area:turn;display:flex;align-items:center;gap:7px;min-width:0}
-.wire-turn-live{contain:size;align-self:stretch;min-height:0}
-.wire-reserve-notice{display:flex;flex-direction:column;flex:1 1 0;gap:2px;min-width:0}
-.wire-reserve-notice strong{font-size:clamp(15px,4.1vw,21px);line-height:1.12;font-weight:700;letter-spacing:0}
-.wire-reserve-notice span{font-size:clamp(11px,3.1vw,15px);line-height:1.1;font-weight:600;letter-spacing:0}
-@media (min-width:760px),(orientation:landscape) and (min-width:600px){
- .app[data-game=wiretap][data-screen=game] .wire-command{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:minmax(112px,1fr);grid-template-areas:"console board"}
-}
-@media(max-height:665px){
- .app[data-game=wiretap][data-screen=game] .wire-command{--wire-console-gap:3px}
- .wire-reserve-notice strong{font-size:clamp(13px,3.7vw,17px)}
- .wire-reserve-notice span{font-size:10px}
-}
-@media(orientation:landscape) and (max-height:460px) and (min-width:600px){
- .app[data-game=wiretap][data-screen=game] .wire-command{grid-template-columns:minmax(0,1fr) minmax(0,.95fr)}
-}
-@media(orientation:portrait){
- .app[data-game=wiretap][data-screen=game] .stage-side .footer button{white-space:nowrap;min-width:0}
-}
-
-/* v0.34: on mobile, the board requests one full-width square and gives up
-   space only if the compact command desk needs it. The desk fills any
-   width-limited surplus; its visible keys stretch rather than leaving holes. */
-@media (orientation:portrait) and (max-width:759px), (max-width:599px){
- .app[data-game=wiretap][data-screen=game] .stage-main{padding:5px;gap:4px}
- .app[data-game=wiretap][data-screen=game] .wire-command{
-  --wire-console-gap:4px;display:flex;flex-direction:column;
-  container-type:inline-size;gap:4px
- }
- .wire-console{flex:1 0 auto;align-self:stretch;width:100%;min-width:0}
- .wire-board-area{flex:0 1 auto;aspect-ratio:1;width:100%;height:auto;min-height:112px;max-height:100%;align-self:stretch}
- .wire-board-area .board-slot{min-height:0}
- @supports(width:1cqw){
-  .wire-board-area{flex-basis:calc(100cqw + 2px);height:calc(100cqw + 2px)}
- }
- /* The hidden footprint and the live controls use exactly the same compact metrics. */
- .wire-console .wire-signal{padding:3px 6px;gap:6px}
- .wire-console .wire-signal-head>div{gap:3px}
- .wire-console .wire-glyph{min-height:44px;padding:2px 5px;gap:1px}
- .wire-console .wire-glyph strong{font-size:clamp(32px,8.5vw,39px)}
- .wire-console .wire-glyph small{font-size:9px}
- .wire-console .wire-key{padding:3px}
- .wire-console .wire-key-head{min-height:21px;margin-bottom:3px}
- .wire-console .wire-key-head .wire-history,.wire-console .wire-key-head .wire-reset-info{min-height:21px;padding:3px 5px}
- .wire-console .wire-key-entry{padding:2px 0}
- .wire-console .wire-stock{margin-top:3px}
- .wire-console .wire-action-area{min-height:38px;gap:3px;justify-content:center}
- .wire-console .wire-action-area:has(.wire-probe){display:grid;grid-template-columns:minmax(0,25%) minmax(0,1fr);align-items:center}
- .wire-console .wire-probe-label{font-size:11px;line-height:1.1;min-width:0}
- .wire-console .wire-probe{min-width:0;gap:3px}
- .wire-console .wire-probe button{min-height:34px}
- .wire-console .wire-probe button:last-child{font-size:10px}
- /* The command desk stretches only the existing key cards, not the board.
-    Packet and action panels retain their familiar positions and controls. */
- .wire-console-live>.wire-keys{flex:1 0 auto;display:flex;flex-direction:column;align-self:stretch}
- .wire-console-live .wire-key-grid{flex:1 0 auto;min-height:0;align-items:stretch}
- .wire-console-live .wire-key{display:flex;flex-direction:column;min-height:0}
- .wire-console-live .wire-key-head,.wire-console-live .wire-stock{flex:none}
- .wire-console-live .wire-key-entries{flex:1 0 auto;min-height:0}
-}
-@media (max-height:665px) and (orientation:portrait) and (max-width:759px), (max-height:665px) and (max-width:599px){
- .app[data-game=wiretap][data-screen=game] .wire-command{--wire-console-gap:3px;gap:3px}
- .wire-console .wire-glyph{min-height:40px;padding:1px 4px}
- .wire-console .wire-glyph strong{font-size:32px}
- .wire-console .wire-key-head,.wire-console .wire-key-head .wire-history,.wire-console .wire-key-head .wire-reset-info{min-height:20px}
- .wire-console .wire-action-area{min-height:32px}
- .wire-console .wire-probe button{min-height:30px}
- .wire-console .wire-probe-label{font-size:10px}
-}
 </style></head><body><main id="app" class="app" data-screen="hub"></main><template id="font-licenses"><pre>Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -3165,7 +3075,7 @@ function wireTurnMarkup(w){
  else if(w.phase==='sync')title='UPDATING MATCH';
  else if(!w.active)title=C[s.turn].toUpperCase()+'’S TURN';
  else title=cfg.mode==='local'?C[w.v].toUpperCase()+'’S TURN':'YOUR TURN · '+C[w.v].toUpperCase();
- return `<div class="wire-turn ${kind}" role="status"><div class="wire-turn-live"><div class="wire-turn-base"><div class="wire-turn-icon">${teamMark(s.turn)}</div><div class="wire-turn-copy"><strong>${title}</strong></div></div><div class="wire-notice" aria-live="polite" hidden></div>${wireIsPresenting()||localHandoffPending&&cfg.mode==='local'?btn('Skip','wireSkip','','wire-skip'):''}</div><div class="wire-turn-reserve" aria-hidden="true" inert><div class="wire-reserve-notice"><strong>Example interception completed</strong><span>Player claimed a cache · +1</span></div><button type="button" class="wire-skip" disabled>Skip</button></div></div>`
+ return `<div class="wire-turn ${kind}" role="status"><div class="wire-turn-base"><div class="wire-turn-icon">${teamMark(s.turn)}</div><div class="wire-turn-copy"><strong>${title}</strong></div></div><div class="wire-notice" aria-live="polite" hidden></div>${wireIsPresenting()||localHandoffPending&&cfg.mode==='local'?btn('Skip','wireSkip','','wire-skip'):''}</div>`
 }
 function wirePacketMarkup(w){
  // During the resolution beat, show the now-public code and address before the next packet arrives.
@@ -3199,20 +3109,13 @@ function wireActions(w){
  const err=cfg.mode==='online'&&onlineError?onlineError:'';
  return actions||err?`<div class="wire-action-area ${w.active?'active':''}">${actions}${err?`<div class="error">${esc(err)}</div>`:''}</div>`:'';
 }
-// An inert sizing reference reserves the tallest ordinary control stack.
-// Its contents are generic, not game data, and it never receives interaction.
-function wireConsoleReserve(){
- const glyph=(i)=>`<div class="wire-glyph"><strong>○</strong><small>${i?'Rank':'File'}</small></div>`;
- const key=()=>`<section class="wire-key"><div class="wire-key-head"><b>Key</b><button type="button" class="wire-history" disabled>History</button></div><div class="wire-key-entries">${Array.from({length:5},()=>'<div class="wire-key-entry"><b>○</b><span><i class="wire-key-coordinate">a</i><i class="wire-key-slash">/</i><i class="wire-key-coordinate">5</i></span></div>').join('')}</div><div class="wire-stock"><span>2 intercept</span><span>1 probe</span><span>1 rekey</span></div></section>`;
- return `<div class="wire-console-reserve" aria-hidden="true" inert><div class="wire-command-signal"><div class="wire-signal"><div class="wire-signal-head"><div><span class="wire-signal-label">REFERENCE TRANSMISSION</span><strong>Sample text</strong></div></div><div class="wire-signal-code">${glyph(0)}${glyph(1)}</div></div></div><div class="wire-keys"><div class="wire-key-grid">${key()}${key()}</div></div><div class="wire-action-area"><div class="wire-probe-label">Choose a symbol to probe</div><div class="wire-probe">${Array.from({length:5},()=>'<button type="button" disabled>○</button>').join('')}<button type="button" disabled>Cancel</button></div></div></div>`;
-}
 function wireMatchBoard(orientation){
  const w=wireContext(),canPick=w.phase==='send'||w.phase==='intercept',packet=wirePacketMarkup(w),actions=wireActions(w);
  const visibleTarget=w.own&&Number.isInteger(s.pending.i)?s.pending.i:null;
  const cells=Array.from({length:25},(_,k)=>{const i=orientation(k,25),cache=s.caches.includes(i),claim=s.claims[i],target=visibleTarget===i;
   return `<button type="button" class="cell ${(rr(i,5)+cc(i,5))%2?'alt':''} ${cache?'cache':''} ${claim===0?'claimedR':claim===1?'claimedB':''} ${cache&&canPick?'wire-pick':''} ${target?'wire-outgoing-target':''}" data-a="cache" data-v="${i}" ${!cache||!canPick?'disabled':''} aria-label="${coord(i,5)}${claim!==undefined?', secured by '+C[claim]:cache?', unclaimed cache':''}${target?', your pending request':''}"><span class="coord">${coord(i,5)}</span>${claim!==undefined?`<span class="claim-marker">${claim===0?'W':'B'}</span>`:cache?`<span class="cacheIcon">${target?'↗':'≡'}</span>`:''}</button>`
  });
- return `<div class="wire-command ${w.phase} ${packet?'has-packet':'no-packet'} ${actions?'has-actions':'no-actions'}"><div class="wire-console"><div class="wire-console-live">${packet?`<div class="wire-command-signal">${packet}</div>`:''}${wireKeyMarkup(w)}${actions}</div>${wireConsoleReserve()}</div><div class="wire-board-area"><div class="board-slot" data-cols="5" data-rows="5"><div class="boardwrap"><div class="board" style="grid-template-columns:repeat(5,minmax(0,1fr))">${cells.join('')}</div></div></div><div class="wire-special" aria-hidden="true" hidden></div></div></div>`
+ return `<div class="wire-command ${w.phase} ${packet?'has-packet':'no-packet'} ${actions?'has-actions':'no-actions'}">${packet?`<div class="wire-command-signal">${packet}</div>`:''}${wireKeyMarkup(w)}${actions}<div class="wire-board-area"><div class="board-slot" data-cols="5" data-rows="5"><div class="boardwrap"><div class="board" style="grid-template-columns:repeat(5,minmax(0,1fr))">${cells.join('')}</div></div></div><div class="wire-special" aria-hidden="true" hidden></div></div></div>`
 }
 // Construct chronological announcements solely from visible actions and resolved packets.
 // Enemy probes never expose the symbol or result; enemy sends never expose their target
@@ -3357,7 +3260,7 @@ function wireVisual(){
  else if(wireSequence?.event)wirePresent(wireSequence.event,false);
 }
 
-const COLLECTION_VERSION='v0.34', COLLECTION_TITLE='Contests of Wits';
+const COLLECTION_VERSION='v0.35', COLLECTION_TITLE='Contests of Wits';
 let G='tether', title=NAMES[G]; const root=document.querySelector('#app'), $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), btn=(label,action,d='',cls='',disabled=false)=>`<button type="button" class="${cls}" data-a="${action}" data-v="${esc(d)}" ${['mode','level','time','preset','side','interceptMode','probeMode','rekeyMode','sound'].includes(action)?'aria-pressed="'+(cls.split(' ').includes('sel')||action==='sound'&&cls.includes('on'))+'"':''} ${disabled?'disabled':''}>${label}</button>`, header=()=>pageHeader(title+' · '+COLLECTION_VERSION);
 let humanSide=0,reviewViewer=null,localMotionViewer=null,localHandoffPending=false;
 let cfg={mode:'ai',level:'medium',time:'2+2',mins:2,inc:2},configs=[defaultCfg(G),defaultCfg(G)],keys=[null,null],s=null,screen='hub',setupP=0,setupPreset=0,customText='',setupKey='',error='',sel=null,actionMode='',rekey=false,probeSelect=false,waiting=false,flip=false,clock=[120000,120000],lastTick=0,aiTimer=null,tut=null,tstep=0,done=false,note='',token=0,lastMove=null,rulesOpen=false,lastRenderScreen='',screenEnter=false,soundEnabled=true,audioCtx=null,menuRulesOpen=false,historyOpen=false,historyPage=0,resultDismissed=false,viewportHeight=0,fitQueued=false;
@@ -3896,7 +3799,7 @@ function perform(a){
  if(G==='wiretap'&&cfg.mode==='local'&&(a.k==='intercept'||a.k==='send'&&a.rekey)){
   localHandoffPending=true;localMotionViewer=p;historyOpen=false;let id=token;
   render();moveFeedback(before,a);
-  if(root.querySelector?.('.wire-special'))wireLocalHandoffTimer=setTimeout(()=>{if(id===token&&screen==='game'&&localHandoffPending)wireFinishLocalHandoff()},a.k==='intercept'?wireEventMs({kind:'intercept',i:0}):wireCinematicMs({kind:'rekey'}));
+  if(root.querySelector?.('.wire-special'))wireLocalHandoffTimer=setTimeout(()=>{if(id===token&&screen==='game'&&localHandoffPending)wireFinishLocalHandoff()},a.k==='intercept'?3760:1440);
   else wireFinishLocalHandoff();
   return
  }
