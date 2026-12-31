@@ -504,9 +504,7 @@
  #game.immersive-3d.training #trainingBar,#game.immersive-3d.training #trainingBar.action-step,#game.immersive-3d.training #trainingBar.reading-step,#game.immersive-3d.training:has(#dialDock:not([hidden])) #trainingBar.action-step{top:0!important;bottom:0!important;left:auto!important;right:0!important;width:min(39vw,380px)!important;height:auto!important;max-height:none!important;border-top:0;border-left:1px solid #9a9b70}
  #game.immersive-3d.training #trainingBar.collapsed{width:140px!important}
 }
-.view-pan{position:absolute;top:48%;transform:translateY(-50%);z-index:10;width:32px;height:55px;padding:0;color:#e8e7cd;font:24px var(--mono);background:#0b1512b8;border:1px solid #6e806b;border-radius:3px;touch-action:manipulation}
-#viewPanLeft{left:4px}#viewPanRight{right:4px}.view-pan[hidden]{display:none!important}
-#game.immersive-3d #roomCanvas{touch-action:pan-y}
+
 #game.immersive-3d .layout>aside.stack.journal-open{display:block!important;position:absolute;inset:0;overflow-y:auto!important;overscroll-behavior:contain;align-items:initial;justify-content:initial}
 #game.immersive-3d #researchBox .journal-panel{overflow:visible!important;max-height:none!important;min-height:0;width:min(650px,100%);margin:0 auto;box-sizing:border-box}
 .journal-nav{display:flex;flex-direction:column;gap:6px;position:sticky;top:0;z-index:9;background:#18231a;border-bottom:1px solid #66745d;padding:5px 3px 7px;margin-bottom:8px;box-shadow:0 4px 8px #0006}
@@ -523,7 +521,7 @@
 </head>
 <body>
 <noscript><p class="nojs">Enable JavaScript to operate the device.</p></noscript>
-<section id="menu" class="menu"><canvas id="menuCanvas" width="800" height="450"></canvas><div class="menugradient"></div><div class="menubody"><div class="filecode">СКРУНДА-1 / LATVIA · 2026</div><h1>THE <span>STABILITY</span> DEVICE</h1><div class="menuopts"><button class="primary" id="newButton">New investigation</button><button id="resumeButton" hidden>Resume investigation</button><button id="onlineButton">Online investigation</button><button id="tutorialButton">Start tutorial</button><button id="helpButton">Field guide</button></div><small>Version 0.9</small></div></section>
+<section id="menu" class="menu"><canvas id="menuCanvas" width="800" height="450"></canvas><div class="menugradient"></div><div class="menubody"><div class="filecode">СКРУНДА-1 / LATVIA · 2026</div><h1>THE <span>STABILITY</span> DEVICE</h1><div class="menuopts"><button class="primary" id="newButton">New investigation</button><button id="resumeButton" hidden>Resume investigation</button><button id="onlineButton">Online investigation</button><button id="tutorialButton">Start tutorial</button><button id="helpButton">Field guide</button></div><small>Version 0.10</small></div></section>
 <main id="game" class="app" hidden><div id="immersiveHUD" hidden>
  <div class="hud-top"><div class="hud-location"><span class="loc-dot"></span><span id="hudLocation">CHAMBER 04</span><span id="hudCycle">CYCLE 000</span></div><div class="hud-topright"><button id="hudMode">Simple mode</button><button id="hudPause" aria-label="Pause menu">☰</button></div></div>
  <div id="hudTurn" hidden></div>
@@ -547,7 +545,7 @@
 <div id="turnblock" class="stack" style="margin-bottom:12px"></div>
 <div class="layout">
 <div class="stack">
-<section id="visualBox" class="box"><div class="boxhead"><small>CHAMBER 04 / DEVICE 01</small><span class="tag" id="sceneTag">LOCAL VIEW</span></div><div id="scene" class="scene"><canvas id="roomCanvas" width="800" height="450"></canvas><div class="scenelabel" id="sceneLabel">MAIN CHAMBER</div><div class="hotspots" id="hotspots"></div><div class="room-badge" id="roomBadge" hidden></div><div class="scene-actions" id="sceneActions" hidden></div><div id="physicalLayer" class="physical-layer" hidden></div><button id="viewPanLeft" class="view-pan" type="button" aria-label="Look left" hidden>‹</button><button id="viewPanRight" class="view-pan" type="button" aria-label="Look right" hidden>›</button></div><div id="physicalHelp"></div><div class="viewbar" id="views"></div></section>
+<section id="visualBox" class="box"><div class="boxhead"><small>CHAMBER 04 / DEVICE 01</small><span class="tag" id="sceneTag">LOCAL VIEW</span></div><div id="scene" class="scene"><canvas id="roomCanvas" width="800" height="450"></canvas><div class="scenelabel" id="sceneLabel">MAIN CHAMBER</div><div class="hotspots" id="hotspots"></div><div class="room-badge" id="roomBadge" hidden></div><div class="scene-actions" id="sceneActions" hidden></div><div id="physicalLayer" class="physical-layer" hidden></div></div><div id="physicalHelp"></div><div class="viewbar" id="views"></div></section>
 <section class="box" id="controlStation"><div class="boxhead"><h3>Control station</h3><span class="tag" id="cycleTag">CYCLE 000</span></div><div class="monitorrow" id="readouts"></div><div class="screen crt" id="screen" style="margin-bottom:12px"></div><div id="controls" class="controls"></div><div class="actrow"><button id="execute" class="danger">EXECUTE</button><button id="resetDraft" class="ghost">Reset</button></div><div id="draftNote" class="muted tiny" style="margin-top:8px"></div></section>
 <section class="box" id="environmentBox"><div class="boxhead"><h3>Environmental issues</h3><span id="severityTag" class="tag"></span></div><div id="issues" class="issuegrid"></div><div id="events" class="notices" style="margin-top:10px"></div></section>
 </div>
@@ -690,13 +688,13 @@ function closeModal(){$('modal').hidden=true}
 function btn(id,fn){$(id).onclick=fn}
 function goMenu(){resetAuxiliary();resetRadio();if(training){finishTraining();return}resetDiscoveries();if(state)save();clearInterval(netPoll);netPoll=null;$('game').hidden=true;$('menu').hidden=false;$('resumeButton').hidden=!localSave;closeModal()}
 function active(){return !!state&&!state.result&&!netBusy&&identity===state.turn}
-function showGame(s,who=0,net=null){resetAuxiliary();resetRadio();resetImmersion();cam3=null;lastPhysicalView='';resetDiscoveries();state=s;identity=who;network=net;draft=E.copy(s.controls);view='main';viewPanIndex=2;tab='Log';record=null;docOpen=null;endingShown=false;lastCycle=s.cycle;$('menu').hidden=true;$('game').hidden=false;closeModal();render();save();if(network)startPoll()}
+function showGame(s,who=0,net=null){resetAuxiliary();resetRadio();resetImmersion();cam3=null;lastPhysicalView='';resetDiscoveries();state=s;identity=who;network=net;draft=E.copy(s.controls);view='main';tab='Log';record=null;docOpen=null;endingShown=false;lastCycle=s.cycle;$('menu').hidden=true;$('game').hidden=false;closeModal();render();save();if(network)startPoll()}
 function setMode(){mode=mode==='immersive'?'simple':'immersive';if(!training){prefs.mode=mode;storePrefs()}render();rebuildPhysical();refreshTraining();save()}
 function setup(){showModal('<div class="boxhead"><h2>New investigation</h2><button id="closeSetup">Close</button></div><div class="formrow"><label>Players<select id="count">'+Array.from({length:8},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+(i===0?' — Solo':' — Local co-op')+'</option>').join('')+'</select></label><label>Difficulty<select id="difficulty">'+Object.keys(E.DIFF).map(x=>'<option '+(x==='Normal'?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label>Length<select id="length"><option>Short</option><option selected>Standard</option><option>Long</option></select></label><label>Machine seed (optional)<input id="seed" maxlength="10" placeholder="Random"></label></div><div id="names" class="stack"></div><button id="begin" class="primary">ENTER SKRUNDA-1</button>');const names=()=>{let n=+$('count').value;$('names').hidden=n===1;$('names').innerHTML=n===1?'':Array.from({length:n},(_,i)=>'<label>Player '+(i+1)+' name (optional)<input maxlength="24" id="name'+i+'" placeholder="Player '+(i+1)+'" value="'+(i===0?esc(prefs.name&&!/^Researcher(?: \d+)?$/.test(prefs.name)?prefs.name:''):'')+'"></label>').join('')};names();$('count').onchange=names;btn('closeSetup',closeModal);btn('begin',()=>{let n=+$('count').value,players=n===1?[(prefs.name&&!/^Researcher(?: \d+)?$/.test(prefs.name)?prefs.name:'Operator')]:Array.from({length:n},(_,i)=>$('name'+i).value.trim()||'Player '+(i+1));if(n>1&&$('name0').value.trim()){prefs.name=players[0];storePrefs()}let raw=$('seed').value.trim(),seed=raw?hash(raw):Math.floor(Math.random()*4294967295);if(/^\d+$/.test(raw))seed=Number(raw)>>>0;showGame(E.create(seed,$('difficulty').value,$('length').value,players));introStart()})}
 function hash(s){let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
 const viewNames={main:'Main chamber',signal:'Signal station',scope:'Oscilloscope',terminal:'Directive terminal',dialF:'Frequency dial',dialV:'Voltage dial',cooling:'Cooling bank',pressure:'Pressure gauge',thermal:'Thermal probe',environment:'Alarm board',electrical:'Electrical cabinet',containment:'Containment',printer:'Printer & archive',executePodium:'EXECUTE podium',geigerView:'Geiger counter',radio:'Auxiliary receiver',auth:'Contour 00'};
 const viewTargets={main:{x:400,y:225,z:1},signal:{x:400,y:208,z:1.65},cooling:{x:240,y:215,z:1.8},electrical:{x:575,y:215,z:1.85},containment:{x:610,y:205,z:2.05},printer:{x:265,y:285,z:1.75}};
-function chooseView(v){if(!allowedView(v))return;if(v!==view)physicalSfx(['scope','terminal','pressure','thermal','dialF','dialV','environment'].includes(v)?'focus':'travel');resetViewPan(v,view);view=v;if(mode==='simple'&&v==='auth')tab='Authorization';if(mode==='simple'&&v==='radio')tab='Receiver';if(v==='printer'){tab='Log';record=null}if(v==='containment'){tab='Instruments';instrumentPlace=1}if(v==='cooling'){tab='Instruments';instrumentPlace=2}if(v==='signal'){tab='Instruments';instrumentPlace=3}if(v==='electrical'){tab='Instruments';instrumentPlace=0}render();rebuildPhysical();onInspectView(v);}
+function chooseView(v){if(!allowedView(v))return;if(v!==view)physicalSfx(['scope','terminal','pressure','thermal','dialF','dialV','environment'].includes(v)?'focus':'travel');view=v;if(mode==='simple'&&v==='auth')tab='Authorization';if(mode==='simple'&&v==='radio')tab='Receiver';if(v==='printer'){tab='Log';record=null}if(v==='containment'){tab='Instruments';instrumentPlace=1}if(v==='cooling'){tab='Instruments';instrumentPlace=2}if(v==='signal'){tab='Instruments';instrumentPlace=3}if(v==='electrical'){tab='Instruments';instrumentPlace=0}render();rebuildPhysical();onInspectView(v);}
 function displayEvent(t){if(t==='Autonomous operation concluded.')return 'Manual control available.';if(t==='Autonomous operation restored.')return 'All directives satisfied.';return t==='A dormant radio receiver comes alive.'?'An auxiliary circuit relays a transmission.':t}
 function goalText(g){let n=g.key.startsWith('geiger')?'Geiger / '+E.LOCS[Number(g.key.slice(6))]:{signal:'Signal',pressure:'Pressure',temp:'Temperature',radiation:'Radioactive contamination index',relay:'Relay indicator'}[g.key];return n+' '+(g.op==='range'?g.v.join('–'):g.op==='max'?'≤ '+g.v:'= '+g.v)+(g.key==='temp'?'°C':'')}
 const phases=['Signal calibration','Pressure synchronization','Containment alignment','Thermal correction','Core synchronization'];
@@ -1222,49 +1220,53 @@ function rebuildPhysical(){const layer=$('physicalLayer');if(!layer)return;layer
  if(view==='radio'&&radioAvailable(state)){let dock=document.createElement('div');dock.id='radioDock';dock.innerHTML=radioTunerMarkup();layer.append(dock);bindRadioTuner(dock);renderRadioUI()}
  positionPhysical();
 }
+function separatePhysicalLabels(items,width,height){
+ // Keep horizontal anchors fixed. Labels are staggered down only if their
+ // measured rectangles would otherwise overlap; the hardware stays in view.
+ let placed=[];
+ for(let r of items.sort((a,b)=>a.y-b.y||a.x-b.x)){
+   let y=r.y;
+   for(let p of placed.slice().sort((a,b)=>a.y-b.y))if(Math.abs(p.x-r.x)<(p.w+r.w)/2+3&&y<p.y+p.h+4&&y+r.h+4>p.y)y=p.y+p.h+4;
+   r.y=Math.min(y,Math.max(0,height-r.h-4));
+   placed.push(r);
+ }
+ return items
+}
 function positionPhysical(){let layer=$('physicalLayer'),vp=latestWorld?.vp;if(!layer||layer.hidden||!vp)return;let a=active(),d=a?draft:state.controls;
  const mobile=layer.clientWidth<600,project=pos=>Retro3D.project(pos,vp);
- const place=(b,p,margin=4)=>{b.hidden=!p.visible||(panStops(view,currentRoomAspect()).length>0&&(p.x<.025||p.x>.975));if(b.hidden)return;let half=Math.min(24,((b.offsetWidth||70)/2+4)/Math.max(1,layer.clientWidth)*100);b.style.left=CL(p.x*100,Math.max(margin,half),100-Math.max(margin,half))+'%';b.style.top=CL(p.y*100,8,94)+'%'};
- for(let b of layer.querySelectorAll('[data-station]')){let c=Retro3D.stations.find(x=>x.id===b.dataset.station),p=project(c.pos);if(mobile){if(c.id==='electrical')p.y-=.075;if(c.id==='containment')p.y+=.028;if(c.id==='printer')p.y+=.035;if(c.id==='executePodium')p.y+=.035}place(b,p);b.classList.toggle('trainingFocus',trainingTarget(c.id))}
+ const place=(b,p,margin=4)=>{b.hidden=!p.visible;if(b.hidden)return;let half=Math.min(24,((b.offsetWidth||70)/2+4)/Math.max(1,layer.clientWidth)*100);b.style.left=CL(p.x*100,Math.max(margin,half),100-Math.max(margin,half))+'%';b.style.top=CL(p.y*100,8,94)+'%'};
+ for(let b of layer.querySelectorAll('[data-station]')){let c=Retro3D.stations.find(x=>x.id===b.dataset.station),p=project(c.pos);if(mobile){if(c.id==='containment')p.y+=.028;if(c.id==='printer')p.y+=.035;if(c.id==='executePodium')p.y+=.035}place(b,p);b.classList.toggle('trainingFocus',trainingTarget(c.id))}
  const labels={scopeInspect:[-.94,1.88,-2.24],terminalInspect:[.72,1.88,-2.24],pressureInspect:[-4.18,1.56,-2.07],thermalInspect:[-3.38,1.56,-2.07],f:[-.96,.995,-1.40],v:[.04,.995,-1.40],p:[.94,1.00,-1.48],c:[1.48,1.00,-1.48],val:[-3.86,.55,-1.85],vent:[-2.90,.62,-1.94],r:[3.13,.90,-1.91],geiger:[4.86,1.00,-1.88],geigerProbe:[4.60,.98,-1.86],geigerMeasure:[5.10,.98,-1.86],log:[-4.13,.91,.20],archive:[-3.34,.73,.15],execute:[1.95,1.29,.57],radioPower:[-4.81,1.25,-1.66],authInspect:[-3.22,1.005,.16]};
  for(let b of layer.querySelectorAll('[data-physical]')){let c=Retro3D.controls.find(x=>x.id===b.dataset.physical),p=project(labels[c.id]||c.pos);place(b,p);b.disabled=c.id==='radioPower'?!a:c.kind==='inspect'||['f','v'].includes(c.id)?false:c.kind==='execute'?!a||!trainingCanExecute():!a||!trainingCanSet(c.id);let strong=b.querySelector('strong');strong.textContent=c.id==='geigerProbe'?['MAIN','CAB','COOL','SIG'][instrumentPlace]:c.id==='radioPower'?(radioPower?'ON':'OFF'):c.kind==='inspect'||c.kind==='execute'?'':E.shortVal(c.id,d[c.id]);b.classList.toggle('trainingFocus',trainingTarget(c.id))}
+ if(['main','signal','cooling'].includes(view)){
+   let width=layer.clientWidth,height=layer.clientHeight;
+   let items=Array.from(layer.querySelectorAll('[data-station],[data-physical]')).filter(b=>!b.hidden).map(b=>({b,x:parseFloat(b.style.left)*width/100,y:parseFloat(b.style.top)*height/100,w:b.offsetWidth,h:b.offsetHeight}));
+   for(let r of separatePhysicalLabels(items,width,height))r.b.style.top=r.y+'px';
+ }
  let keypad=$('authDock');if(keypad){let p=project([-3.22,1.35,.10]);keypad.hidden=!p.visible;if(p.visible){keypad.style.left=CL(p.x*100,41,59)+'%';keypad.style.top=CL(p.y*100,47,55)+'%'}}
  let dial=$('radioDock');if(dial&&mode==='immersive'){let p=project([-5.05,1.06,-1.79]);place(dial,p);if(p.visible){dial.style.left=CL(p.x*100,43,57)+'%';dial.style.top=Math.min(p.y*100,100-(dial.offsetHeight+45)/layer.clientHeight*100)+'%'}}
  $('physicalHelp').textContent=!a&&!state.result?'Observation only - controls locked.':view==='main'?'Select a station to move closer.':view==='signal'?'Select a dial to adjust it.':view==='executePodium'?'Press EXECUTE to advance one cycle.':view==='cooling'?'Adjust the valve or ventilation.':view==='electrical'?'Click the relay lever.':view==='containment'||view==='geigerView'?'Inspect the mounted Geiger counter.':'';
 }
 function update3DViewport(){let root=$('game');root.classList.toggle('three-room',using3D);root.classList.toggle('immersive-3d',using3D&&mode==='immersive');if(lastPhysicalView!==view+'-'+state?.stage+'-'+Number(state?.issues.some(a=>a>0))||$('physicalLayer').hidden!==!physicalReady())rebuildPhysical();if(mode==='simple')$('physicalLayer').hidden=true;else if(!using3D)$('physicalHelp').textContent='';}
 // Apply the viewport framing to the destination pose before moving the camera.
-let viewPanIndex=2;
-function panStops(which,aspect){
- if(which==='main')return [-4.2,-2.1,0,2.1,4.2];
- if(which==='signal'&&aspect<.97)return [-1.03,.05,1.12];
- if(which==='cooling'&&aspect<.85)return [-4.02,-3.5,-2.96];
- return [];
-}
-function currentRoomAspect(){let c=$('roomCanvas');return c&&c.clientHeight?c.clientWidth/c.clientHeight:1.6}
-function resetViewPan(v,old){
- if(v===old)return;
- if(v==='main'){viewPanIndex=['cooling','pressure','thermal','printer','auth','radio'].includes(old)?0:['electrical','containment','geigerView'].includes(old)?4:old==='executePodium'?3:2}
- else if(v==='signal'){let t=lesson();viewPanIndex=t?.inspect==='terminal'||old==='terminal'||old==='dialV'?2:t?.inspect==='scope'||t?.control==='f'||t?.recovery||old==='scope'||old==='dialF'?0:1}
- else if(v==='cooling'){viewPanIndex=lesson()?.inspect==='pressure'||old==='pressure'?0:lesson()?.recovery||old==='thermal'?2:1}
- else viewPanIndex=0;
-}
-function updateRoomPan(){let stops=panStops(view,currentRoomAspect()),valid=physicalReady()&&stops.length>1,i=CL(viewPanIndex,0,Math.max(0,stops.length-1));for(let [id,hide] of [['viewPanLeft',!valid||i===0],['viewPanRight',!valid||i===stops.length-1]]){let e=$(id);if(e)e.hidden=hide}}
-function moveRoomPan(delta){let stops=panStops(view,currentRoomAspect());if(!stops.length)return;viewPanIndex=CL(viewPanIndex+delta,0,stops.length-1);updateRoomPan()}
 function syncTrainingFrame(){let root=$('game'),b=$('trainingBar');if(!root||!b)return;let visible=!!training&&mode==='immersive'&&using3D&&!b.hidden;let side=visible&&matchMedia('(max-height:550px) and (orientation:landscape)').matches;root.style.setProperty('--lesson-band',visible&&!side?Math.ceil(b.getBoundingClientRect().height)+'px':'0px');root.style.setProperty('--lesson-side',side?Math.ceil(b.getBoundingClientRect().width)+'px':'0px')}
-function bindRoomPan(){btn('viewPanLeft',()=>moveRoomPan(-1));btn('viewPanRight',()=>moveRoomPan(1));let swipe=null,c=$('roomCanvas');c.addEventListener('pointerdown',e=>{swipe={x:e.clientX,y:e.clientY,id:e.pointerId};try{c.setPointerCapture(e.pointerId)}catch{}});c.addEventListener('pointerup',e=>{if(swipe?.id===e.pointerId){let dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.2)moveRoomPan(dx<0?1:-1)}swipe=null});c.addEventListener('pointercancel',()=>swipe=null);window.addEventListener('keydown',e=>{if(mode!=='immersive'||!state||!$('journalClose').hidden||!$('modal').hidden||!$('intro').hidden||/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target?.tagName))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight')moveRoomPan(e.key==='ArrowLeft'?-1:1)});if(typeof ResizeObserver!=='undefined')new ResizeObserver(syncTrainingFrame).observe($('trainingBar'));window.addEventListener('resize',syncTrainingFrame)}
+function bindTrainingFrame(){if(typeof ResizeObserver!=='undefined')new ResizeObserver(syncTrainingFrame).observe($('trainingBar'));window.addEventListener('resize',syncTrainingFrame)}
+
 
 function roomCameraTarget(which,aspect){
  const base=Retro3D.cameras[which]||Retro3D.cameras.main;let q={eye:base.eye.slice(),at:base.at.slice(),fov:base.fov};
  aspect=Math.max(.34,Math.min(2.8,aspect||1.6));
- let stops=panStops(which,aspect),x=stops.length?stops[CL(viewPanIndex,0,stops.length-1)]:0;
- if(which==='main'){q.eye=[x,1.74,3.15];q.at=[x,1.25,-2.25];q.fov=stops.length?CL(2*Math.atan(3.85/(2*5.1*aspect))*180/Math.PI,53,106):CL(2*Math.atan(10.2/(2*5.1*aspect))*180/Math.PI,60,92);return q}
- if(which==='signal'&&stops.length){q.eye=[x,1.71,.46];q.at=[x,1.70,-2.20];q.fov=CL(2*Math.atan(Math.max(1.85/(2*1.86*aspect),1.93/(2*1.86)))*180/Math.PI,55,106);return q}
- if(which==='cooling'&&stops.length){q.eye=[x,1.56,-.40];q.at=[x,1.51,-2.18];q.fov=CL(2*Math.atan(Math.max(1.55/(2*1.45*aspect),2.03/(2*1.45)))*180/Math.PI,60,114);return q}
+ // One complete room overview at every aspect ratio, including the front
+ // printer and podium and both outermost cabinets. Never crop stations to zoom.
+ if(which==='main'){
+   q.eye=[-.65,1.84,5.10];q.at=[-.65,1.52,-2.3];
+   q.fov=CL(2*Math.atan(Math.max(1.06/aspect,.46))*180/Math.PI,38,154);
+   return q
+ }
  // Fit important hardware by horizontal AND vertical dimensions, not a fixed portrait zoom-out.
  const fit={
- signal:[.03,1.76,.60,.03,1.76,-2.18,3.13,1.84,-1.40],
- cooling:[-3.56,1.56,-.53,-3.56,1.56,-2.18,2.09,2.13,-1.85],
+ signal:[.03,1.76,.88,.03,1.46,-2.18,3.52,2.05,-1.40],
+ cooling:[-3.65,1.56,-.05,-3.65,1.40,-2.18,2.33,2.13,-1.85],
  electrical:[3.12,1.80,-.40,3.12,1.80,-2.20,1.70,1.86,-1.90],
  containment:[4.83,1.66,-.28,4.83,1.66,-2.12,1.53,1.84,-1.87],geigerView:[4.86,1.43,-.54,4.86,1.40,-1.94,1.16,1.03,-1.84],radio:[-5.06,1.65,-.04,-5.06,1.65,-1.91,1.18,1.4,-1.74],
  scope:[-.94,2.25,-1.02,-.94,2.25,-2.29,1.38,.87,-2.286],
@@ -1275,14 +1277,14 @@ function roomCameraTarget(which,aspect){
  dialV:[.04,1.40,-.77,.04,1.40,-1.58,.65,.72,-1.37],
  environment:[0,3.36,-.74,0,3.36,-2.44,2.35,.9,-2.438]
  }[which];
- if(fit){let [x,y,z,ax,ay,az,w,h,front]=fit,d=Math.abs(z-front);q.eye=[x,y,z];q.at=[ax,ay,az];q.fov=CL(2*Math.atan(Math.max(w/(2*d*aspect),h/(2*d)))*180/Math.PI,27,125);if(aspect<.8&&['pressure','thermal','environment'].includes(which)){q.at[1]-=d*.28}return q}
+ if(fit){let [x,y,z,ax,ay,az,w,h,front]=fit,d=Math.abs(z-front);q.eye=[x,y,z];q.at=[ax,ay,az];q.fov=CL(2*Math.atan(Math.max(w/(2*d*aspect),h/(2*d)))*180/Math.PI,27,['signal','cooling'].includes(which)?145:125);if(aspect<.8&&['pressure','thermal','environment'].includes(which)){q.at[1]-=d*.28}return q}
  if(which==='auth'){q.eye=[-3.22,1.35,1.27];q.at=[-3.22,1.35,-.19];q.fov=aspect<.8?78:43;return q}
  if(which==='printer'){q.eye=[-4.04,1.66,3.20];q.at=[-4.04,.77,.48];q.fov=CL(2*Math.atan(Math.max(2.12/(2*2.15*aspect),1.72/(2*2.15)))*180/Math.PI,40,117);return q}
  if(which==='executePodium'){q.eye=[1.95,1.85,2.22];q.at=[1.95,1.04,.57];q.fov=aspect<.8?64:45;return q}
  return q
 }
 function smoothRoomCamera(which,aspect,t){
- const target=roomCameraTarget(which,aspect),key=which+':'+Math.round(aspect*20)+':'+viewPanIndex;
+ const target=roomCameraTarget(which,aspect),key=which+':'+Math.round(aspect*20);
  if(!cam3){cam3=target;camTransition={key,from:target,to:target,start:t,duration:0};return cam3}
  if(!camTransition||camTransition.key!==key){
    let dist=Math.hypot(...target.eye.map((v,i)=>v-cam3.eye[i]));
@@ -1298,7 +1300,7 @@ function smoothRoomCamera(which,aspect,t){
 }
 function draw3DRoom(cv,t,s,which='main',opts={}){let w=getWorld(cv);if(!w)return false;let cam=Retro3D.cameras[which]||Retro3D.cameras.main;if(cv.id==='roomCanvas'){
  cam=smoothRoomCamera(which,cv.clientWidth/Math.max(1,cv.clientHeight),t);latestWorld=w;
- }let d=opts.dark?null:(s===state&&active()?draft:s?.controls);try{w.render('room',cam,s,d,t,{...opts,torch:cv.id==='roomCanvas'&&which!=='main'?.72:opts.torch,shake:cv.id==='roomCanvas'?Math.max(0,1-(performance.now()-cycleAnimationAt)/400)*.014:0,view:which,time:t,visualDials:cv.id==='roomCanvas'?visualDialState(d,t):d,cyclePulse:cv.id==='roomCanvas'?Math.max(0,1-(performance.now()-cycleAnimationAt)/1000):0,geigerLoc:instrumentPlace,geigerReading:counterMeasured&&counterCycle===s?.cycle&&counterMeasured.loc===instrumentPlace?counterMeasured.reading:null,geigerPulse:performance.now()<geigerPulseUntil,radioOn:radioPower,radioFreq:radioFreq,radioStrength:radioStrength(s),press:performance.now()<physicalFlashUntil});if(cv.id==='roomCanvas'){positionPhysical();updateRoomPan()}return true}catch(e){console.warn('Room renderer failed',e);worldCache.set(cv,null);return false}}
+ }let d=opts.dark?null:(s===state&&active()?draft:s?.controls);try{w.render('room',cam,s,d,t,{...opts,torch:cv.id==='roomCanvas'&&which!=='main'?.72:opts.torch,shake:cv.id==='roomCanvas'?Math.max(0,1-(performance.now()-cycleAnimationAt)/400)*.014:0,view:which,time:t,visualDials:cv.id==='roomCanvas'?visualDialState(d,t):d,cyclePulse:cv.id==='roomCanvas'?Math.max(0,1-(performance.now()-cycleAnimationAt)/1000):0,geigerLoc:instrumentPlace,geigerReading:counterMeasured&&counterCycle===s?.cycle&&counterMeasured.loc===instrumentPlace?counterMeasured.reading:null,geigerPulse:performance.now()<geigerPulseUntil,radioOn:radioPower,radioFreq:radioFreq,radioStrength:radioStrength(s),press:performance.now()<physicalFlashUntil});if(cv.id==='roomCanvas'){positionPhysical()}return true}catch(e){console.warn('Room renderer failed',e);worldCache.set(cv,null);return false}}
 function drawMenu3D(cv,t){let w=getWorld(cv);if(!w)return false;let z=t/1000;try{w.render('room',{eye:[-1.7+Math.sin(z*.085)*.35,1.9,4.3],at:[.7,1.65,-2.5],fov:56},null,E.DEFAULT,t,{dark:false,torch:.20,noShake:true});return true}catch(e){worldCache.set(cv,null);return false}}
 const CINEMA=[
  {scene:'town',h:'SKRUNDA-1',p:'LATVIA • DECEMBER 2026',duration:6000,sub:'An abandoned Soviet military town. You came here to see what remained.'},
@@ -1408,7 +1410,7 @@ function trainingBeforeExecute(){if(!training)return true;let t=lesson();
 function trainingAfterCycle(old,s){if(lesson()?.execute)trainingAdvance()}
 function trainingConfigOK(){return trainingBeforeExecute()}
 function trainingNavigate(v){if(mode==='immersive'){chooseView(v);return}onInspectView(v)}
-function trainingFault(){let demo=E.create(0,'Easy','Short',['Trainee']);demo.practice=true;demo.stage=1;let bad={...demo.controls,f:9,v:3,vent:0};for(let i=0;i<3;i++)demo=E.step(demo,bad,0);demo.notes=state.notes;demo.stage=1;demo.result=null;state=demo;draft=E.copy(demo.controls);view='main';viewPanIndex=2;trainingAdvance();render();rebuildPhysical();sfx('fire');trainingSound('alarm')}
+function trainingFault(){let demo=E.create(0,'Easy','Short',['Trainee']);demo.practice=true;demo.stage=1;let bad={...demo.controls,f:9,v:3,vent:0};for(let i=0;i<3;i++)demo=E.step(demo,bad,0);demo.notes=state.notes;demo.stage=1;demo.result=null;state=demo;draft=E.copy(demo.controls);view='main';trainingAdvance();render();rebuildPhysical();sfx('fire');trainingSound('alarm')}
 function trainingGeiger(){if(!training.geigerReady){training.geigerReady=true;state.stage=2;state.issues=[0,0,0,0,0,0];state.damage=[];draft=E.copy(state.controls);render()}if(mode==='simple'){openTab('Instruments');$('researchBox').scrollIntoView({behavior:'smooth',block:'start'});refreshTraining()}else chooseView('containment')}
 function requestTrainingExit(){showModal('<div class="boxhead"><h2>Leave tutorial?</h2></div><p>Training progress will be lost.</p><div class="flex"><button id="resumeTraining" class="primary">Keep training</button><button id="confirmTrainingExit">Exit tutorial</button></div>');btn('resumeTraining',closeModal);btn('confirmTrainingExit',finishTraining)}
 function practiceRoute(t){
@@ -1699,7 +1701,7 @@ async function pollLobby(){if(!lobby)return;try{let ans=await api('/api/status',
 function showCode(){showModal('<h2>Research team</h2><div class="screen"><b>'+esc(network.code)+'</b></div><button id="copyCode">Copy match code</button><button id="copyLink">Generate invite URL</button><button id="closeCode">Close</button>');btn('copyCode',()=>copyText(network.code));btn('copyLink',()=>copyText(inviteUrl(network.code,network.base)));btn('closeCode',closeModal)}
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch{showModal('<h2>Copy</h2><textarea id="copyField" rows="3">'+esc(t)+'</textarea><button id="doneCopy">Close</button>');$('copyField').select();btn('doneCopy',closeModal)}}
 function startPoll(){clearInterval(netPoll);netPoll=setInterval(async()=>{if(!network||netBusy||$('game').hidden)return;let net=network;try{let ans=await api('/api/status',{code:net.code,token:net.token},net.base);if(!network||network.code!==net.code||!ans.state)return;if(ans.state.cycle>state.cycle)updateCycle(ans.state);else if(ans.state.rev>state.rev){let old=state;state=ans.state;save();if(tab!=='Notebook'||!$('tabContent').contains(document.activeElement))renderTab();watchAuxiliary(old,state)}if($('netStatus'))$('netStatus').textContent='Connected'}catch{if($('netStatus'))$('netStatus').textContent='Reconnecting…'}},2400)}
-bindImmersion();bindRoomPan();bindDeviceAudioLifecycle();btn('echoExit',()=>closeEcho());btn('echoReplay',()=>{let s=echoState;closeEcho(false);playEcho(s)});btn('controlJump',()=>$('controlStation').scrollIntoView({behavior:'smooth'}));btn('researchJump',()=>$('researchBox').scrollIntoView({behavior:'smooth'}));btn('newButton',setup);btn('tutorialButton',startTraining);btn('helpButton',()=>guide());btn('guideButton',()=>guide());btn('resumeButton',async()=>{if(!localSave)return;let {state:s,identity:i,network:n,mode:m}=localSave;mode=m||mode;if(n){try{let ans=await api('/api/status',{code:n.code,token:n.token},n.base);s=ans.state||s}catch{toast('Server unavailable. Resume when connected.');return}}showGame(s,i,n)});btn('onlineButton',()=>onlineSetup());btn('modeButton',setMode);btn('menuButton',()=>training?requestTrainingExit():goMenu());btn('execute',execute);btn('resetDraft',()=>{if(active()){draft=E.copy(state.controls);renderControls();sfx('click')}});$('resumeButton').hidden=!localSave;
+bindImmersion();bindTrainingFrame();bindDeviceAudioLifecycle();btn('echoExit',()=>closeEcho());btn('echoReplay',()=>{let s=echoState;closeEcho(false);playEcho(s)});btn('controlJump',()=>$('controlStation').scrollIntoView({behavior:'smooth'}));btn('researchJump',()=>$('researchBox').scrollIntoView({behavior:'smooth'}));btn('newButton',setup);btn('tutorialButton',startTraining);btn('helpButton',()=>guide());btn('guideButton',()=>guide());btn('resumeButton',async()=>{if(!localSave)return;let {state:s,identity:i,network:n,mode:m}=localSave;mode=m||mode;if(n){try{let ans=await api('/api/status',{code:n.code,token:n.token},n.base);s=ans.state||s}catch{toast('Server unavailable. Resume when connected.');return}}showGame(s,i,n)});btn('onlineButton',()=>onlineSetup());btn('modeButton',setMode);btn('menuButton',()=>training?requestTrainingExit():goMenu());btn('execute',execute);btn('resetDraft',()=>{if(active()){draft=E.copy(state.controls);renderControls();sfx('click')}});$('resumeButton').hidden=!localSave;
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('echo').hidden){if(echoPhase>=4)closeEcho();return}if(!$('discovery').hidden)closeDiscovery(false);else if(!$('modal').hidden)closeModal();else if(!$('intro').hidden)introEnd();else if(!$('journalClose').hidden)closeJournal();else if(mode==='immersive'&&state)chooseView('main')}});let join=new URLSearchParams(location.search).get('join');if(join)onlineSetup(join);
 </script>
 </body></html>
