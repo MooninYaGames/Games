@@ -475,10 +475,55 @@
 #game .journal-panel #addNote,#game .journal-panel #noteLessonNext,#game .journal-panel #archiveLessonNext,#game .journal-panel #logLessonNext{display:block;width:100%;margin-top:12px}
 @media(max-width:700px){#game.immersive-3d #researchBox.journal-open{padding:8px}#game.immersive-3d #researchBox .paperwrap,.paperwrap{padding:0 9px}.printer-label{font-size:10px}.printer-label small{font-size:8px}#game.immersive-3d[data-view="main"] #phaseFlash{top:48px}}
 </style>
+<style>
+/* v0.9: the room and lesson occupy separate areas, never conceal a reading. */
+#game.immersive-3d.training #visualBox,#game.immersive-3d.training #immersiveHUD{inset:0 var(--lesson-side,0px) var(--lesson-band,0px) 0!important;width:auto!important;height:auto!important}
+#game.immersive-3d.training #trainingBar,#game.immersive-3d.training #trainingBar.action-step,#game.immersive-3d.training #trainingBar.reading-step,#game.immersive-3d.training:has(#dialDock:not([hidden])) #trainingBar.action-step{
+ position:absolute!important;top:auto!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:none!important;transform:none!important;height:auto!important;min-height:0!important;max-height:38dvh!important;box-sizing:border-box;margin:0!important;padding:8px 12px!important;border:0;border-top:1px solid #9a9b70;border-radius:0;pointer-events:auto!important;overflow-y:auto!important;background:#121d15;
+}
+#trainingBar .training-top{display:flex!important;align-items:center;justify-content:space-between;gap:6px;min-height:22px}
+#trainingBar .training-top span{display:inline!important;font-size:10px;letter-spacing:.06em;flex:1}
+#trainingBar .training-top button{min-height:27px;font-size:10px;padding:4px 8px;white-space:nowrap}
+#trainingBar .training-top .lesson-tools{display:flex;gap:6px}
+#game #trainingBar .training-body{margin:3px 0 0}
+#game #trainingBar .training-body h3{font-size:16px;line-height:1.2;margin:2px 0 4px}
+#game #trainingBar .training-body p{font-size:13px;line-height:1.35;margin:3px 0}
+#game #trainingBar .training-actions{margin:6px 0 0}
+#game #trainingBar .training-actions button{font-size:12px;min-height:32px;padding:6px 9px;line-height:1.25}
+#game #trainingBar .practiceChoices{gap:4px}
+#game #trainingBar .practiceChoices.short-answers{grid-template-columns:repeat(3,minmax(0,1fr))}
+#game #trainingBar .practiceChoices.short-answers button{text-align:center}
+#game #trainingBar .training-progress{height:2px;margin-top:6px}
+#game #trainingBar.collapsed .training-body,#game #trainingBar.collapsed .training-progress{display:none!important}
+#game #trainingBar .training-facts{margin:4px 0;gap:4px}
+#game #trainingBar .training-facts span{padding:4px;font-size:10px}
+#game.immersive-3d.training .hud-bottom,#game.immersive-3d.training:has(#trainingBar.action-step) .hud-bottom,#game.immersive-3d.training:has(#trainingBar.reading-step) .hud-bottom,#game.immersive-3d.training:has(#dialDock:not([hidden])) .hud-bottom{bottom:10px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important}
+#game.simple.training #trainingBar{max-height:36dvh;overflow:auto}
+#game.immersive-3d #hudGoal{display:none!important}
+@media (max-height:550px) and (orientation:landscape){
+ #game.immersive-3d.training #trainingBar,#game.immersive-3d.training #trainingBar.action-step,#game.immersive-3d.training #trainingBar.reading-step,#game.immersive-3d.training:has(#dialDock:not([hidden])) #trainingBar.action-step{top:0!important;bottom:0!important;left:auto!important;right:0!important;width:min(39vw,380px)!important;height:auto!important;max-height:none!important;border-top:0;border-left:1px solid #9a9b70}
+ #game.immersive-3d.training #trainingBar.collapsed{width:140px!important}
+}
+.view-pan{position:absolute;top:48%;transform:translateY(-50%);z-index:10;width:32px;height:55px;padding:0;color:#e8e7cd;font:24px var(--mono);background:#0b1512b8;border:1px solid #6e806b;border-radius:3px;touch-action:manipulation}
+#viewPanLeft{left:4px}#viewPanRight{right:4px}.view-pan[hidden]{display:none!important}
+#game.immersive-3d #roomCanvas{touch-action:pan-y}
+#game.immersive-3d .layout>aside.stack.journal-open{display:block!important;position:absolute;inset:0;overflow-y:auto!important;overscroll-behavior:contain;align-items:initial;justify-content:initial}
+#game.immersive-3d #researchBox .journal-panel{overflow:visible!important;max-height:none!important;min-height:0;width:min(650px,100%);margin:0 auto;box-sizing:border-box}
+.journal-nav{display:flex;flex-direction:column;gap:6px;position:sticky;top:0;z-index:9;background:#18231a;border-bottom:1px solid #66745d;padding:5px 3px 7px;margin-bottom:8px;box-shadow:0 4px 8px #0006}
+#journalClose{float:none!important;align-self:flex-end;margin:0!important;min-height:36px;padding:6px 14px}
+#game.immersive-3d #researchBox .paperwrap,.paperwrap{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
+.paperwrap .paper{--paper-length:5600px;box-sizing:border-box;height:var(--paper-length);min-height:var(--paper-length);max-height:none;padding-top:0!important;display:flex;flex-direction:column;overflow:visible!important}
+.paperwrap .paper article{flex:none;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.36 var(--mono);padding:10px 0;border-bottom:1px solid #a4a48a}
+.paperwrap .paper-blank{flex:1 1 auto!important;min-height:0!important}
+.paperwrap .paper .empty-record{padding:12px 0;font:12px/1.35 var(--mono)}
+@media(max-width:550px){.paperwrap .paper{--paper-length:8400px}.paperwrap .paper article{font-size:11px}}
+@media(max-width:350px){.paperwrap .paper{--paper-length:10400px}}
+
+</style>
 </head>
 <body>
 <noscript><p class="nojs">Enable JavaScript to operate the device.</p></noscript>
-<section id="menu" class="menu"><canvas id="menuCanvas" width="800" height="450"></canvas><div class="menugradient"></div><div class="menubody"><div class="filecode">СКРУНДА-1 / LATVIA · 2026</div><h1>THE <span>STABILITY</span> DEVICE</h1><div class="menuopts"><button class="primary" id="newButton">New investigation</button><button id="resumeButton" hidden>Resume investigation</button><button id="onlineButton">Online investigation</button><button id="tutorialButton">Start tutorial</button><button id="helpButton">Field guide</button></div><small>Version 0.8</small></div></section>
+<section id="menu" class="menu"><canvas id="menuCanvas" width="800" height="450"></canvas><div class="menugradient"></div><div class="menubody"><div class="filecode">СКРУНДА-1 / LATVIA · 2026</div><h1>THE <span>STABILITY</span> DEVICE</h1><div class="menuopts"><button class="primary" id="newButton">New investigation</button><button id="resumeButton" hidden>Resume investigation</button><button id="onlineButton">Online investigation</button><button id="tutorialButton">Start tutorial</button><button id="helpButton">Field guide</button></div><small>Version 0.9</small></div></section>
 <main id="game" class="app" hidden><div id="immersiveHUD" hidden>
  <div class="hud-top"><div class="hud-location"><span class="loc-dot"></span><span id="hudLocation">CHAMBER 04</span><span id="hudCycle">CYCLE 000</span></div><div class="hud-topright"><button id="hudMode">Simple mode</button><button id="hudPause" aria-label="Pause menu">☰</button></div></div>
  <div id="hudTurn" hidden></div>
@@ -502,12 +547,12 @@
 <div id="turnblock" class="stack" style="margin-bottom:12px"></div>
 <div class="layout">
 <div class="stack">
-<section id="visualBox" class="box"><div class="boxhead"><small>CHAMBER 04 / DEVICE 01</small><span class="tag" id="sceneTag">LOCAL VIEW</span></div><div id="scene" class="scene"><canvas id="roomCanvas" width="800" height="450"></canvas><div class="scenelabel" id="sceneLabel">MAIN CHAMBER</div><div class="hotspots" id="hotspots"></div><div class="room-badge" id="roomBadge" hidden></div><div class="scene-actions" id="sceneActions" hidden></div><div id="physicalLayer" class="physical-layer" hidden></div></div><div id="physicalHelp"></div><div class="viewbar" id="views"></div></section>
+<section id="visualBox" class="box"><div class="boxhead"><small>CHAMBER 04 / DEVICE 01</small><span class="tag" id="sceneTag">LOCAL VIEW</span></div><div id="scene" class="scene"><canvas id="roomCanvas" width="800" height="450"></canvas><div class="scenelabel" id="sceneLabel">MAIN CHAMBER</div><div class="hotspots" id="hotspots"></div><div class="room-badge" id="roomBadge" hidden></div><div class="scene-actions" id="sceneActions" hidden></div><div id="physicalLayer" class="physical-layer" hidden></div><button id="viewPanLeft" class="view-pan" type="button" aria-label="Look left" hidden>‹</button><button id="viewPanRight" class="view-pan" type="button" aria-label="Look right" hidden>›</button></div><div id="physicalHelp"></div><div class="viewbar" id="views"></div></section>
 <section class="box" id="controlStation"><div class="boxhead"><h3>Control station</h3><span class="tag" id="cycleTag">CYCLE 000</span></div><div class="monitorrow" id="readouts"></div><div class="screen crt" id="screen" style="margin-bottom:12px"></div><div id="controls" class="controls"></div><div class="actrow"><button id="execute" class="danger">EXECUTE</button><button id="resetDraft" class="ghost">Reset</button></div><div id="draftNote" class="muted tiny" style="margin-top:8px"></div></section>
 <section class="box" id="environmentBox"><div class="boxhead"><h3>Environmental issues</h3><span id="severityTag" class="tag"></span></div><div id="issues" class="issuegrid"></div><div id="events" class="notices" style="margin-top:10px"></div></section>
 </div>
 <aside class="stack" id="researchBox">
-<section class="box journal-panel"><button id="journalClose" hidden>Close ×</button><div class="tabs" id="tabs"></div><div id="tabContent"></div></section>
+<section class="box journal-panel"><div class="journal-nav"><button id="journalClose" hidden>Close ×</button><div class="tabs" id="tabs"></div></div><div id="tabContent"></div></section>
 </aside>
 </div></div></main>
 <div id="modal" class="overlay" hidden><div class="dialog" role="dialog" aria-modal="true" id="modalContent"></div></div>
@@ -636,7 +681,7 @@ root.DeviceEngine={V,controlKeys,instrumentKeys,progressiveTarget,NAMES,ISSUES,L
 <script>
 'use strict';
 const E=DeviceEngine,$=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),CL=(x,a,b)=>Math.max(a,Math.min(b,x)),fmt=x=>String(x).padStart(3,'0');
-const K='stability_device_v01_save',P='stability_device_v01_prefs';let prefs={},localSave=null;try{prefs=JSON.parse(localStorage.getItem(P)||'{}');localSave=JSON.parse(localStorage.getItem(K)||'null')}catch{}let state=null,draft=null,mode=prefs.mode||'immersive',view='main',tab='Log',instrumentPlace=0,identity=0,record=null,docOpen=null,endingShown=false,network=null,netBusy=false,netPoll=null,helpIndex=0,sceneZoom={x:400,y:225,z:1},lastCycle=-1,activeNoteMode='custom',toastTimer=null;
+const K='stability_device_v01_save',P='stability_device_v01_prefs';let prefs={},localSave=null;try{prefs=JSON.parse(localStorage.getItem(P)||'{}');localSave=JSON.parse(localStorage.getItem(K)||'null')}catch{}let state=null,draft=null,mode=prefs.mode||'immersive',view='main',tab='Log',instrumentPlace=0,identity=0,record=null,docOpen=null,endingShown=false,network=null,netBusy=false,netPoll=null,helpIndex=0,sceneZoom={x:400,y:225,z:1},lastCycle=-1,activeNoteMode='statement',toastTimer=null;
 function storePrefs(){try{localStorage.setItem(P,JSON.stringify(prefs))}catch{}}
 function save(){if(!state||training)return;try{localStorage.setItem(K,JSON.stringify({state,network,identity,mode}));localSave={state,network,identity,mode}}catch{toast('Local storage unavailable. Keep this session open.')}}
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3400)}
@@ -645,13 +690,13 @@ function closeModal(){$('modal').hidden=true}
 function btn(id,fn){$(id).onclick=fn}
 function goMenu(){resetAuxiliary();resetRadio();if(training){finishTraining();return}resetDiscoveries();if(state)save();clearInterval(netPoll);netPoll=null;$('game').hidden=true;$('menu').hidden=false;$('resumeButton').hidden=!localSave;closeModal()}
 function active(){return !!state&&!state.result&&!netBusy&&identity===state.turn}
-function showGame(s,who=0,net=null){resetAuxiliary();resetRadio();resetImmersion();cam3=null;lastPhysicalView='';resetDiscoveries();state=s;identity=who;network=net;draft=E.copy(s.controls);view='main';tab='Log';record=null;docOpen=null;endingShown=false;lastCycle=s.cycle;$('menu').hidden=true;$('game').hidden=false;closeModal();render();save();if(network)startPoll()}
+function showGame(s,who=0,net=null){resetAuxiliary();resetRadio();resetImmersion();cam3=null;lastPhysicalView='';resetDiscoveries();state=s;identity=who;network=net;draft=E.copy(s.controls);view='main';viewPanIndex=2;tab='Log';record=null;docOpen=null;endingShown=false;lastCycle=s.cycle;$('menu').hidden=true;$('game').hidden=false;closeModal();render();save();if(network)startPoll()}
 function setMode(){mode=mode==='immersive'?'simple':'immersive';if(!training){prefs.mode=mode;storePrefs()}render();rebuildPhysical();refreshTraining();save()}
 function setup(){showModal('<div class="boxhead"><h2>New investigation</h2><button id="closeSetup">Close</button></div><div class="formrow"><label>Players<select id="count">'+Array.from({length:8},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+(i===0?' — Solo':' — Local co-op')+'</option>').join('')+'</select></label><label>Difficulty<select id="difficulty">'+Object.keys(E.DIFF).map(x=>'<option '+(x==='Normal'?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label>Length<select id="length"><option>Short</option><option selected>Standard</option><option>Long</option></select></label><label>Machine seed (optional)<input id="seed" maxlength="10" placeholder="Random"></label></div><div id="names" class="stack"></div><button id="begin" class="primary">ENTER SKRUNDA-1</button>');const names=()=>{let n=+$('count').value;$('names').hidden=n===1;$('names').innerHTML=n===1?'':Array.from({length:n},(_,i)=>'<label>Player '+(i+1)+' name (optional)<input maxlength="24" id="name'+i+'" placeholder="Player '+(i+1)+'" value="'+(i===0?esc(prefs.name&&!/^Researcher(?: \d+)?$/.test(prefs.name)?prefs.name:''):'')+'"></label>').join('')};names();$('count').onchange=names;btn('closeSetup',closeModal);btn('begin',()=>{let n=+$('count').value,players=n===1?[(prefs.name&&!/^Researcher(?: \d+)?$/.test(prefs.name)?prefs.name:'Operator')]:Array.from({length:n},(_,i)=>$('name'+i).value.trim()||'Player '+(i+1));if(n>1&&$('name0').value.trim()){prefs.name=players[0];storePrefs()}let raw=$('seed').value.trim(),seed=raw?hash(raw):Math.floor(Math.random()*4294967295);if(/^\d+$/.test(raw))seed=Number(raw)>>>0;showGame(E.create(seed,$('difficulty').value,$('length').value,players));introStart()})}
 function hash(s){let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
 const viewNames={main:'Main chamber',signal:'Signal station',scope:'Oscilloscope',terminal:'Directive terminal',dialF:'Frequency dial',dialV:'Voltage dial',cooling:'Cooling bank',pressure:'Pressure gauge',thermal:'Thermal probe',environment:'Alarm board',electrical:'Electrical cabinet',containment:'Containment',printer:'Printer & archive',executePodium:'EXECUTE podium',geigerView:'Geiger counter',radio:'Auxiliary receiver',auth:'Contour 00'};
 const viewTargets={main:{x:400,y:225,z:1},signal:{x:400,y:208,z:1.65},cooling:{x:240,y:215,z:1.8},electrical:{x:575,y:215,z:1.85},containment:{x:610,y:205,z:2.05},printer:{x:265,y:285,z:1.75}};
-function chooseView(v){if(!allowedView(v))return;if(v!==view)physicalSfx(['scope','terminal','pressure','thermal','dialF','dialV','environment'].includes(v)?'focus':'travel');view=v;if(mode==='simple'&&v==='auth')tab='Authorization';if(mode==='simple'&&v==='radio')tab='Receiver';if(v==='printer'){tab='Log';record=null}if(v==='containment'){tab='Instruments';instrumentPlace=1}if(v==='cooling'){tab='Instruments';instrumentPlace=2}if(v==='signal'){tab='Instruments';instrumentPlace=3}if(v==='electrical'){tab='Instruments';instrumentPlace=0}render();rebuildPhysical();onInspectView(v);}
+function chooseView(v){if(!allowedView(v))return;if(v!==view)physicalSfx(['scope','terminal','pressure','thermal','dialF','dialV','environment'].includes(v)?'focus':'travel');resetViewPan(v,view);view=v;if(mode==='simple'&&v==='auth')tab='Authorization';if(mode==='simple'&&v==='radio')tab='Receiver';if(v==='printer'){tab='Log';record=null}if(v==='containment'){tab='Instruments';instrumentPlace=1}if(v==='cooling'){tab='Instruments';instrumentPlace=2}if(v==='signal'){tab='Instruments';instrumentPlace=3}if(v==='electrical'){tab='Instruments';instrumentPlace=0}render();rebuildPhysical();onInspectView(v);}
 function displayEvent(t){if(t==='Autonomous operation concluded.')return 'Manual control available.';if(t==='Autonomous operation restored.')return 'All directives satisfied.';return t==='A dormant radio receiver comes alive.'?'An auxiliary circuit relays a transmission.':t}
 function goalText(g){let n=g.key.startsWith('geiger')?'Geiger / '+E.LOCS[Number(g.key.slice(6))]:{signal:'Signal',pressure:'Pressure',temp:'Temperature',radiation:'Radioactive contamination index',relay:'Relay indicator'}[g.key];return n+' '+(g.op==='range'?g.v.join('–'):g.op==='max'?'≤ '+g.v:'= '+g.v)+(g.key==='temp'?'°C':'')}
 const phases=['Signal calibration','Pressure synchronization','Containment alignment','Thermal correction','Core synchronization'];
@@ -673,15 +718,15 @@ $('controls').innerHTML=html;$('controls').querySelectorAll('button').forEach(b=
 function renderSceneActions(){let el=$('sceneActions'),badge=$('roomBadge');if(!state||!el)return;el.hidden=true;el.innerHTML='';badge.hidden=Math.max(...state.issues)<18;badge.textContent=badge.hidden?'':'ENVIRONMENTAL ACTIVITY';}
 const tabs=['Log','Notebook','Instruments','Archive','Receiver','Authorization'];function openTab(t){tab=t;docOpen=null;record=null;renderTab();if(mode==='immersive'&&using3D&&t!=='Instruments')openJournal(t)}
 function renderTab(){if(!state)return;const oldNote=tab==='Notebook'&&$('noteType')?Object.fromEntries(['noteType','noteSub','noteRel','noteObj','noteCond','customNote'].filter(k=>$(k)).map(k=>[k,$(k).value])):null;if(['Receiver','Authorization'].includes(tab)&&(!radioAvailable(state)||mode==='immersive'))tab='Log';$('tabs').innerHTML=tabs.filter(t=>!['Receiver','Authorization'].includes(t)||(mode==='simple'&&radioAvailable(state))).map(t=>'<button class="'+(tab===t?'selected':'')+'" data-tab="'+t+'">'+t+(t==='Archive'?' ('+archiveKeys(state).length+')':'')+'</button>').join('');$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>openTab(b.dataset.tab));let s=state,html='';
-if(tab==='Log'){html='<div class="boxhead"><h3>Operation record</h3><small>'+s.log.length+'/20</small></div><div class="printer-body" aria-label="Dot-matrix printer"><div class="printer-label">МАТРИЧНЫЙ ПРИНТЕР <small>DOT MATRIX</small><i></i></div><div class="printer-roller"></div></div><div class="paperwrap" id="paperwrap"><div class="paper">'+(!s.log.length?'<article>ОБЪЕКТ СТАБИЛИЗАЦИИ<br>WAITING FOR FIRST CYCLE</article>':s.log.slice().reverse().map(l=>'<article><b>CYCLE '+fmt(l.cycle)+'  /  '+esc(l.actor.toUpperCase())+'</b>\n'+esc(l.changes.join('\n'))+'\nEXECUTE\n'+logReadings(l)+'\n'+esc(l.events.map(displayEvent).join('\n'))+'</article>').join(''))+'<div class="paper-blank" style="--blank:'+Math.max(0,20-s.log.length)+'"></div></div></div><div class="shred"><div class="shred-intake"><div class="shred-paper"></div><i></i></div><div class="shred-face"><span class="shred-screw"></span><span class="shred-plate">ШРЕДЕР / AUTO FEED</span><span class="shred-led"></span><span class="shred-screw"></span></div><div class="shred-vent"></div></div>'; }
-if(tab==='Notebook'&&lessonIs('note')){let saved=!!training.noteSaved;html='<div class="boxhead"><h3>Shared notebook</h3><small>'+researchNotes(s).length+' NOTES</small></div>'+(saved?'<div class="training-feedback evidence-saved">✓ Saved in your notebook.</div>':'<label>Write what you learned<textarea id="customNote" rows="3" maxlength="1600" placeholder="Frequency +1 increased signal by 2."></textarea></label><input type="hidden" id="noteType" value="Conclusion"><button class="primary trainingFocus" id="addNote">Add note</button>')+researchNotes(s).slice().reverse().map(n=>'<article class="note"><small>'+esc(n.type)+'</small><p>'+esc(n.text)+'</p></article>').join('')+(saved?'<button class="primary" id="noteLessonNext">Continue to archive</button>':'')}
-else if(tab==='Notebook'){html='<div class="boxhead"><h3>Shared notebook</h3><small>'+researchNotes(s).length+' NOTES</small></div><div class="flex"><button data-notemode="statement" class="'+(activeNoteMode==='statement'?'selected':'')+'">Build a statement</button><button data-notemode="custom" class="'+(activeNoteMode==='custom'?'selected':'')+'">Write freely</button></div><div class="stack" style="margin-top:10px"><label>Note type<select id="noteType"><option>Observation</option><option>Hypothesis</option><option>Conclusion</option><option>Note</option></select></label>';let subjects=[...E.controlKeys(s).map(k=>E.NAMES[k]),...E.instrumentKeys(s).map(k=>({signal:'Signal',pressure:'Pressure',temp:'Temperature',radiation:'Radioactive contamination',relay:'Relay indicator',geiger:'Geiger reading'}[k])),'Previous cycle'];if(activeNoteMode==='statement')html+='<label>Subject<select id="noteSub">'+subjects.map(v=>'<option>'+v+'</option>').join('')+'</select></label><label>Relationship<select id="noteRel">'+['changes','increases','decreases','doubles','reverses','activates','disables','depends on','has no effect on','equals'].map(v=>'<option>'+v+'</option>').join('')+'</select></label><label>Affected reading or control<select id="noteObj">'+subjects.map(v=>'<option>'+v+'</option>').join('')+'</select></label><label>Details<input id="noteCond" maxlength="250" placeholder="Optional details"></label>';
+if(tab==='Log'){html='<div class="boxhead"><h3>Operation record</h3><small>'+s.log.length+'/20</small></div><div class="printer-body" aria-label="Dot-matrix printer"><div class="printer-label">МАТРИЧНЫЙ ПРИНТЕР <small>DOT MATRIX</small><i></i></div><div class="printer-roller"></div></div><div class="paperwrap" id="paperwrap"><div class="paper">'+(!s.log.length?'<div class="empty-record">ОБЪЕКТ СТАБИЛИЗАЦИИ<br>WAITING FOR FIRST CYCLE</div>':s.log.slice().reverse().map(l=>'<article><b>CYCLE '+fmt(l.cycle)+'  /  '+esc(l.actor.toUpperCase())+'</b>\n'+esc(l.changes.join('\n'))+'\nEXECUTE\n'+logReadings(l)+'\n'+esc(l.events.map(displayEvent).join('\n'))+'</article>').join(''))+'<div class="paper-blank"></div></div></div><div class="shred"><div class="shred-intake"><div class="shred-paper"></div><i></i></div><div class="shred-face"><span class="shred-screw"></span><span class="shred-plate">ШРЕДЕР / AUTO FEED</span><span class="shred-led"></span><span class="shred-screw"></span></div><div class="shred-vent"></div></div>'; }
+if(tab==='Notebook'){html='<div class="boxhead"><h3>Shared notebook</h3><small>'+researchNotes(s).length+' NOTES</small></div><div class="flex"><button data-notemode="statement" class="'+(activeNoteMode==='statement'?'selected':'')+'">Build a statement</button><button data-notemode="custom" class="'+(activeNoteMode==='custom'?'selected':'')+'">Write freely</button></div><div class="stack" style="margin-top:10px"><label>Note type<select id="noteType"><option>Observation</option><option>Hypothesis</option><option>Conclusion</option><option>Note</option></select></label>';let subjects=[...E.controlKeys(s).map(k=>E.NAMES[k]),...E.instrumentKeys(s).map(k=>({signal:'Signal',pressure:'Pressure',temp:'Temperature',radiation:'Radioactive contamination',relay:'Relay indicator',geiger:'Geiger reading'}[k])),'Previous cycle'];if(activeNoteMode==='statement')html+='<label>Subject<select id="noteSub">'+subjects.map(v=>'<option>'+v+'</option>').join('')+'</select></label><label>Relationship<select id="noteRel">'+['changes','increases','decreases','doubles','reverses','activates','disables','depends on','has no effect on','equals'].map(v=>'<option>'+v+'</option>').join('')+'</select></label><label>Affected reading or control<select id="noteObj">'+subjects.map(v=>'<option>'+v+'</option>').join('')+'</select></label><label>Details<input id="noteCond" maxlength="250" placeholder="Optional details"></label>';
 else html+='<textarea id="customNote" rows="4" maxlength="1600" placeholder="What did you discover?"></textarea>';html+='<button class="primary" id="addNote">Add note</button></div><div style="margin-top:12px">'+researchNotes(s).slice().reverse().map(n=>'<article class="note"><div class="flex spread"><span class="tag">'+esc(n.type)+'</span><small>'+esc(n.author)+' / C'+fmt(n.cycle)+'</small></div><p>'+esc(n.text)+'</p>'+(n.actor===identity?'<button class="ghost tiny" data-delnote="'+esc(n.id)+'" style="margin-top:6px;padding:4px 8px">Remove</button>':'')+'</article>').join('')+'</div>'}
 if(tab==='Instruments'){let keys=E.instrumentKeys(s),reading=s.out.readings[instrumentPlace],angle=CL(reading/30,0,1)*120-60;html='<div class="stack"><div class="instrument"><h3>Oscilloscope</h3><canvas id="scope" width="300" height="88" style="background:#08160e;width:100%"></canvas><strong>SIGNAL '+s.out.signal+'</strong></div><div class="instrument"><h3>Pressure gauge</h3><strong>'+s.out.pressure+' kPa</strong></div>'+(keys.includes('temp')?'<div class="instrument"><h3>Thermal probe</h3><strong>'+s.out.temp+' °C</strong></div>':'')+(keys.includes('geiger')?'<div class="instrument"><h3>Geiger counter</h3><label>Probe location<select id="place">'+E.LOCS.map((v,i)=>'<option value="'+i+'" '+(i===instrumentPlace?'selected':'')+'>'+v+'</option>').join('')+'</select></label><div class="geiger"><div class="geigerdial"><i style="--needle:'+angle+'deg"></i></div><strong>'+reading+'</strong></div><button id="measure">Listen / measure</button></div>':'')+'</div>'}
 if(tab==='Receiver'&&radioAvailable(s))html=radioSimpleMarkup();if(tab==='Authorization'&&radioAvailable(s))html=authMarkup();if(tab==='Archive'){let docs=archiveDocs(s),keys=archiveKeys(s);if(docOpen&&keys.includes(docOpen)){let d=docs[docOpen];html='<button id="backDocs" class="ghost" style="margin-bottom:10px">← Archive</button><div class="docpaper"><b>'+esc(d.title.toUpperCase())+'</b>\n'+esc(d.date)+'\n-------------------------\n'+esc(d.body)+'</div>'+(docOpen==='auxEcho'?'<button id="replayAux" class="primary">Replay recovered interval</button>':'')}else html='<div class="boxhead"><h3>Recovered documents</h3></div>'+keys.slice().reverse().map(k=>'<button class="archive-item" data-doc="'+k+'"><small>'+esc(docs[k].date)+'</small>'+esc(docs[k].title)+'</button>').join('')}
 if(tab==='Archive'&&lessonIs('archive'))html+='<div class="training-feedback">'+(docOpen?'Documents remain available in the archive.':'Open the practice document to see how the archive works.')+'</div>'+(docOpen?'<button class="primary" id="archiveLessonNext">Continue tutorial</button>':'');
-if(tab==='Log'&&lessonIs('log'))html+='<div class="training-feedback">Compare the two cycles. Scroll down to see where old paper enters the shredder.</div><button class="primary" id="logLessonNext">Continue to notebook</button>';
-$('tabContent').innerHTML=html;if(oldNote)for(let [k,v] of Object.entries(oldNote))if($(k))$(k).value=v;if(tab==='Receiver')bindRadioSimple();if(tab==='Authorization')bindAuth($('tabContent'));if($('replayAux'))btn('replayAux',()=>playEcho(state));if($('logLessonNext'))btn('logLessonNext',()=>{closeJournal();trainingAdvance()});if($('noteLessonNext'))btn('noteLessonNext',()=>{closeJournal();trainingAdvance()});if($('archiveLessonNext'))btn('archiveLessonNext',()=>{closeJournal();trainingAdvance()});if(tab==='Notebook'){$('tabContent').querySelectorAll('[data-notemode]').forEach(b=>b.onclick=()=>{activeNoteMode=b.dataset.notemode;renderTab()});if($('addNote'))btn('addNote',async()=>{let body=lessonIs('note')||activeNoteMode==='custom'?$('customNote').value:$('noteSub').value+' '+$('noteRel').value+' '+$('noteObj').value.toLowerCase()+($('noteCond').value.trim()?' — '+$('noteCond').value.trim():'')+'.',type=$('noteType').value;await noteAction('add',{body,type})});$('tabContent').querySelectorAll('[data-delnote]').forEach(b=>b.onclick=()=>noteAction('delete',{id:b.dataset.delnote}))}
+if(tab==='Log'&&lessonIs('log'))html='<button class="primary" id="logLessonNext">Continue to notebook</button>'+html;
+if(tab==='Notebook'&&lessonIs('note')&&training.noteSaved)html='<div class="training-feedback evidence-saved">Note saved.</div><button class="primary" id="noteLessonNext">Continue to archive</button>'+html;
+$('tabContent').innerHTML=html;if(oldNote)for(let [k,v] of Object.entries(oldNote))if($(k))$(k).value=v;if(tab==='Receiver')bindRadioSimple();if(tab==='Authorization')bindAuth($('tabContent'));if($('replayAux'))btn('replayAux',()=>playEcho(state));if($('logLessonNext'))btn('logLessonNext',()=>{closeJournal();trainingAdvance()});if($('noteLessonNext'))btn('noteLessonNext',()=>{closeJournal();trainingAdvance()});if($('archiveLessonNext'))btn('archiveLessonNext',()=>{closeJournal();trainingAdvance()});if(tab==='Notebook'){$('tabContent').querySelectorAll('[data-notemode]').forEach(b=>b.onclick=()=>{activeNoteMode=b.dataset.notemode;renderTab()});if($('addNote'))btn('addNote',async()=>{let body=activeNoteMode==='custom'?$('customNote').value:$('noteSub').value+' '+$('noteRel').value+' '+$('noteObj').value.toLowerCase()+($('noteCond').value.trim()?' — '+$('noteCond').value.trim():'')+'.',type=$('noteType').value;await noteAction('add',{body,type})});$('tabContent').querySelectorAll('[data-delnote]').forEach(b=>b.onclick=()=>noteAction('delete',{id:b.dataset.delnote}))}
 if(tab==='Instruments'){if($('place')){$('place').onchange=()=>{instrumentPlace=+$('place').value;renderTab()};btn('measure',()=>geigerSound())}drawScope()}if(tab==='Archive'){if($('backDocs'))btn('backDocs',()=>{docOpen=null;renderTab()});$('tabContent').querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>{docOpen=b.dataset.doc;renderTab()})}
 }
 async function noteAction(action,data){let old=state;try{if(network){let net=network,ans=await api('/api/note',{code:net.code,token:net.token,action,...data});if(!network||network.code!==net.code)return;if(ans.state.cycle>state.cycle)updateCycle(ans.state);else if(ans.state.rev>=state.rev)state=ans.state}else{state=action==='add'?E.addNote(state,identity,data.body,data.type):E.deleteNote(state,identity,data.id)}if(action==='add'){if($('customNote'))$('customNote').value='';if($('noteCond'))$('noteCond').value=''}renderTab();save();watchAuxiliary(old,state);sfx('click');if(action==='add')trainingNoteAdded()}catch(e){toast(e.message)}}
@@ -700,7 +745,62 @@ let introIndex=0,introTimer=null,introStartTime=0;
 function introStart(){cinemaStart()}
 function introEnd(){endCinema()}
 btn('skipIntro',e=>{e.stopPropagation();introEnd()});$('intro').addEventListener('click',()=>{if(!$('intro').hidden)$('skipIntro').hidden=false});
-let ac;function audioCtx(){try{ac??=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}catch{return null}}
+/* The HELL POOP v1.23 lifecycle: rebuild the iOS graph after backgrounding,
+   retry on foreground, and recover synchronously on the next user gesture. */
+let ac=null,audioPending=false,recovering=false,foregroundRetries=0,iosNeedsGraph=false,backgrounded=false,pausedIntro=null,cinematicResume=false;
+const iosAudio=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function audioCtx(){try{
+ if(document.hidden)return null;
+ if(ac?.state==='closed'){ac=null;radioAudioBuffers=null}
+ ac??=new(window.AudioContext||window.webkitAudioContext)();
+ if(ac.state!=='running'&&(!audioPending||navigator.userActivation?.isActive)){
+   audioPending=true;let ctx=ac;ctx.resume().catch(()=>{}).finally(()=>{if(ac===ctx)audioPending=false});setTimeout(()=>{if(ac===ctx)audioPending=false},400);
+ }return ac
+}catch{return null}}
+function resetDeviceAudioGraph(){let old=ac;stopRadioSource();radioAudioBuffers=null;radioIndex=0;radioNoiseAt=0;ac=null;audioPending=false;recovering=false;if(old&&old.state!=='closed')try{old.close().catch(()=>{})}catch{}audioCtx()}
+function recoverDeviceAudio(gesture=false){
+ if(document.hidden)return;
+ if(iosAudio&&iosNeedsGraph){iosNeedsGraph=false;resetDeviceAudioGraph()}
+ else if(iosAudio&&gesture&&ac&&ac.state!=='running'&&!audioPending)resetDeviceAudioGraph();
+ else if(ac||gesture||radioPower)audioCtx();
+ if(ac&&ac.state!=='running'&&(gesture||!recovering)){
+   recovering=true;let ctx=ac;ctx.resume().catch(()=>{}).finally(()=>{if(ac===ctx)recovering=false});setTimeout(()=>{if(ac===ctx)recovering=false},800);
+ }
+ if(gesture&&ac?.state!=='running')ac?.resume().catch(()=>{});
+ if(cinematicResume&&!$('intro').hidden&&cinematicAudio&&(gesture||cinematicAudio.paused)){
+   let media=cinematicAudio;media.play().then(()=>{if(cinematicAudio===media)cinematicResume=false}).catch(()=>{});
+ }
+ if(radioPower)radioTick();
+}
+function retryForegroundAudio(){let id=++foregroundRetries;for(let delay of [0,100,350,900,1800,3500])setTimeout(()=>{if(id===foregroundRetries&&!document.hidden)recoverDeviceAudio()},delay)}
+function suspendDeviceAudio(){
+ foregroundRetries++;if(backgrounded)return;backgrounded=true;
+ if(iosAudio)iosNeedsGraph=true;
+ stopRadioSource();radioIndex=0;radioNoiseAt=0;
+ if(!$('intro').hidden){pausedIntro={index:introIndex,elapsed:Math.max(0,Math.min(CINEMA[introIndex].duration,performance.now()-introStartTime))};clearTimeout(introTimer);clearCinematic();if(cinematicAudio)cinematicAudio.pause()}
+ if(!iosAudio&&ac?.state==='running')ac.suspend().then(()=>{if(!document.hidden)retryForegroundAudio()}).catch(()=>{});
+}
+function foregroundDeviceAudio(){
+ if(document.hidden)return;let was=backgrounded;backgrounded=false;
+ if(pausedIntro&&!$('intro').hidden&&pausedIntro.index===introIndex){let p=pausedIntro;pausedIntro=null;introStartTime=performance.now()-p.elapsed;let offset=CINEMA.slice(0,introIndex).reduce((n,x)=>n+x.duration,0)/1000+p.elapsed/1000;
+ if(cinematicAudio&&offset<42){try{cinematicAudio.currentTime=offset;cinematicResume=true}catch{}}
+ introTimer=setTimeout(()=>{if(introIndex<CINEMA.length-1){introIndex++;showCinema()}else endCinema()},Math.max(0,CINEMA[introIndex].duration-p.elapsed))}
+ else pausedIntro=null;
+ if(was||iosNeedsGraph)recoverDeviceAudio();
+ retryForegroundAudio();
+}
+function bindDeviceAudioLifecycle(){
+ window.addEventListener('blur',()=>{if(document.hidden)suspendDeviceAudio()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)suspendDeviceAudio();else foregroundDeviceAudio()});
+ window.addEventListener('focus',foregroundDeviceAudio);
+ window.addEventListener('pageshow',foregroundDeviceAudio);
+ window.addEventListener('pagehide',suspendDeviceAudio);
+ document.addEventListener('resume',foregroundDeviceAudio);
+ window.addEventListener('pointerdown',()=>recoverDeviceAudio(true),{capture:true});
+ window.addEventListener('touchend',()=>recoverDeviceAudio(true),{passive:true});
+ window.addEventListener('click',()=>recoverDeviceAudio(true),{capture:true});
+}
+
 function tone(freq,dur=.05,gain=.07,type='sine',delay=0,end=freq){let c=audioCtx();if(!c)return;let t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(Math.max(1,end),t+dur);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(gain,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.01)}
 function noise(dur=.08,gain=.08,filter=1600,delay=0,type='bandpass'){let c=audioCtx();if(!c)return;let t=c.currentTime+delay,b=c.createBuffer(1,Math.ceil(c.sampleRate*dur),c.sampleRate),data=b.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length);let src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=b;f.type=type;f.frequency.value=filter;g.gain.value=gain;src.connect(f);f.connect(g);g.connect(c.destination);src.start(t)}
 function sfx(type){if(type==='execute'){noise(.08,.19,900);tone(68,.34,.14,'triangle',.10,36);noise(.34,.13,145,.08,'lowpass');for(let i=0;i<5;i++)noise(.025,.10,1800,.18+i*.066);tone(550,.10,.03,'triangle',.56,620)}if(type==='click'){noise(.035,.11,1800);tone(105,.035,.09,'triangle',0,55)}if(type==='execute'){tone(90,.15,.13,'triangle',0,35);noise(.14,.13,260);noise(.09,.13,1800,.10)}if(type==='printer'){for(let i=0;i<16;i++)noise(.025,.08,1700,.035*i);noise(.2,.08,500,.57)}if(type==='steam'){noise(.65,.15,2300);noise(.24,.08,470,.04)}if(type==='spark'){for(let i=0;i<5;i++){noise(.1,.12,3000,i*.1);tone(120,.08,.08,'sawtooth',i*.1,320)}}if(type==='fire'){for(let i=0;i<9;i++)noise(.045,.09,1500,i*.073);noise(.5,.08,450)}if(type==='ice'){noise(.38,.12,3200);tone(890,.15,.04,'triangle',.16,390)}if(type==='rumble'){tone(42,.8,.12,'triangle',0,22);noise(.85,.13,200,0,'lowpass')}if(type==='door'){tone(61,.7,.21,'triangle',0,31);noise(.6,.19,300);noise(.12,.16,1100,.57)}if(type==='success'){tone(625,.105,.055,'sine',0,625);tone(940,.14,.055,'sine',.14,940);noise(.065,.10,900);noise(.07,.12,1450,.12);noise(.18,.08,450,.27)}}
@@ -1124,7 +1224,7 @@ function rebuildPhysical(){const layer=$('physicalLayer');if(!layer)return;layer
 }
 function positionPhysical(){let layer=$('physicalLayer'),vp=latestWorld?.vp;if(!layer||layer.hidden||!vp)return;let a=active(),d=a?draft:state.controls;
  const mobile=layer.clientWidth<600,project=pos=>Retro3D.project(pos,vp);
- const place=(b,p,margin=4)=>{b.hidden=!p.visible;if(b.hidden)return;let half=Math.min(24,((b.offsetWidth||70)/2+4)/Math.max(1,layer.clientWidth)*100);b.style.left=CL(p.x*100,Math.max(margin,half),100-Math.max(margin,half))+'%';b.style.top=CL(p.y*100,8,94)+'%'};
+ const place=(b,p,margin=4)=>{b.hidden=!p.visible||(panStops(view,currentRoomAspect()).length>0&&(p.x<.025||p.x>.975));if(b.hidden)return;let half=Math.min(24,((b.offsetWidth||70)/2+4)/Math.max(1,layer.clientWidth)*100);b.style.left=CL(p.x*100,Math.max(margin,half),100-Math.max(margin,half))+'%';b.style.top=CL(p.y*100,8,94)+'%'};
  for(let b of layer.querySelectorAll('[data-station]')){let c=Retro3D.stations.find(x=>x.id===b.dataset.station),p=project(c.pos);if(mobile){if(c.id==='electrical')p.y-=.075;if(c.id==='containment')p.y+=.028;if(c.id==='printer')p.y+=.035;if(c.id==='executePodium')p.y+=.035}place(b,p);b.classList.toggle('trainingFocus',trainingTarget(c.id))}
  const labels={scopeInspect:[-.94,1.88,-2.24],terminalInspect:[.72,1.88,-2.24],pressureInspect:[-4.18,1.56,-2.07],thermalInspect:[-3.38,1.56,-2.07],f:[-.96,.995,-1.40],v:[.04,.995,-1.40],p:[.94,1.00,-1.48],c:[1.48,1.00,-1.48],val:[-3.86,.55,-1.85],vent:[-2.90,.62,-1.94],r:[3.13,.90,-1.91],geiger:[4.86,1.00,-1.88],geigerProbe:[4.60,.98,-1.86],geigerMeasure:[5.10,.98,-1.86],log:[-4.13,.91,.20],archive:[-3.34,.73,.15],execute:[1.95,1.29,.57],radioPower:[-4.81,1.25,-1.66],authInspect:[-3.22,1.005,.16]};
  for(let b of layer.querySelectorAll('[data-physical]')){let c=Retro3D.controls.find(x=>x.id===b.dataset.physical),p=project(labels[c.id]||c.pos);place(b,p);b.disabled=c.id==='radioPower'?!a:c.kind==='inspect'||['f','v'].includes(c.id)?false:c.kind==='execute'?!a||!trainingCanExecute():!a||!trainingCanSet(c.id);let strong=b.querySelector('strong');strong.textContent=c.id==='geigerProbe'?['MAIN','CAB','COOL','SIG'][instrumentPlace]:c.id==='radioPower'?(radioPower?'ON':'OFF'):c.kind==='inspect'||c.kind==='execute'?'':E.shortVal(c.id,d[c.id]);b.classList.toggle('trainingFocus',trainingTarget(c.id))}
@@ -1134,14 +1234,37 @@ function positionPhysical(){let layer=$('physicalLayer'),vp=latestWorld?.vp;if(!
 }
 function update3DViewport(){let root=$('game');root.classList.toggle('three-room',using3D);root.classList.toggle('immersive-3d',using3D&&mode==='immersive');if(lastPhysicalView!==view+'-'+state?.stage+'-'+Number(state?.issues.some(a=>a>0))||$('physicalLayer').hidden!==!physicalReady())rebuildPhysical();if(mode==='simple')$('physicalLayer').hidden=true;else if(!using3D)$('physicalHelp').textContent='';}
 // Apply the viewport framing to the destination pose before moving the camera.
+let viewPanIndex=2;
+function panStops(which,aspect){
+ if(which==='main')return [-4.2,-2.1,0,2.1,4.2];
+ if(which==='signal'&&aspect<.97)return [-1.03,.05,1.12];
+ if(which==='cooling'&&aspect<.85)return [-4.02,-3.5,-2.96];
+ return [];
+}
+function currentRoomAspect(){let c=$('roomCanvas');return c&&c.clientHeight?c.clientWidth/c.clientHeight:1.6}
+function resetViewPan(v,old){
+ if(v===old)return;
+ if(v==='main'){viewPanIndex=['cooling','pressure','thermal','printer','auth','radio'].includes(old)?0:['electrical','containment','geigerView'].includes(old)?4:old==='executePodium'?3:2}
+ else if(v==='signal'){let t=lesson();viewPanIndex=t?.inspect==='terminal'||old==='terminal'||old==='dialV'?2:t?.inspect==='scope'||t?.control==='f'||t?.recovery||old==='scope'||old==='dialF'?0:1}
+ else if(v==='cooling'){viewPanIndex=lesson()?.inspect==='pressure'||old==='pressure'?0:lesson()?.recovery||old==='thermal'?2:1}
+ else viewPanIndex=0;
+}
+function updateRoomPan(){let stops=panStops(view,currentRoomAspect()),valid=physicalReady()&&stops.length>1,i=CL(viewPanIndex,0,Math.max(0,stops.length-1));for(let [id,hide] of [['viewPanLeft',!valid||i===0],['viewPanRight',!valid||i===stops.length-1]]){let e=$(id);if(e)e.hidden=hide}}
+function moveRoomPan(delta){let stops=panStops(view,currentRoomAspect());if(!stops.length)return;viewPanIndex=CL(viewPanIndex+delta,0,stops.length-1);updateRoomPan()}
+function syncTrainingFrame(){let root=$('game'),b=$('trainingBar');if(!root||!b)return;let visible=!!training&&mode==='immersive'&&using3D&&!b.hidden;let side=visible&&matchMedia('(max-height:550px) and (orientation:landscape)').matches;root.style.setProperty('--lesson-band',visible&&!side?Math.ceil(b.getBoundingClientRect().height)+'px':'0px');root.style.setProperty('--lesson-side',side?Math.ceil(b.getBoundingClientRect().width)+'px':'0px')}
+function bindRoomPan(){btn('viewPanLeft',()=>moveRoomPan(-1));btn('viewPanRight',()=>moveRoomPan(1));let swipe=null,c=$('roomCanvas');c.addEventListener('pointerdown',e=>{swipe={x:e.clientX,y:e.clientY,id:e.pointerId};try{c.setPointerCapture(e.pointerId)}catch{}});c.addEventListener('pointerup',e=>{if(swipe?.id===e.pointerId){let dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.2)moveRoomPan(dx<0?1:-1)}swipe=null});c.addEventListener('pointercancel',()=>swipe=null);window.addEventListener('keydown',e=>{if(mode!=='immersive'||!state||!$('journalClose').hidden||!$('modal').hidden||!$('intro').hidden||/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target?.tagName))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight')moveRoomPan(e.key==='ArrowLeft'?-1:1)});if(typeof ResizeObserver!=='undefined')new ResizeObserver(syncTrainingFrame).observe($('trainingBar'));window.addEventListener('resize',syncTrainingFrame)}
+
 function roomCameraTarget(which,aspect){
  const base=Retro3D.cameras[which]||Retro3D.cameras.main;let q={eye:base.eye.slice(),at:base.at.slice(),fov:base.fov};
  aspect=Math.max(.34,Math.min(2.8,aspect||1.6));
- if(which==='main'){if(aspect<.8){q.eye[2]=4.65;q.at[1]=1.89;q.fov=CL(2*Math.atan(1.04/aspect)*180/Math.PI,106,144)}return q}
+ let stops=panStops(which,aspect),x=stops.length?stops[CL(viewPanIndex,0,stops.length-1)]:0;
+ if(which==='main'){q.eye=[x,1.74,3.15];q.at=[x,1.25,-2.25];q.fov=stops.length?CL(2*Math.atan(3.85/(2*5.1*aspect))*180/Math.PI,53,106):CL(2*Math.atan(10.2/(2*5.1*aspect))*180/Math.PI,60,92);return q}
+ if(which==='signal'&&stops.length){q.eye=[x,1.71,.46];q.at=[x,1.70,-2.20];q.fov=CL(2*Math.atan(Math.max(1.85/(2*1.86*aspect),1.93/(2*1.86)))*180/Math.PI,55,106);return q}
+ if(which==='cooling'&&stops.length){q.eye=[x,1.56,-.40];q.at=[x,1.51,-2.18];q.fov=CL(2*Math.atan(Math.max(1.55/(2*1.45*aspect),2.03/(2*1.45)))*180/Math.PI,60,114);return q}
  // Fit important hardware by horizontal AND vertical dimensions, not a fixed portrait zoom-out.
  const fit={
- signal:[.03,1.76,1.80,.03,1.76,-2.18,3.13,1.84,-1.40],
- cooling:[-3.56,1.56,.02,-3.56,1.56,-2.18,2.09,2.13,-1.85],
+ signal:[.03,1.76,.60,.03,1.76,-2.18,3.13,1.84,-1.40],
+ cooling:[-3.56,1.56,-.53,-3.56,1.56,-2.18,2.09,2.13,-1.85],
  electrical:[3.12,1.80,-.40,3.12,1.80,-2.20,1.70,1.86,-1.90],
  containment:[4.83,1.66,-.28,4.83,1.66,-2.12,1.53,1.84,-1.87],geigerView:[4.86,1.43,-.54,4.86,1.40,-1.94,1.16,1.03,-1.84],radio:[-5.06,1.65,-.04,-5.06,1.65,-1.91,1.18,1.4,-1.74],
  scope:[-.94,2.25,-1.02,-.94,2.25,-2.29,1.38,.87,-2.286],
@@ -1159,7 +1282,7 @@ function roomCameraTarget(which,aspect){
  return q
 }
 function smoothRoomCamera(which,aspect,t){
- const target=roomCameraTarget(which,aspect),key=which+':'+Math.round(aspect*20);
+ const target=roomCameraTarget(which,aspect),key=which+':'+Math.round(aspect*20)+':'+viewPanIndex;
  if(!cam3){cam3=target;camTransition={key,from:target,to:target,start:t,duration:0};return cam3}
  if(!camTransition||camTransition.key!==key){
    let dist=Math.hypot(...target.eye.map((v,i)=>v-cam3.eye[i]));
@@ -1175,7 +1298,7 @@ function smoothRoomCamera(which,aspect,t){
 }
 function draw3DRoom(cv,t,s,which='main',opts={}){let w=getWorld(cv);if(!w)return false;let cam=Retro3D.cameras[which]||Retro3D.cameras.main;if(cv.id==='roomCanvas'){
  cam=smoothRoomCamera(which,cv.clientWidth/Math.max(1,cv.clientHeight),t);latestWorld=w;
- }let d=opts.dark?null:(s===state&&active()?draft:s?.controls);try{w.render('room',cam,s,d,t,{...opts,torch:cv.id==='roomCanvas'&&which!=='main'?.72:opts.torch,shake:cv.id==='roomCanvas'?Math.max(0,1-(performance.now()-cycleAnimationAt)/400)*.014:0,view:which,time:t,visualDials:cv.id==='roomCanvas'?visualDialState(d,t):d,cyclePulse:cv.id==='roomCanvas'?Math.max(0,1-(performance.now()-cycleAnimationAt)/1000):0,geigerLoc:instrumentPlace,geigerReading:counterMeasured&&counterCycle===s?.cycle&&counterMeasured.loc===instrumentPlace?counterMeasured.reading:null,geigerPulse:performance.now()<geigerPulseUntil,radioOn:radioPower,radioFreq:radioFreq,radioStrength:radioStrength(s),press:performance.now()<physicalFlashUntil});if(cv.id==='roomCanvas')positionPhysical();return true}catch(e){console.warn('Room renderer failed',e);worldCache.set(cv,null);return false}}
+ }let d=opts.dark?null:(s===state&&active()?draft:s?.controls);try{w.render('room',cam,s,d,t,{...opts,torch:cv.id==='roomCanvas'&&which!=='main'?.72:opts.torch,shake:cv.id==='roomCanvas'?Math.max(0,1-(performance.now()-cycleAnimationAt)/400)*.014:0,view:which,time:t,visualDials:cv.id==='roomCanvas'?visualDialState(d,t):d,cyclePulse:cv.id==='roomCanvas'?Math.max(0,1-(performance.now()-cycleAnimationAt)/1000):0,geigerLoc:instrumentPlace,geigerReading:counterMeasured&&counterCycle===s?.cycle&&counterMeasured.loc===instrumentPlace?counterMeasured.reading:null,geigerPulse:performance.now()<geigerPulseUntil,radioOn:radioPower,radioFreq:radioFreq,radioStrength:radioStrength(s),press:performance.now()<physicalFlashUntil});if(cv.id==='roomCanvas'){positionPhysical();updateRoomPan()}return true}catch(e){console.warn('Room renderer failed',e);worldCache.set(cv,null);return false}}
 function drawMenu3D(cv,t){let w=getWorld(cv);if(!w)return false;let z=t/1000;try{w.render('room',{eye:[-1.7+Math.sin(z*.085)*.35,1.9,4.3],at:[.7,1.65,-2.5],fov:56},null,E.DEFAULT,t,{dark:false,torch:.20,noShake:true});return true}catch(e){worldCache.set(cv,null);return false}}
 const CINEMA=[
  {scene:'town',h:'SKRUNDA-1',p:'LATVIA • DECEMBER 2026',duration:6000,sub:'An abandoned Soviet military town. You came here to see what remained.'},
@@ -1189,7 +1312,7 @@ const CINEMA=[
 let cinematicAudio=null;
 function clearCinematic(){for(let a of cinematicTimers)clearTimeout(a);cinematicTimers=[]}
 function scheduleCinematic(fn,ms){cinematicTimers.push(setTimeout(()=>{if(!$('intro').hidden)fn()},ms))}
-function playCineCue(i){clearCinematic();let offset=CINEMA.slice(0,i).reduce((n,x)=>n+x.duration,0)/1000;
+function playCineCue(i){cinematicResume=false;clearCinematic();let offset=CINEMA.slice(0,i).reduce((n,x)=>n+x.duration,0)/1000;
 if(!cinematicAudio){cinematicAudio=new Audio(CINEMATIC_FOLEY);cinematicAudio.preload='auto';cinematicAudio.volume=.87}
 try{cinematicAudio.currentTime=Math.min(41.95,offset);if(offset<42)cinematicAudio.play().catch(()=>fallbackCineCue(i));else cinematicAudio.pause()}catch{fallbackCineCue(i)}}
 function fallbackCineCue(i){if(i===0||i===1||i===2||i===3){for(let j=0;j<4;j++)scheduleCinematic(()=>physicalSfx('footstep'),j*1150+260)}if(i===1)scheduleCinematic(()=>physicalSfx('latch'),3700);if(i===4){scheduleCinematic(()=>sfx('door'),1250);scheduleCinematic(()=>sfx('rumble'),2500)}if(i===5){for(let j=0;j<4;j++)scheduleCinematic(()=>physicalSfx('switch'),500+j*650);scheduleCinematic(()=>sfx('printer'),2600)}}
@@ -1203,9 +1326,9 @@ function drawCinematic(cv,t,idx,p){let w=getWorld(cv);if(!w)return false;let cut
  if(idx===6){cam={eye:[-.6+ease*.2,1.77,4.0-ease*.68],at:[0,1.86,-2.6],fov:55};opts.torch=.34}
  try{w.render(kind,cam,idx>=5?state:null,idx>=5?state?.controls:E.DEFAULT,t,opts);return true}catch(e){worldCache.set(cv,null);return false}
 }
-function cinemaStart(){introIndex=0;$('intro').classList.add('cinema');$('skipIntro').hidden=true;$('intro').hidden=false;showCinema()}
-function showCinema(){clearTimeout(introTimer);introStartTime=performance.now();let item=CINEMA[introIndex];$('introCount').textContent=introIndex<3?'СКРУНДА-1 / 2026':'ОБЪЕКТ 04';$('introText').classList.toggle('title-shot',introIndex===6);$('introText').innerHTML=(item.h?'<h2>'+esc(item.h)+'</h2>':'')+'<p>'+esc(item.p)+'</p>'+(item.sub?'<div class="cine-sub">'+esc(item.sub)+'</div>':'');$('introTerminal').hidden=!item.terminal;$('introTerminal').innerHTML=item.terminal?'<small>ОБЪЕКТ СТАБИЛИЗАЦИИ СССР</small><div class="terminal-line">РУЧНОЕ УПРАВЛЕНИЕ.</div><div class="terminal-line">ЗАДАНИЕ ПОЛУЧЕНО.</div><div class="terminal-translation">MANUAL CONTROL AVAILABLE.<br>READ DIRECTIVE.</div><span class="terminal-cursor">█</span>':'';playCineCue(introIndex);introTimer=setTimeout(()=>{if(introIndex<CINEMA.length-1){introIndex++;showCinema()}else endCinema()},item.duration)}
-function endCinema(){clearTimeout(introTimer);clearCinematic();if(cinematicAudio){cinematicAudio.pause();cinematicAudio.currentTime=0}$('intro').hidden=true;$('skipIntro').hidden=true;render();refreshTraining()}
+function cinemaStart(){pausedIntro=null;cinematicResume=false;introIndex=0;$('intro').classList.add('cinema');$('skipIntro').hidden=true;$('intro').hidden=false;showCinema()}
+function showCinema(){clearTimeout(introTimer);introStartTime=performance.now();let item=CINEMA[introIndex];$('introCount').textContent=introIndex<3?'СКРУНДА-1 / 2026':'ОБЪЕКТ 04';$('introText').classList.toggle('title-shot',introIndex===6);$('introText').innerHTML=(item.h?'<h2>'+esc(item.h)+'</h2>':'')+'<p>'+esc(item.p)+'</p>'+(item.sub?'<div class="cine-sub">'+esc(item.sub)+'</div>':'');$('introTerminal').hidden=!item.terminal;$('introTerminal').innerHTML=item.terminal?'<small>ОБЪЕКТ СТАБИЛИЗАЦИИ СССР</small><div class="terminal-line">ВЫХОД ПЕРСОНАЛА ЗАПРЕЩЁН.</div><div class="terminal-line">СУДЬБА ОБЩЕСТВА ПОД УГРОЗОЙ.</div><div class="terminal-line">НЕОБХОДИМО ПОДДЕРЖИВАТЬ РАБОТУ УСТАНОВКИ.</div><div class="terminal-translation">PERSONNEL EXFILTRATION DENIED.<br>SOCIETY IS AT STAKE.<br>THE DEVICE MUST BE MAINTAINED.</div><span class="terminal-cursor">█</span>':'';playCineCue(introIndex);introTimer=setTimeout(()=>{if(introIndex<CINEMA.length-1){introIndex++;showCinema()}else endCinema()},item.duration)}
+function endCinema(){pausedIntro=null;cinematicResume=false;clearTimeout(introTimer);clearCinematic();if(cinematicAudio){cinematicAudio.pause();cinematicAudio.currentTime=0}$('intro').hidden=true;$('skipIntro').hidden=true;render();refreshTraining()}
 
 function queueDiscoveries(old,s){if(training||!old||old.cycle===s.cycle)return;let ids=s.unlocked.filter(k=>!old.unlocked.includes(k));if(!ids.length)return;ids.forEach(id=>discoveryQueue.push({id,cycle:s.cycle,doc:archiveDocs(s)[id]}));if(!discoveryCurrent&&!s.result)openNextDiscovery()}
 function drawPortrait(canvas,which){if(!canvas)return;let g=canvas.getContext('2d'),w=canvas.width,h=canvas.height,r=E.rng(which==='discipline'?86:43);g.fillStyle='#6b6f62';g.fillRect(0,0,w,h);for(let i=0;i<4000;i++){let x=r()*w,y=r()*h;g.fillStyle=r()>.48?'#b0ad9655':'#252b2244';g.fillRect(x,y,1+r()*2,1)}let poly=(pts,c)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fillStyle=c;g.fill()};poly([[6,h],[15,108],[44,90],[82,89],[113,117],[120,h]],'#383e37');poly([[35,87],[50,106],[64,122],[79,102],[83,86]],'#99998a');poly([[36,35],[47,21],[70,20],[84,30],[92,47],[86,75],[72,94],[53,91],[42,75],[30,49]],'#9a9987');poly([[35,35],[44,21],[67,15],[86,27],[92,43],[80,33],[65,32],[45,39],[36,55]],'#323a33');poly([[37,52],[47,46],[60,49],[57,56],[44,56]],'#484b43');poly([[66,49],[78,45],[85,51],[83,57],[68,55]],'#474b41');poly([[62,49],[56,69],[68,70],[67,59]],'#7b7d70');poly([[49,79],[64,76],[75,79],[69,84],[55,83]],'#55584f');poly([[32,35],[31,30],[39,16],[61,10],[83,16],[92,30],[87,34]],'#3b423b');g.strokeStyle='#ccc8b4';g.lineWidth=3;g.strokeRect(2,2,w-4,h-4);g.fillStyle='#dbd9c4';g.fillRect(0,h-13,w,13);g.fillStyle='#333b32';g.font='bold 9px monospace';g.fillText('M. ANTONOV / 1986',5,h-4)}
@@ -1219,35 +1342,35 @@ function dangerAudio(t){if(!state||state.result||$('game').hidden||!$('intro').h
 /* The first few minutes teach an actual example, not an encyclopedia. */
 /* Guided training: each lesson teaches a concept before asking for an action. */
 const PRACTICE=[
- {id:'directive',chapter:'YOUR MISSION',h:'Find the directive.',p:'The directive tells you which readings to achieve. Open the directive terminal.',action:true,inspect:'terminal'},
- {id:'goal',chapter:'YOUR MISSION',h:'What is the goal?',p:'Both readings must meet the directive on the same cycle. What do you need?',answers:['Signal must equal 10; pressure must be between 12 and 68.','The signal is already 10.','Either one of the readings is enough.'],correct:0,feedback:'A directive describes the required readings. It does not describe the current state.'},
+ {id:'directive',chapter:'YOUR MISSION',h:'Find the directive.',p:'Your job is to meet a series of directives by discovering how the machine works. The directive monitor shows the readings you need to achieve. Inspect it first.',action:true,inspect:'terminal'},
+ {id:'goal',chapter:'YOUR MISSION',h:'What is the goal?',p:'Both readings must meet the directive on the same cycle. Read the directive monitor. What is required?',answers:['Signal must equal 10; pressure must be between 12 and 68.','The signal is already 10.','Either one of the readings is enough.'],correct:0,feedback:'A directive describes the required readings. It does not describe the current state.'},
  {id:'baseline',chapter:'OBSERVE',h:'Check the current signal.',p:'Open the oscilloscope to see the actual signal.',action:true,inspect:'scope'},
  {id:'read',chapter:'OBSERVE',h:'Read the oscilloscope.',p:'What number is the oscilloscope showing?',answers:['6','10','18'],correct:0,feedback:'The green number is the current signal, not the target.'},
- {id:'pressure',chapter:'OBSERVE',h:'Check pressure.',p:'The directive also requires pressure within 12–68 kPa. Inspect the pressure gauge.',action:true,inspect:'pressure'},
+ {id:'pressure',chapter:'OBSERVE',h:'Check pressure.',p:'The directive also requires pressure within 12–68 kPa. Inspect the physical pressure gauge at the cooling bank.',action:true,inspect:'pressure'},
  {id:'safe',chapter:'OBSERVE',h:'Is the pressure acceptable?',p:'The gauge reads 19 kPa. Is 19 within 12–68?',answers:['Yes, 19 is within the interval.','No, pressure must equal 68.','No, pressure must be 12.'],correct:0,feedback:'An interval accepts any reading between its endpoints.'},
  {id:'method',chapter:'DESIGN AN EXPERIMENT',h:'Change one thing at a time.',p:'If you change frequency and voltage together and the signal rises, can you tell which caused it?',answers:['You cannot tell. Change one variable at a time.','Frequency must have caused it.','Voltage must have caused it.'],correct:0,feedback:'With two changes at once, you cannot isolate which setting did what.'},
- {id:'adjust1',chapter:'DESIGN AN EXPERIMENT',h:'Test frequency.',p:'Set Frequency to 3. Leave Voltage at 2.',action:true,control:'f',value:3},
- {id:'commit1',chapter:'DESIGN AN EXPERIMENT',h:'Apply your settings.',p:'Settings do not take effect until you press EXECUTE. Press the red button on the podium.',action:true,execute:true},
+ {id:'adjust1',chapter:'DESIGN AN EXPERIMENT',h:'Test frequency.',p:'To discover whether frequency affects the signal, increase it from 2 to 3. Keep Voltage at 2 so only one setting changes.',action:true,control:'f',value:3},
+ {id:'commit1',chapter:'DESIGN AN EXPERIMENT',h:'Apply your settings.',p:'The dials set up your next experiment. EXECUTE applies those settings and advances one cycle. Press the large red button on its podium.',action:true,execute:true},
  {id:'observe1',chapter:'FIND THE PATTERN',h:'Check the new signal.',p:'Return to the oscilloscope and compare the new reading.',action:true,inspect:'scope'},
- {id:'deduce',chapter:'FIND THE PATTERN',h:'Find the pattern.',p:'Frequency rose by one. Signal changed from 6 to 8. What happened?',answers:['Raise the signal by 2.','Lower the signal by 2.','Raise the signal by 4.'],correct:0,feedback:'Subtract the earlier reading from the new reading: 8 − 6.'},
- {id:'predict',chapter:'FIND THE PATTERN',h:'Predict the next reading.',p:'If Frequency increases to 4, what signal do you expect?',answers:['9','10','12'],correct:1,feedback:'Try applying the same increase of 2 to the latest reading.'},
- {id:'adjust2',chapter:'TEST YOUR HYPOTHESIS',h:'Test your prediction.',p:'Set Frequency to 4. Leave Voltage at 2.',action:true,control:'f',value:4},
+ {id:'deduce',chapter:'FIND THE PATTERN',h:'What relationship did you discover?',p:'Before the test, Frequency was 2, Voltage was 2, and Signal was 6. Increasing Frequency to 3 (with Voltage unchanged) produced Signal 8. What does this suggest about increasing Frequency by one?',answers:['Signal increases by 2.','Signal decreases by 2.','Signal increases by 4.'],correct:0,feedback:'Subtract the earlier reading from the new reading: 8 − 6.'},
+ {id:'predict',chapter:'FIND THE PATTERN',h:'Predict the next reading.',p:'If this pattern continues, what signal should Frequency 4 produce with Voltage still at 2?',answers:['9','10','12'],correct:1,feedback:'Try applying the same increase of 2 to the latest reading.'},
+ {id:'adjust2',chapter:'TEST YOUR HYPOTHESIS',h:'Test your prediction.',p:'To test your prediction, set Frequency to 4 and leave Voltage at 2. If your hypothesis is right, the signal will reach the required 10.',action:true,control:'f',value:4},
  {id:'commit2',chapter:'TEST YOUR HYPOTHESIS',h:'Execute again.',p:'Press EXECUTE. Both readings must satisfy the directive.',action:true,execute:true},
  {id:'satisfied',chapter:'STABILIZATION',h:'Directive satisfied.',p:'Signal 10 and pressure 25 kPa meet the directive. New cooling controls are available.',button:'Review the results'},
  {id:'log',chapter:'PRESERVE EVIDENCE',h:'Read the printer log.',p:'It records your settings and results. Only the latest 20 cycles are kept; older paper is shredded.',button:'Read printer log'},
- {id:'note',chapter:'PRESERVE EVIDENCE',h:'Save what you learned.',p:'Write a short note about how frequency affected signal. The notebook keeps it after the paper is shredded.',button:'Open notebook'},
+ {id:'note',chapter:'PRESERVE EVIDENCE',h:'Save what you learned.',p:'Record your discovery. Choose a note type, subject (Frequency), relationship and affected reading (Signal). Add details such as how much it changed. Or choose Write freely. Your notebook survives when old logs are shredded.',button:'Open notebook'},
  {id:'archive',chapter:'RESEARCH',h:'Read recovered documents.',p:'The archive stores documents you uncover. Open a document to read clues and learn about the workers.',button:'Open archive'},
- {id:'danger',chapter:'SURVIVE',h:'Watch the environment.',p:'Unsafe settings can cause fire, flooding, freezing, radioactive contamination and other damage. Damage changes only when you execute a cycle.',button:'Practice recovery'},
+ {id:'danger',chapter:'SURVIVE',h:'Watch the environment.',p:'Environmental Issues can eventually lead to disastrous consequences. Fire, flooding, freezing, radioactive contamination and other hazards intensify or diminish only when EXECUTE is pressed, not in real time.',button:'Practice recovery'},
  {id:'fault',chapter:'SURVIVE',h:'Inspect the alarms.',p:'This practice machine is overheating. Read the alarm board.',action:true,inspect:'environment'},
  {id:'diagnose',chapter:'SURVIVE',h:'What should you change?',p:'The temperature is 49°C and fire is spreading. What should you do?',answers:['Reduce the suspected heat source and restore ventilation.','Keep executing the same dangerous settings.','Ignore the fire if the signal looks good.'],correct:0,feedback:'Environmental damage accumulates when its cause is left unresolved.'},
- {id:'recover',chapter:'SURVIVE',h:'Reduce the heat.',p:'Set Frequency to 3. At the cooling bank, set Ventilation to LOW.',action:true,recovery:true},
+ {id:'recover',chapter:'SURVIVE',h:'Stop the heat source.',p:'The goal is to stop the heat source. Lower Frequency to 3, then set Ventilation to LOW at the cooling bank to help remove heat.',action:true,recovery:true},
  {id:'commit3',chapter:'SURVIVE',h:'Test the safer settings.',p:'Press EXECUTE to apply the changes.',action:true,execute:true},
  {id:'recovered',chapter:'SURVIVE',h:'The fire is receding.',p:'Temperature dropped to 24°C. Keep safe settings and execute more cycles to reduce damage.',button:'Next'},
- {id:'geiger',chapter:'SURVIVE',h:'Measure radioactive contamination.',p:'In Containment, open the Geiger counter. Select the location to test, then press MEASURE. Faster clicks mean more radiation.',button:'Go to containment',action:true,geiger:true},
+ {id:'geiger',chapter:'SURVIVE',h:'Measure radioactive contamination.',p:'Radioactive contamination is invisible. Inspect the Geiger counter attached to the machine in Containment. Select a wired probe location and press MEASURE. Faster clicks mean more radiation.',button:'Go to containment',action:true,geiger:true},
  {id:'team',chapter:'WORK TOGETHER',h:'Take turns in co-op.',p:'Only the current player adjusts controls or executes. Everyone can inspect, read and add notes. After each cycle the next player takes over. In solo play, you operate every turn.',button:'Continue'},
- {id:'progression',chapter:'THE INVESTIGATION',h:'New directives unlock more.',p:'Satisfy directives to unlock instruments and recover documents about the workers. Read the archive to discover their stories.',button:'Continue'},
- {id:'generation',chapter:'THE INVESTIGATION',h:'Each machine is different.',p:'New investigations have different hidden relationships and targets. Experiment to learn how your machine works.',button:'Continue'},
- {id:'finish',chapter:'READY',h:'Ready to investigate.',p:'Read the directive, make one change, execute, compare the results and take notes. Watch the environment.',button:'Finish tutorial'}
+ {id:'progression',chapter:'THE INVESTIGATION',h:'New directives unlock more.',p:'Each satisfied directive brings you closer to stabilizing the device. New directives may require more instruments and relationships. Recover documents to uncover clues about the previous workers as you investigate.',button:'Continue'},
+ {id:'generation',chapter:'THE INVESTIGATION',h:'Each machine is different.',p:'Every investigation is procedurally generated: the hidden rules linking controls and readings, target directives, hazards and some discoveries can differ between sessions. A solution from another machine may not work here.',button:'Continue'},
+ {id:'finish',chapter:'READY',h:'Ready to investigate.',p:'Keep satisfying directives until the machine is stabilized. Read the current directive, plan a test, execute, compare the results and record what you discover. Keep the chamber safe while you solve the device.',button:'Finish tutorial'}
 ];
 const lesson=()=>training?PRACTICE[training.step]:null;
 const lessonIs=(id)=>lesson()?.id===id;
@@ -1269,8 +1392,8 @@ function highlightSimpleTraining(){if(!training||!state)return;let t=lesson(),ke
  $('controls')?.querySelectorAll('[data-k],[data-dial]').forEach(b=>{let k=b.dataset.k||b.dataset.dial,valid=k===key&&!b.disabled;if(valid&&b.dataset.delta)valid=Math.sign(target-draft[k])===Number(b.dataset.delta);if(valid&&b.dataset.val!==undefined)valid=Number(b.dataset.val)===target;b.classList.toggle('trainingFocus',valid)});
  $('execute')?.classList.toggle('trainingFocus',!!t.execute&&!$('execute').disabled);
 }
-function startTraining(){training={step:0,previousMode:mode};network=null;clearInterval(netPoll);resetDiscoveries();let demo=E.create(0,'Easy','Short',['Trainee']);demo.practice=true;showGame(demo,0,null);$('trainingBar').hidden=false;refreshTraining();closeModal()}
-function trainingAdvance(n=training.step+1){if(!training||n===training.step||n>=PRACTICE.length)return;training.step=n;training.feedback='';trainingSound('step');refreshTraining();if(state){renderControls();rebuildPhysical();updateImmersion()}}
+function startTraining(){training={step:0,previousMode:mode};network=null;clearInterval(netPoll);resetDiscoveries();let demo=E.create(0,'Easy','Short',['Trainee']);demo.practice=true;showGame(demo,0,null);$('trainingBar').hidden=false;refreshTraining();closeModal();introStart()}
+function trainingAdvance(n=training.step+1){if(!training||n===training.step||n>=PRACTICE.length)return;training.step=n;training.feedback='';training.collapsed=false;trainingSound('step');refreshTraining();if(state){renderControls();rebuildPhysical();updateImmersion()}}
 function onTrainingControl(k,n){let t=lesson();if(t?.control===k&&n===t.value)trainingAdvance();else if(t?.recovery&&draft.f===3&&draft.vent===1)trainingAdvance()}
 function onInspectView(v){let t=lesson();if(t?.inspect===v)trainingAdvance()}
 function onInspectLog(){}
@@ -1285,7 +1408,7 @@ function trainingBeforeExecute(){if(!training)return true;let t=lesson();
 function trainingAfterCycle(old,s){if(lesson()?.execute)trainingAdvance()}
 function trainingConfigOK(){return trainingBeforeExecute()}
 function trainingNavigate(v){if(mode==='immersive'){chooseView(v);return}onInspectView(v)}
-function trainingFault(){let demo=E.create(0,'Easy','Short',['Trainee']);demo.practice=true;demo.stage=1;let bad={...demo.controls,f:9,v:3,vent:0};for(let i=0;i<3;i++)demo=E.step(demo,bad,0);demo.notes=state.notes;demo.stage=1;demo.result=null;state=demo;draft=E.copy(demo.controls);view='main';trainingAdvance();render();rebuildPhysical();sfx('fire');trainingSound('alarm')}
+function trainingFault(){let demo=E.create(0,'Easy','Short',['Trainee']);demo.practice=true;demo.stage=1;let bad={...demo.controls,f:9,v:3,vent:0};for(let i=0;i<3;i++)demo=E.step(demo,bad,0);demo.notes=state.notes;demo.stage=1;demo.result=null;state=demo;draft=E.copy(demo.controls);view='main';viewPanIndex=2;trainingAdvance();render();rebuildPhysical();sfx('fire');trainingSound('alarm')}
 function trainingGeiger(){if(!training.geigerReady){training.geigerReady=true;state.stage=2;state.issues=[0,0,0,0,0,0];state.damage=[];draft=E.copy(state.controls);render()}if(mode==='simple'){openTab('Instruments');$('researchBox').scrollIntoView({behavior:'smooth',block:'start'});refreshTraining()}else chooseView('containment')}
 function requestTrainingExit(){showModal('<div class="boxhead"><h2>Leave tutorial?</h2></div><p>Training progress will be lost.</p><div class="flex"><button id="resumeTraining" class="primary">Keep training</button><button id="confirmTrainingExit">Exit tutorial</button></div>');btn('resumeTraining',closeModal);btn('confirmTrainingExit',finishTraining)}
 function practiceRoute(t){
@@ -1308,8 +1431,8 @@ function practiceRoute(t){
  return null
 }
 function practiceFacts(t){
- if(t.id==='goal'||['baseline','read','pressure','safe'].includes(t.id))return '<div class="training-facts"><span>REQUIRED SIGNAL <b>10</b></span><span>REQUIRED PRESSURE <b>12–68 kPa</b></span></div>';
- if(['deduce','predict'].includes(t.id))return '<div class="training-facts"><span>TEST 1 <b>F2 / V2 → 6</b></span><span>TEST 2 <b>F3 / V2 → 8</b></span></div>';
+ if(['pressure','safe'].includes(t.id))return '<div class="training-facts"><span>REQUIRED SIGNAL <b>10</b></span><span>REQUIRED PRESSURE <b>12–68 kPa</b></span></div>';
+ if(t.id==='predict')return '<div class="training-facts"><span>TEST 1 <b>F2 / V2 → 6</b></span><span>TEST 2 <b>F3 / V2 → 8</b></span></div>';
  if(t.id==='satisfied')return '<div class="training-facts success"><span>SIGNAL <b>10 ✓</b></span><span>PRESSURE <b>25 kPa ✓</b></span></div>';
  if(t.id==='recovered')return '<div class="training-facts success"><span>TEMPERATURE <b>49 → 24°C</b></span><span>FIRE <b>'+(mode==='simple'?'54 → 50%':'RECEDING')+'</b></span></div>';
  return ''
@@ -1321,22 +1444,22 @@ function simpleLessonInspect(v){
  onInspectView(v);
 }
 function refreshTraining(){
- let b=$('trainingBar');if(!b)return;b.hidden=!training;if(!training||!state)return;
+ let b=$('trainingBar');if(!b)return;b.hidden=!training;if(!training||!state){syncTrainingFrame();return;}
  let t=lesson(),i=training.step;if(!t)return;
- b.classList.toggle('action-step',!!t.action);b.classList.toggle('reading-step',!!t.answers);
+ b.classList.toggle('collapsed',!!training.collapsed);b.classList.toggle('action-step',!!t.action);b.classList.toggle('reading-step',!!t.answers);
  let actions='',route=practiceRoute(t);
- if(t.answers)actions='<div class="practiceChoices">'+t.answers.map((a,n)=>'<button data-answer="'+n+'">'+esc(a)+'</button>').join('')+'</div>';
+ if(t.answers)actions='<div class="practiceChoices '+(t.answers.every(a=>a.length<5)?'short-answers':'')+'">'+t.answers.map((a,n)=>'<button data-answer="'+n+'">'+esc(a)+'</button>').join('')+'</div>';
  else if(t.button)actions='<button class="primary" id="practiceNext">'+esc(t.button)+'</button>';
  if(mode==='simple'&&(t.control||t.execute||t.recovery))actions='<button class="primary" id="practiceControls">View controls</button>';
  if(mode==='simple'&&t.inspect)actions='<button class="primary" id="practiceRead">'+({terminal:'Read directive',scope:'Read oscilloscope',pressure:'Read pressure gauge',environment:'Read alarms'}[t.inspect])+'</button>';
  if(t.id==='geiger'&&training.geigerReady){if(mode==='simple')actions='<button class="primary" id="practiceMeasure">Open instruments</button>';else if(view==='containment'||view==='geigerView')actions='';else actions='<button class="primary" id="practiceNext">Go to containment</button>'}
  if(route)actions='<button class="primary" id="practiceNavigate">'+esc(route[1])+'</button>';
  let facts=t.action?'':practiceFacts(t);
- let html='<div class="training-top"><span>'+esc(t.chapter)+' · '+(i+1)+'/'+PRACTICE.length+'</span><button id="exitTraining">Exit tutorial</button></div><div class="training-body"><div><h3>'+esc(t.h)+'</h3><p>'+esc(t.p)+'</p></div>'+facts+'<div class="training-actions">'+actions+'</div>'+(training.feedback?'<div class="training-feedback" role="status">'+esc(training.feedback)+'</div>':'')+'</div><div class="training-progress"><i style="width:'+((i+1)/PRACTICE.length*100)+'%"></i></div>';
+ let html='<div class="training-top"><span>'+esc(training.collapsed?t.h:t.chapter)+' · '+(i+1)+'/'+PRACTICE.length+'</span><div class="lesson-tools"><button id="minimizeTraining" aria-expanded="'+(!training.collapsed)+'">'+(training.collapsed?'Expand':'Minimize')+'</button><button id="exitTraining">Exit tutorial</button></div></div><div class="training-body"><div><h3>'+esc(t.h)+'</h3><p>'+esc(t.p)+'</p></div>'+facts+'<div class="training-actions">'+actions+'</div>'+(training.feedback?'<div class="training-feedback" role="status">'+esc(training.feedback)+'</div>':'')+'</div><div class="training-progress"><i style="width:'+((i+1)/PRACTICE.length*100)+'%"></i></div>';
  highlightSimpleTraining();
- if(b.dataset.lesson===t.id&&b.dataset.html===html){positionPhysical();return;}
+ if(b.dataset.lesson===t.id&&b.dataset.html===html){syncTrainingFrame();positionPhysical();return;}
  b.dataset.lesson=t.id;b.dataset.html=html;b.innerHTML=html;
- btn('exitTraining',requestTrainingExit);
+ btn('exitTraining',requestTrainingExit);btn('minimizeTraining',()=>{training.collapsed=!training.collapsed;refreshTraining()});
  if($('practiceNavigate')&&route)btn('practiceNavigate',()=>chooseView(route[0]));
  if($('practiceRead'))btn('practiceRead',()=>simpleLessonInspect(t.inspect));
  if($('practiceControls'))btn('practiceControls',()=>$('controlStation').scrollIntoView({behavior:'smooth',block:'start'}));
@@ -1344,7 +1467,7 @@ function refreshTraining(){
  if($('practiceNext'))btn('practiceNext',()=>{
   if(t.id==='log'){openJournal('Log')}
   else if(t.id==='archive'){openJournal('Archive')}
-  else if(t.id==='note'){activeNoteMode='custom';openJournal('Notebook')}
+  else if(t.id==='note'){activeNoteMode='statement';openJournal('Notebook')}
   else if(t.id==='danger')trainingFault();
   else if(t.id==='geiger')trainingGeiger();
   else if(t.id==='finish')finishTraining();
@@ -1352,7 +1475,7 @@ function refreshTraining(){
  });
  b.querySelectorAll('[data-answer]').forEach(el=>el.onclick=()=>{if(+el.dataset.answer!==t.correct){training.feedback=t.feedback;trainingSound('wrong');refreshTraining();return}trainingSound('correct');trainingAdvance()});
  if($('physicalLayer'))$('physicalLayer').querySelectorAll('[data-station]').forEach(e=>e.classList.toggle('trainingFocus',trainingTarget(e.dataset.station)));
- positionPhysical()
+ syncTrainingFrame();positionPhysical()
 }
 function finishTraining(){if(!training)return;let prev=training.previousMode;resetImmersion();training=null;state=null;draft=null;network=null;mode=prev;$('trainingBar').hidden=true;goMenu();resetDiscoveries()}
 
@@ -1413,7 +1536,7 @@ function radioTick(){
  radioCaption=String(d);radioIndex=(radioIndex+1)%sp.digits.length;radioNext=now+delay+Math.max(.76,clips[d].duration+.20)+(radioIndex===0?2.5:radioIndex%5===0?1.15:0);renderRadioUI();
 }
 setInterval(radioTick,100);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopRadioSource();else if(radioPower){radioNext=0;radioTick()}});
+
 
 /* Optional seed-specific auxiliary authorization. Its receipt is a manually
    triggered machine record, never a research note, and is sent through the
@@ -1576,7 +1699,7 @@ async function pollLobby(){if(!lobby)return;try{let ans=await api('/api/status',
 function showCode(){showModal('<h2>Research team</h2><div class="screen"><b>'+esc(network.code)+'</b></div><button id="copyCode">Copy match code</button><button id="copyLink">Generate invite URL</button><button id="closeCode">Close</button>');btn('copyCode',()=>copyText(network.code));btn('copyLink',()=>copyText(inviteUrl(network.code,network.base)));btn('closeCode',closeModal)}
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch{showModal('<h2>Copy</h2><textarea id="copyField" rows="3">'+esc(t)+'</textarea><button id="doneCopy">Close</button>');$('copyField').select();btn('doneCopy',closeModal)}}
 function startPoll(){clearInterval(netPoll);netPoll=setInterval(async()=>{if(!network||netBusy||$('game').hidden)return;let net=network;try{let ans=await api('/api/status',{code:net.code,token:net.token},net.base);if(!network||network.code!==net.code||!ans.state)return;if(ans.state.cycle>state.cycle)updateCycle(ans.state);else if(ans.state.rev>state.rev){let old=state;state=ans.state;save();if(tab!=='Notebook'||!$('tabContent').contains(document.activeElement))renderTab();watchAuxiliary(old,state)}if($('netStatus'))$('netStatus').textContent='Connected'}catch{if($('netStatus'))$('netStatus').textContent='Reconnecting…'}},2400)}
-bindImmersion();btn('echoExit',()=>closeEcho());btn('echoReplay',()=>{let s=echoState;closeEcho(false);playEcho(s)});btn('controlJump',()=>$('controlStation').scrollIntoView({behavior:'smooth'}));btn('researchJump',()=>$('researchBox').scrollIntoView({behavior:'smooth'}));btn('newButton',setup);btn('tutorialButton',startTraining);btn('helpButton',()=>guide());btn('guideButton',()=>guide());btn('resumeButton',async()=>{if(!localSave)return;let {state:s,identity:i,network:n,mode:m}=localSave;mode=m||mode;if(n){try{let ans=await api('/api/status',{code:n.code,token:n.token},n.base);s=ans.state||s}catch{toast('Server unavailable. Resume when connected.');return}}showGame(s,i,n)});btn('onlineButton',()=>onlineSetup());btn('modeButton',setMode);btn('menuButton',()=>training?requestTrainingExit():goMenu());btn('execute',execute);btn('resetDraft',()=>{if(active()){draft=E.copy(state.controls);renderControls();sfx('click')}});$('resumeButton').hidden=!localSave;
+bindImmersion();bindRoomPan();bindDeviceAudioLifecycle();btn('echoExit',()=>closeEcho());btn('echoReplay',()=>{let s=echoState;closeEcho(false);playEcho(s)});btn('controlJump',()=>$('controlStation').scrollIntoView({behavior:'smooth'}));btn('researchJump',()=>$('researchBox').scrollIntoView({behavior:'smooth'}));btn('newButton',setup);btn('tutorialButton',startTraining);btn('helpButton',()=>guide());btn('guideButton',()=>guide());btn('resumeButton',async()=>{if(!localSave)return;let {state:s,identity:i,network:n,mode:m}=localSave;mode=m||mode;if(n){try{let ans=await api('/api/status',{code:n.code,token:n.token},n.base);s=ans.state||s}catch{toast('Server unavailable. Resume when connected.');return}}showGame(s,i,n)});btn('onlineButton',()=>onlineSetup());btn('modeButton',setMode);btn('menuButton',()=>training?requestTrainingExit():goMenu());btn('execute',execute);btn('resetDraft',()=>{if(active()){draft=E.copy(state.controls);renderControls();sfx('click')}});$('resumeButton').hidden=!localSave;
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('echo').hidden){if(echoPhase>=4)closeEcho();return}if(!$('discovery').hidden)closeDiscovery(false);else if(!$('modal').hidden)closeModal();else if(!$('intro').hidden)introEnd();else if(!$('journalClose').hidden)closeJournal();else if(mode==='immersive'&&state)chooseView('main')}});let join=new URLSearchParams(location.search).get('join');if(join)onlineSetup(join);
 </script>
 </body></html>
