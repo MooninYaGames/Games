@@ -362,7 +362,7 @@ body.screen-locked{overflow:hidden;overscroll-behavior:none}
 </style></head><body><div id="app"><div class="loading"><div class="stack"><div class="crest">♞</div><h2>International Aristocrats Horsey Racing Club</h2><span class="loader"></span></div></div></div><div id="layer"></div><div id="toast"></div>
 <script>
 'use strict';
-const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.39';
+const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.40';
 const $=s=>document.querySelector(s),app=$('#app'),layer=$('#layer'),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=n=>'$'+Number(n).toLocaleString(),clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),DAY=864e5,HOUR=36e5,LIVE=60000;
 const deviceZone=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Tokyo'}catch{return 'Asia/Tokyo'}})();
 function get(k,def){try{return JSON.parse(localStorage.getItem('rc-'+k))??def}catch{return def}}
@@ -1607,6 +1607,80 @@ function drawBuckFall(c,x,y,size,j,age){
 }
 // All animated runners use one projection. Keep active runners inside it
 // during every camera move; the returning camera must not cull top lanes.
+/* The broadcast track, Horseys, ground markings and fence share the exact
+   same world-to-screen projection. Only the distant scenery has parallax. */
+function raceTrackProjection(cam,w,h,compact,cx,cy,referenceGroundTop){
+ const unit=cam.z*(compact?.85:1),sy=compact?1.03:.91,ys=unit*sy;
+ const far=(referenceGroundTop-cy)/sy,near=(h-cy)/sy;
+ const rail=far-referenceGroundTop*((.51-.375)/.51)/sy;
+ const x=world=>cx+(world-cam.x)*unit,y=world=>cy+(world-cam.y)*ys;
+ return {unit,sy,ys,camX:cam.x,cx,far,near,rail,x,y,top:y(far),bottom:y(near),railTop:y(rail)};
+}
+function drawRaceCourse(c,w,h,P){
+ const {unit,camX,cx,top,bottom,railTop}=P,groundH=bottom-top,nearW=1900*unit,farScale=.80+.20*unit,farW=1550*farScale;
+ // Tiling offsets are expressed in world coordinates, not accumulated frame time.
+ const firstTile=(origin,period)=>origin-Math.ceil(origin/period)*period;
+ const dirtX=firstTile(cx-camX*unit,nearW),sceneX=firstTile(cx-camX*.32*farScale,farW);
+ c.fillStyle='#172f28';c.fillRect(0,0,w,h);
+ if(ready('track')){
+  const im=assets.track,sw=im.naturalWidth,sh=im.naturalHeight,split=sh*.51,railSplit=sh*.375;
+  // Far landscape ends at the rail. Its vertical crop follows the camera
+  // but never stretches the foreground fence or the dirt under the Horseys.
+  if(railTop>0){
+   // Keep buildings and trees from being pulled vertically when a very
+   // wide shot lowers the near rail. The extra visible area is infield.
+   const farBase=h*.29,sceneBottom=Math.min(railTop,farBase+Math.max(0,railTop-farBase)*.15);
+   const skyH=Math.max(sceneBottom,h*.24*farScale),skyY=sceneBottom-skyH;
+   for(let x=sceneX;x<w;x+=farW){
+    c.drawImage(im,0,0,sw,railSplit,x,skyY,farW+.75,skyH+.5);
+    if(railTop>sceneBottom){
+     // Repeat a tiny natural grass tile instead of vertically stretching
+     // the distant fence posts into the infield.
+     const grassSH=sh*.01,grassH=Math.max(4,farW*grassSH/sw);
+     for(let y=sceneBottom;y<railTop;y+=grassH){
+      const dh=Math.min(grassH,railTop-y);
+      c.drawImage(im,sw*.035,sh*.365,sw*.93,grassSH*dh/grassH,x,y,farW+.75,dh+.25)
+     }
+    }
+   }
+  }
+  if(top>0&&railTop<h)for(let x=dirtX;x<w;x+=nearW)c.drawImage(im,0,railSplit,sw,split-railSplit,x,railTop,nearW+.75,top-railTop+.5);
+  // A fixed physical patch of dirt is mapped to the same y transform as
+  // the runners. No per-zoom source crop. Beyond the near edge, mirror the
+  // dirt as natural foreground so wide shots do not expose a blank strip.
+  if(top<h&&groundH>0){
+   let k=Math.max(0,Math.floor(-top/groundH));
+   for(let y=top+k*groundH;y<h;y+=groundH,k++){
+    if(k%2){c.save();c.translate(0,y+groundH);c.scale(1,-1)}
+    for(let x=dirtX;x<w;x+=nearW)c.drawImage(im,0,split,sw,sh-split,x,k%2?0:y,nearW+.75,groundH+.5);
+    if(k%2)c.restore()
+   }
+  }
+ }else{
+  // While the image decodes, the fallback rail and dirt still follow the
+  // camera, rather than temporarily returning to a screen-fixed ground.
+  c.fillStyle='#375e3f';if(top>0)c.fillRect(0,0,w,Math.min(h,top));
+  c.fillStyle='#ad8050';if(top<h)c.fillRect(0,Math.max(0,top),w,h-Math.max(0,top));
+  c.fillStyle='#eadbb0';if(railTop<h&&top>0)c.fillRect(0,railTop,w,Math.max(2,(top-railTop)*.15));
+ }
+ if(top<h){
+  const shade=c.createLinearGradient(0,top,0,bottom);
+  shade.addColorStop(0,'#19151018');shade.addColorStop(.65,'#00000000');shade.addColorStop(1,'#3d241333');
+  c.fillStyle=shade;c.fillRect(0,Math.max(0,top),w,h-Math.max(0,top));
+ }
+ // Every speck has a stable world y coordinate. Previously the dirt
+ // specks stayed pinned to screen height while the Horseys slid past them.
+ const first=Math.floor((camX-cx/unit)/150)-1,last=Math.ceil((camX+(w-cx)/unit)/150)+1;
+ for(let i=first;i<=last;i++){
+  const x=P.x(i*150);
+  for(let j=0;j<4;j++){
+   const px=x+Math.sin(i*13+j*7)*47*unit,py=P.y(P.far+(P.near-P.far)*(.18+.2*j));
+   if(py<0||py>h)continue;
+   const len=(9+Math.abs(i*7+j*11)%17)*unit;
+   c.fillStyle=j%2?'#33251432':'#d0a87843';c.beginPath();c.ellipse(px,py,len,Math.max(.8,1.3*unit),0,0,Math.PI*2);c.fill()
+  }
+ }
+}
 function raceLaneGap(w,h,n,compact){
  return Math.min(compact?60:55,h*.46/Math.max(1,n-1));
 }
@@ -1689,19 +1763,19 @@ function renderRace(time){
  const focusPoints=displayed.flatMap((distance,i)=>!falls[i]||simTick-falls[i].tick<6?[{x:distance*worldScale,y:baseLanes[i]}]:[]);
  if(gooseActive&&raceCamera==='auto'&&Number.isFinite(gooseDistance))focusPoints.push({x:gooseDistance*worldScale,y:(gooseLane-(n-1)/2)*laneGap});
  if(!focusPoints.length)focusPoints.push({x:displayed[focus]*worldScale,y:baseLanes[focus]});
- const cx=w*(rel>.90?.52:.53),cy=h*.61,groundTop=h*.33;
- S.cam=fitRaceCamera(S.cam,{x:targetX,y:targetY,z:targetZoom},focusPoints,w,h,compact,n,cx,cy,groundTop,dt);
- let z=S.cam.z,screenScale=z*(compact?.85:1);
- drawCourse(ctx,w,h,S.cam.x,z,time,cx,screenScale);
+ const cx=w*(rel>.90?.52:.53),cy=h*.61,referenceGroundTop=h*.33;
+ S.cam=fitRaceCamera(S.cam,{x:targetX,y:targetY,z:targetZoom},focusPoints,w,h,compact,n,cx,cy,referenceGroundTop,dt);
+ const track=raceTrackProjection(S.cam,w,h,compact,cx,cy,referenceGroundTop),screenScale=track.unit,groundTop=track.top;
+ drawRaceCourse(ctx,w,h,track);
  // Fixed finish marker and starting gate exist in world coordinates, never scroll in place.
- const screenX=d=>cx+(d*worldScale-S.cam.x)*screenScale;
+ const screenX=d=>track.x(d*worldScale);
  let finishX=screenX(1000),gateX=screenX(0);
  for(let meter=100;meter<=900;meter+=100){let mx=screenX(meter);if(mx>-60&&mx<w+60)courseMarker(ctx,mx,h,groundTop,(1000-meter)+'m',false,screenScale)}
  if(finishX>-60&&finishX<w+60)courseMarker(ctx,finishX,h,groundTop,'FIN',true,screenScale)
  if(elapsed<S.leadIn+2200&&gateX>=-40&&gateX<w+40)courseMarker(ctx,gateX,h,groundTop,'START',true,screenScale)
  // Draw every lane, back to front. Only the real canvas edges clip artwork.
- const worldY=i=>cy+((i-(n-1)/2)*laneGap-S.cam.y)*screenScale*(compact?1.03:.91);
- for(let i=0;i<n;i++){let laneY=worldY(i)+30*screenScale;if(laneY>groundTop&&laneY<h){ctx.strokeStyle='#f8e2ad17';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,laneY);ctx.lineTo(w,laneY);ctx.stroke()}}
+ const worldY=i=>track.y((i-(n-1)/2)*laneGap);
+ for(let i=0;i<n;i++){let laneY=track.y(baseLanes[i]+30/track.sy);if(laneY>groundTop&&laneY<h){ctx.strokeStyle='#f8e2ad17';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,laneY);ctx.lineTo(w,laneY);ctx.stroke()}}
  const labels=[];
  // A prolonged animated crossing follows the server's shared incident.
  const drawGoose=()=>{
