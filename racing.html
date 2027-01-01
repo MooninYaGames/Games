@@ -362,7 +362,7 @@ body.screen-locked{overflow:hidden;overscroll-behavior:none}
 </style></head><body><div id="app"><div class="loading"><div class="stack"><div class="crest">♞</div><h2>International Aristocrats Horsey Racing Club</h2><span class="loader"></span></div></div></div><div id="layer"></div><div id="toast"></div>
 <script>
 'use strict';
-const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.42';
+const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.43';
 const $=s=>document.querySelector(s),app=$('#app'),layer=$('#layer'),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=n=>'$'+Number(n).toLocaleString(),clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),DAY=864e5,HOUR=36e5,LIVE=60000;
 const deviceZone=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Tokyo'}catch{return 'Asia/Tokyo'}})();
 function get(k,def){try{return JSON.parse(localStorage.getItem('rc-'+k))??def}catch{return def}}
@@ -1609,7 +1609,7 @@ function drawBuckFall(c,x,y,size,j,age){
 // during every camera move; the returning camera must not cull top lanes.
 /* The broadcast track, Horseys, ground markings and fence share the exact
    same world-to-screen projection. Only the distant scenery has parallax. */
-function raceBackdropHeight(h){return Math.max(1550/8,h*.52)}
+function raceBackdropHeight(h){return Math.max(1550/8,h*.34+8)}
 function raceTrackRailWorld(referenceGroundTop,cy,sy){return (referenceGroundTop-cy)/sy-referenceGroundTop*((.51-.375)/.51)/sy}
 function raceTrackProjection(cam,w,h,compact,cx,cy,referenceGroundTop){
  const unit=cam.z*(compact?.85:1),sy=compact?1.03:.91,ys=unit*sy;
