@@ -357,12 +357,12 @@ body.screen-locked{overflow:hidden;overscroll-behavior:none}
 @media(max-height:620px){.gate-continuous{min-height:106px;gap:3px}.gate-continuous .gate-last{min-height:46px;padding:4px 8px}.gate-continuous #gateLastTime{font-size:1.5rem}.gate-continuous #gateLastTime[data-measured="false"]{font-size:1rem}}
 .goose-chaos[data-latch="true"]{border-color:#f9cf83;border-left-color:#ff904f;background:linear-gradient(135deg,#532d1eea,#251c16e8)}
 /* Completed race rows: the whole row opens the Horsey's historical stats. */
-.result-horse-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto 13px;gap:9px;align-items:center;width:100%;min-height:53px;background:transparent;color:inherit;text-align:left;border:0;border-bottom:1px solid var(--line);padding:9px 4px;box-shadow:none;border-radius:6px;transition:background .16s}
-.result-horse-row:last-child{border-bottom:0}.result-horse-row:hover,.result-horse-row:focus-visible{background:#e6c5870d}.result-horse-row .result-horse-name{min-width:0;overflow-wrap:anywhere;line-height:1.28}.result-horse-row .result-horse-name small{display:block;margin-top:3px}.result-horse-row .result-time{white-space:nowrap;font-variant-numeric:tabular-nums}.result-horse-row .race-horse-arrow{text-align:right}.result-horse-list{display:flex;flex-direction:column}.activity-detail .activity-horse-name{font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
+.result-horse-row,.result-horse-head{display:grid;grid-template-columns:24px minmax(0,1fr) 3.7rem 4rem;gap:7px;align-items:center;width:100%}.result-horse-row{min-height:53px;background:transparent;color:inherit;text-align:left;border:0;border-bottom:1px solid var(--line);padding:9px 4px;box-shadow:none;border-radius:6px;transition:background .16s}
+.result-horse-row:last-child{border-bottom:0}.result-horse-row:hover,.result-horse-row:focus-visible{background:#e6c5870d}.result-horse-row .result-horse-name{min-width:0;overflow-wrap:anywhere;line-height:1.28}.result-horse-row .result-horse-name small{display:block;margin-top:3px}.result-horse-row .result-time{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}.result-horse-list{display:flex;flex-direction:column;min-width:0}.result-horse-head{padding:3px 4px 7px;border-bottom:1px solid var(--line);color:var(--muted);font-size:.7rem;font-weight:750;line-height:1.2;white-space:nowrap}.result-horse-head .result-overall-heading{text-align:center}.result-horse-head .result-time-heading{text-align:right}.result-rating{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;min-width:0}.result-rating strong{font:700 1.15rem Georgia,serif;color:var(--goldlight);font-variant-numeric:tabular-nums;line-height:1}.result-rating .race-horse-arrow{line-height:1;margin-top:-1px}@media(max-width:420px){.result-horse-row,.result-horse-head{grid-template-columns:20px minmax(0,1fr) 3.5rem 3.65rem;gap:5px}.result-horse-row .result-time{font-size:.9rem}.result-horse-head{font-size:.68rem}}.activity-detail .activity-horse-name{font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
 </style></head><body><div id="app"><div class="loading"><div class="stack"><div class="crest">♞</div><h2>International Aristocrats Horsey Racing Club</h2><span class="loader"></span></div></div></div><div id="layer"></div><div id="toast"></div>
 <script>
 'use strict';
-const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.38';
+const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.39';
 const $=s=>document.querySelector(s),app=$('#app'),layer=$('#layer'),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=n=>'$'+Number(n).toLocaleString(),clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),DAY=864e5,HOUR=36e5,LIVE=60000;
 const deviceZone=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Tokyo'}catch{return 'Asia/Tokyo'}})();
 function get(k,def){try{return JSON.parse(localStorage.getItem('rc-'+k))??def}catch{return def}}
@@ -923,28 +923,46 @@ function showStandings(tab='wins'){
 }
 function formModal(title,body,id,submit){openModal(title,'<form class="stack" id="'+id+'">'+body+'<button class="primary">'+submit+'</button></form>')}
 function confirmModal(title,body,a,v,label='Confirm'){openModal(title,'<div class="stack"><p>'+body+'</p><div class="row">'+btn('Cancel','close','','ghost')+btn(label,a,v,'primary')+'</div></div>')}
-const resultFieldCache=new Map();
+const resultFieldCache=new Map(),resultFieldRequests=new Map();
 function rememberResultField(r){
  if(!r||r.practice||!Number.isSafeInteger(r.t)||!Array.isArray(r.field))return;
  resultFieldCache.delete(r.t);resultFieldCache.set(r.t,r.field);
  if(resultFieldCache.size>12)resultFieldCache.delete(resultFieldCache.keys().next().value);
 }
+function resultOverall(field,id){
+ const h=field?.find(h=>h.id===id);
+ return h?raceOverall(h):'—';
+}
 function raceDetails(t){
  t=Number(t);let r=data.results.find(r=>r.t===t);if(!r)return;
  if(r.live&&now()<r.t+LIVE){toast('Results will appear when the race ends.');return}
  if(data.replay?.t===t)rememberResultField(data.replay);
- openModal('Race results','<div class="stack"><p>'+date(r.t)+'</p><div class="result-horse-list">'+r.finish.map(p=>'<button type="button" class="result-horse-row" data-act="inspectResultHorse" data-val="'+esc(r.t+'|'+p.id)+'" aria-label="View stats for '+esc(p.name)+'"><b class="gold">'+(p.dnf?'—':p.place)+'</b><span class="result-horse-name"><b>'+esc(p.name)+'</b><small>'+esc(p.stable)+'</small></span><b class="result-time">'+(p.dnf?'DNF':p.time.toFixed(2)+'s')+'</b><span class="race-horse-arrow" aria-hidden="true">›</span></button>').join('')+'</div></div>');
+ const field=resultFieldCache.get(t);
+ const heading='<div class="result-horse-head" aria-hidden="true"><span></span><span>Horsey</span><span class="result-overall-heading">Overall</span><span class="result-time-heading">Time</span></div>';
+ openModal('Race results','<div class="stack"><p>'+date(r.t)+'</p><div class="result-horse-list">'+heading+r.finish.map(p=>'<button type="button" class="result-horse-row" data-act="inspectResultHorse" data-val="'+esc(r.t+'|'+p.id)+'" aria-label="View stats for '+esc(p.name)+'"><b class="gold">'+(p.dnf?'—':p.place)+'</b><span class="result-horse-name"><b>'+esc(p.name)+'</b><small>'+esc(p.stable)+'</small></span><span class="result-rating"><strong data-result-rating="'+esc(p.id)+'">'+(field?resultOverall(field,p.id):'…')+'</strong><span class="race-horse-arrow" aria-hidden="true">›</span></span><b class="result-time">'+(p.dnf?'DNF':p.time.toFixed(2)+'s')+'</b></button>').join('')+'</div></div>');
+ if(!field){
+  const pending=modal;
+  // Populate only the score cells, preserving the original row layout,
+  // scroll position and focus. A stats click shares this same request.
+  const update=f=>{if(modal!==pending)return;document.querySelectorAll('.result-horse-list [data-result-rating]').forEach(el=>{el.textContent=String(resultOverall(f,el.dataset.resultRating))})};
+  getResultField(t).then(update,()=>update(null));
+ }
 }
 async function getResultField(t){
  if(resultFieldCache.has(t))return resultFieldCache.get(t);
  if(data.replay?.t===t){rememberResultField(data.replay);return resultFieldCache.get(t)}
+ if(resultFieldRequests.has(t))return resultFieldRequests.get(t);
  // Request the completed race's existing replay snapshot without starting
  // playback or replacing the current club state. Only its field is cached.
- const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,action:'view',timeZone:deviceZone,replay:t}),cache:'no-store',signal:AbortSignal.timeout(18000)});
- const j=await response.json();
- if(!response.ok||j.error||j.replay?.t!==t||!Array.isArray(j.replay.field))throw Error('Horsey stats unavailable.');
- rememberResultField(j.replay);
- return resultFieldCache.get(t);
+ const task=(async()=>{
+  const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,action:'view',timeZone:deviceZone,replay:t}),cache:'no-store',signal:AbortSignal.timeout(18000)});
+  const j=await response.json();
+  if(!response.ok||j.error||j.replay?.t!==t||!Array.isArray(j.replay.field))throw Error('Horsey stats unavailable.');
+  rememberResultField(j.replay);
+  return resultFieldCache.get(t);
+ })();
+ resultFieldRequests.set(t,task);
+ try{return await task}finally{resultFieldRequests.delete(t)}
 }
 async function inspectResultHorse(value){
  const sep=value.indexOf('|'),t=Number(value.slice(0,sep)),id=value.slice(sep+1);
