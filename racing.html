@@ -356,10 +356,13 @@ body.screen-locked{overflow:hidden;overscroll-behavior:none}
 .gate-action.gate-ready:not(:disabled){background:linear-gradient(135deg,#f7e7a7,#daa450);color:#132a20}
 @media(max-height:620px){.gate-continuous{min-height:106px;gap:3px}.gate-continuous .gate-last{min-height:46px;padding:4px 8px}.gate-continuous #gateLastTime{font-size:1.5rem}.gate-continuous #gateLastTime[data-measured="false"]{font-size:1rem}}
 .goose-chaos[data-latch="true"]{border-color:#f9cf83;border-left-color:#ff904f;background:linear-gradient(135deg,#532d1eea,#251c16e8)}
+/* Completed race rows: the whole row opens the Horsey's historical stats. */
+.result-horse-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto 13px;gap:9px;align-items:center;width:100%;min-height:53px;background:transparent;color:inherit;text-align:left;border:0;border-bottom:1px solid var(--line);padding:9px 4px;box-shadow:none;border-radius:6px;transition:background .16s}
+.result-horse-row:last-child{border-bottom:0}.result-horse-row:hover,.result-horse-row:focus-visible{background:#e6c5870d}.result-horse-row .result-horse-name{min-width:0;overflow-wrap:anywhere;line-height:1.28}.result-horse-row .result-horse-name small{display:block;margin-top:3px}.result-horse-row .result-time{white-space:nowrap;font-variant-numeric:tabular-nums}.result-horse-row .race-horse-arrow{text-align:right}.result-horse-list{display:flex;flex-direction:column}.activity-detail .activity-horse-name{font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
 </style></head><body><div id="app"><div class="loading"><div class="stack"><div class="crest">♞</div><h2>International Aristocrats Horsey Racing Club</h2><span class="loader"></span></div></div></div><div id="layer"></div><div id="toast"></div>
 <script>
 'use strict';
-const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.36';
+const API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8787'?'/api/v1/racing':'https://mooninya-games-backend.dynamicoffer2.chatgpt.site/api/v1/racing', VERSION='0.38';
 const $=s=>document.querySelector(s),app=$('#app'),layer=$('#layer'),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=n=>'$'+Number(n).toLocaleString(),clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),DAY=864e5,HOUR=36e5,LIVE=60000;
 const deviceZone=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Tokyo'}catch{return 'Asia/Tokyo'}})();
 function get(k,def){try{return JSON.parse(localStorage.getItem('rc-'+k))??def}catch{return def}}
@@ -622,11 +625,20 @@ function activityText(x){
  if(x.betStatus==='refunded')return withAmount('Bet refunded',valid(x.stake)?x.stake:number(raw.match(/\$([\d,]+)$/)));
  return raw;
 }
+function winningBetHorseName(x){
+ const raw=String(x.text??'');
+ // Settlement logs store the actual Horsey name before the winning receipt.
+ // Older combined-payout-only records may not contain a name.
+ if(x.betStatus!=='won'&&!/^Race bet returned\b/i.test(raw))return '';
+ const saved=typeof x.horseName==='string'?x.horseName.trim():'';
+ return saved||raw.match(/^(.+) · (?:Bet won|Won) \$[\d,]+ · stake \$[\d,]+ returned$/i)?.[1]||'';
+}
 function activityRow(x,i,m){
  let v=x.balanceAfter??x.balance??x.cashAfter??get('activityBalance:'+token,{})[ledgerKey(x,i,m)];
  const stamp=x.t??x.at??x.time,valid=Number.isFinite(stamp)&&stamp>0,when=valid?new Intl.DateTimeFormat(undefined,{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(stamp):'Date unavailable';
+ const horseName=winningBetHorseName(x);
  const bet=x.betMode==='place'?'I’m not too confident in this Horsey':x.betMode==='win'?'Normal bet':(/^Race bet /i.test(x.text)?'Bet type unavailable':'');
- return '<div class="listrow activity-row"><div class="activity-detail"><time'+(valid?' datetime="'+new Date(stamp).toISOString()+'"':'')+'>'+esc(when)+'</time>'+(bet?'<b class="activity-bet-type">'+esc(bet)+'</b>':'')+'<span>'+esc(activityText(x))+'</span></div>'+(Number.isFinite(v)?'<div class="activity-total"><small>Balance</small><b class="gold">'+money(v)+'</b></div>':'')+'</div>'
+ return '<div class="listrow activity-row"><div class="activity-detail"><time'+(valid?' datetime="'+new Date(stamp).toISOString()+'"':'')+'>'+esc(when)+'</time>'+(bet?'<b class="activity-bet-type">'+esc(bet)+'</b>':'')+'<span>'+esc(activityText(x))+'</span>'+(horseName?'<small class="activity-horse-name">on '+esc(horseName)+'</small>':'')+'</div>'+(Number.isFinite(v)?'<div class="activity-total"><small>Balance</small><b class="gold">'+money(v)+'</b></div>':'')+'</div>'
 }
 function maybeWelcome(){if(!me()||modal||$('#introRoot')||page!=='stable'||get('guideSeen:'+token,false))return;set('guideSeen:'+token,true);openModal('First time playing?','<div class="stack first-guide"><div class="quick-hero" data-intro-art="estate"></div><p>Get going now with the quick start guide, or play the interactive tutorial to learn the Racing Club in detail.</p>'+btn('Quick start guide','tutorial','','primary')+btn('Interactive tutorial','fullTutorial','','secondary')+btn('Start playing','close','','ghost')+'</div>')}
 
@@ -911,7 +923,49 @@ function showStandings(tab='wins'){
 }
 function formModal(title,body,id,submit){openModal(title,'<form class="stack" id="'+id+'">'+body+'<button class="primary">'+submit+'</button></form>')}
 function confirmModal(title,body,a,v,label='Confirm'){openModal(title,'<div class="stack"><p>'+body+'</p><div class="row">'+btn('Cancel','close','','ghost')+btn(label,a,v,'primary')+'</div></div>')}
-function raceDetails(t){let r=data.results.find(r=>r.t===Number(t));if(!r)return;if(r.live&&now()<r.t+LIVE){toast('Results will appear when the race ends.');return}openModal('Race results','<div class="stack"><p>'+date(r.t)+'</p>'+r.finish.map(p=>'<div class="listrow" style="padding:8px 4px"><div class="row"><b class="gold" style="min-width:25px">'+(p.dnf?'—':p.place)+'</b><div><b>'+esc(p.name)+'</b><small>'+esc(p.stable)+'</small></div></div><b>'+(p.dnf?'DNF':p.time.toFixed(2)+'s')+'</b></div>').join('')+'</div>')}
+const resultFieldCache=new Map();
+function rememberResultField(r){
+ if(!r||r.practice||!Number.isSafeInteger(r.t)||!Array.isArray(r.field))return;
+ resultFieldCache.delete(r.t);resultFieldCache.set(r.t,r.field);
+ if(resultFieldCache.size>12)resultFieldCache.delete(resultFieldCache.keys().next().value);
+}
+function raceDetails(t){
+ t=Number(t);let r=data.results.find(r=>r.t===t);if(!r)return;
+ if(r.live&&now()<r.t+LIVE){toast('Results will appear when the race ends.');return}
+ if(data.replay?.t===t)rememberResultField(data.replay);
+ openModal('Race results','<div class="stack"><p>'+date(r.t)+'</p><div class="result-horse-list">'+r.finish.map(p=>'<button type="button" class="result-horse-row" data-act="inspectResultHorse" data-val="'+esc(r.t+'|'+p.id)+'" aria-label="View stats for '+esc(p.name)+'"><b class="gold">'+(p.dnf?'—':p.place)+'</b><span class="result-horse-name"><b>'+esc(p.name)+'</b><small>'+esc(p.stable)+'</small></span><b class="result-time">'+(p.dnf?'DNF':p.time.toFixed(2)+'s')+'</b><span class="race-horse-arrow" aria-hidden="true">›</span></button>').join('')+'</div></div>');
+}
+async function getResultField(t){
+ if(resultFieldCache.has(t))return resultFieldCache.get(t);
+ if(data.replay?.t===t){rememberResultField(data.replay);return resultFieldCache.get(t)}
+ // Request the completed race's existing replay snapshot without starting
+ // playback or replacing the current club state. Only its field is cached.
+ const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,action:'view',timeZone:deviceZone,replay:t}),cache:'no-store',signal:AbortSignal.timeout(18000)});
+ const j=await response.json();
+ if(!response.ok||j.error||j.replay?.t!==t||!Array.isArray(j.replay.field))throw Error('Horsey stats unavailable.');
+ rememberResultField(j.replay);
+ return resultFieldCache.get(t);
+}
+async function inspectResultHorse(value){
+ const sep=value.indexOf('|'),t=Number(value.slice(0,sep)),id=value.slice(sep+1);
+ const r=data.results.find(x=>x.t===t),p=r?.finish.find(x=>x.id===id);
+ if(!p||sep<0||r.live&&now()<r.t+LIVE)return;
+ const back=btn('Back to results','result',t,'ghost');
+ const show=h=>openModal(p.name,'<div class="stack">'+art(h,'portrait')+'<div class="between"><span>'+esc(p.stable)+'</span><small>At this race</small></div>'+overallRating(h)+stats(h)+back+'</div>');
+ const found=resultFieldCache.get(t)?.find(h=>h.id===id);
+ if(found&&attrs.every(k=>Number.isFinite(found.stats?.[k])))return show(found);
+ openModal(p.name,'<div class="stack"><div class="row"><span class="loader"></span><p>Loading Horsey stats…</p></div>'+back+'</div>');
+ const pending=modal;
+ try{
+  const field=await getResultField(t),h=field?.find(h=>h.id===id);
+  if(modal!==pending)return;
+  if(!h||!attrs.every(k=>Number.isFinite(h.stats?.[k])))throw Error('No stats recorded');
+  show(h);
+ }catch{
+  if(modal!==pending)return;
+  openModal(p.name,'<div class="stack"><p>Horsey stats unavailable.</p>'+btn('Try again','inspectResultHorse',value,'secondary')+back+'</div>');
+ }
+}
 /* Original pixel-art renderer: scaled integer coordinates, animated articulated sprites. */
 const coatColors={bay:['#795032','#b17645','#4d3526','#30251e'],chestnut:['#b85d36','#d78a48','#803c2b','#5a3221'],black:['#292d32','#555858','#161d22','#171816'],grey:['#b4b5ae','#dcd9c7','#7d8986','#565d5b'],cream:['#e6d0a0','#f2e1ba','#bd9d70','#9b7b4f'],roan:['#946752','#be927a','#69504a','#483a32'],palomino:['#c49a56','#e6bb72','#96703d','#f1d8a3'],dapple:['#8b9a9a','#c3cac0','#596969','#394b4c']};
 const silk=['#b34445','#3864aa','#d6bb56','#6f8760','#a768a5','#d9dbca','#347f84','#d9834f'],skins=['#f6cfaa','#e7b18d','#bd865c','#9d6547','#70452f','#4b3327'];
@@ -1463,6 +1517,7 @@ function gooseIncidentActive(S,event,elapsed){return !!event&&elapsed>=S.leadIn+
 function simEventRecent(S,event,elapsed){let eventMs=S.leadIn+event.tick/S.maxTick*(S.len-S.tail-S.leadIn);return elapsed-eventMs<4200&&elapsed-eventMs>=-400}
 
 function beginRaceView(r){
+ rememberResultField(r);
  stopHorseAudio();
  const practiceMode=!!r.practice,len=practiceMode?48000:60000,leadIn=practiceMode?1600:2500,tail=practiceMode?2700:4300,initial=r.live?clamp(now()-r.t,0,len):0,epoch=performance.now()-initial;
  raceCamera='auto';raceSession={r,practiceMode,len,leadIn,tail,epoch,maxTick:lastMovingTick(r.paths),lastUi:-1,lastEvent:-1,gatePlayed:false,finishPlayed:false,beat:-1,cam:null,last:performance.now(),final:false};
@@ -1701,7 +1756,7 @@ function setupTraining(k,session,h,start=performance.now()){
  let gateCount=t.practice?3:GATE_ROUNDS;
  t.gates=Array.from({length:GATE_ROUNDS},(_,i)=>({hold:Math.round(1900+trainingRand(t)*2700),window:GATE_WINDOW,goal:Math.round(lerp(650,290,Math.min(1,i/Math.max(1,gateCount-1)))),cueAt:null,result:null}));
  if(k==='acceleration'){t.gateCount=gateCount;t.gateRound=0;t.gateHoldStart=start;t.gateInputAt=start;t.gateFeedbackRound=-1;t.gateFinishedAt=null;t.gateLastResult=null}
- t.patterns=Array.from({length:CALM_ROUNDS},(_,i)=>{let n=[2,2,3,3,4,4,5,5][i];return Array.from({length:n},()=>Math.floor(trainingRand(t)*3))});
+ t.patterns=Array.from({length:CALM_ROUNDS},(_,i)=>{let n=(t.practice?[2,3,4,4,5,6,7,8]:[3,3,4,4,5,6,7,8])[i];return Array.from({length:n},()=>Math.floor(trainingRand(t)*3))});
  return t
 }
 async function beginTraining(value){let [id,k]=value.split('|'),j=await request('trainStart',{horse:id,attr:k,replace:me()?.training?.id||null,...(k==='acceleration'?{drillVersion:2}:{})});if(!j)return;let session=j.me.training,h=horse(id);training=setupTraining(k,session,h);stopHorseAudio();horseCue('calm','training',.41);showTrainingGame();playMusic(k,true);trainLoop(performance.now())}
@@ -1798,7 +1853,7 @@ function updateGateTraining(t,sec,time){
   feedback.classList.remove('gate-fly');void feedback.offsetWidth;feedback.classList.add('gate-fly');
  }
 }
-function calmState(t,sec){let r=Math.min(CALM_ROUNDS-1,Math.floor(sec/7.5)),phase=sec-r*7.5,pattern=t.patterns[r],cueLength=lerp(.85,.43,r/7),intro=.35,show=pattern.length*cueLength+intro,idx=Math.floor((phase-intro)/cueLength),cue=phase>=intro&&phase<show&&((phase-intro)%cueLength)<cueLength*.76?pattern[idx]:null;return {r,phase,pattern,show,cue}}
+function calmState(t,sec){let r=Math.min(CALM_ROUNDS-1,Math.floor(sec/7.5)),phase=sec-r*7.5,pattern=t.patterns[r],cueLength=lerp(.85,.43,r/7)-(r===7?.03:r===6?.02:0),intro=.35,show=pattern.length*cueLength+intro,idx=Math.floor((phase-intro)/cueLength),cue=phase>=intro&&phase<show&&((phase-intro)%cueLength)<cueLength*.76?pattern[idx]:null;return {r,phase,pattern,show,cue}}
 function handleTemper(v){let t=training;if(!t||t.k!=='temperament'||t.done)return;let sec=clamp((performance.now()-t.start)/1000,0,60),state=calmState(t,sec);if(t.lastRound!==state.r||state.phase<state.show||t.calmFailed||t.calmInputs.length>=state.pattern.length)return;
  let idx=t.calmInputs.length;t.calmInputs.push(v);
  if(v!==state.pattern[idx]){t.calmFailed=true;sfx('error')}
@@ -1900,6 +1955,7 @@ if(a==='sound'){soundOn=!soundOn;set('sound',soundOn);if(soundOn){unlockAudio();
  if(a==='rank')return showStandings();
  if(a==='rankTab')return showStandings(v);
  if(a==='inspectRaceHorse')return inspectRaceHorse(v);
+ if(a==='inspectResultHorse')return inspectResultHorse(v);
  if(a==='horse')return showHorse(horse(v));
  if(a==='rename')return formModal('Rename Horsey','<label>Name<div class="row"><input id="renameName" maxlength="32" required value="'+esc(horse(v).name)+'">'+btn('Generate','gen','renameName','secondary')+'</div></label><input type="hidden" id="renameId" value="'+esc(v)+'">','renameForm','Save name');
  if(a==='gen'){let x=document.getElementById(v);if(x)x.value=randomName();return}
