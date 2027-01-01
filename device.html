@@ -521,7 +521,7 @@
 </head>
 <body>
 <noscript><p class="nojs">Enable JavaScript to operate the device.</p></noscript>
-<section id="menu" class="menu"><canvas id="menuCanvas" width="800" height="450"></canvas><div class="menugradient"></div><div class="menubody"><div class="filecode">СКРУНДА-1 / LATVIA · 2026</div><h1>THE <span>STABILITY</span> DEVICE</h1><div class="menuopts"><button class="primary" id="newButton">New investigation</button><button id="resumeButton" hidden>Resume investigation</button><button id="onlineButton">Online investigation</button><button id="tutorialButton">Start tutorial</button><button id="helpButton">Field guide</button></div><small>Version 0.10</small></div></section>
+<section id="menu" class="menu"><canvas id="menuCanvas" width="800" height="450"></canvas><div class="menugradient"></div><div class="menubody"><div class="filecode">СКРУНДА-1 / LATVIA · 2026</div><h1>THE <span>STABILITY</span> DEVICE</h1><div class="menuopts"><button class="primary" id="newButton">New investigation</button><button id="resumeButton" hidden>Resume investigation</button><button id="onlineButton">Online investigation</button><button id="tutorialButton">Start tutorial</button><button id="helpButton">Field guide</button></div><small>Version 0.11</small></div></section>
 <main id="game" class="app" hidden><div id="immersiveHUD" hidden>
  <div class="hud-top"><div class="hud-location"><span class="loc-dot"></span><span id="hudLocation">CHAMBER 04</span><span id="hudCycle">CYCLE 000</span></div><div class="hud-topright"><button id="hudMode">Simple mode</button><button id="hudPause" aria-label="Pause menu">☰</button></div></div>
  <div id="hudTurn" hidden></div>
@@ -721,10 +721,10 @@ if(tab==='Notebook'){html='<div class="boxhead"><h3>Shared notebook</h3><small>'
 else html+='<textarea id="customNote" rows="4" maxlength="1600" placeholder="What did you discover?"></textarea>';html+='<button class="primary" id="addNote">Add note</button></div><div style="margin-top:12px">'+researchNotes(s).slice().reverse().map(n=>'<article class="note"><div class="flex spread"><span class="tag">'+esc(n.type)+'</span><small>'+esc(n.author)+' / C'+fmt(n.cycle)+'</small></div><p>'+esc(n.text)+'</p>'+(n.actor===identity?'<button class="ghost tiny" data-delnote="'+esc(n.id)+'" style="margin-top:6px;padding:4px 8px">Remove</button>':'')+'</article>').join('')+'</div>'}
 if(tab==='Instruments'){let keys=E.instrumentKeys(s),reading=s.out.readings[instrumentPlace],angle=CL(reading/30,0,1)*120-60;html='<div class="stack"><div class="instrument"><h3>Oscilloscope</h3><canvas id="scope" width="300" height="88" style="background:#08160e;width:100%"></canvas><strong>SIGNAL '+s.out.signal+'</strong></div><div class="instrument"><h3>Pressure gauge</h3><strong>'+s.out.pressure+' kPa</strong></div>'+(keys.includes('temp')?'<div class="instrument"><h3>Thermal probe</h3><strong>'+s.out.temp+' °C</strong></div>':'')+(keys.includes('geiger')?'<div class="instrument"><h3>Geiger counter</h3><label>Probe location<select id="place">'+E.LOCS.map((v,i)=>'<option value="'+i+'" '+(i===instrumentPlace?'selected':'')+'>'+v+'</option>').join('')+'</select></label><div class="geiger"><div class="geigerdial"><i style="--needle:'+angle+'deg"></i></div><strong>'+reading+'</strong></div><button id="measure">Listen / measure</button></div>':'')+'</div>'}
 if(tab==='Receiver'&&radioAvailable(s))html=radioSimpleMarkup();if(tab==='Authorization'&&radioAvailable(s))html=authMarkup();if(tab==='Archive'){let docs=archiveDocs(s),keys=archiveKeys(s);if(docOpen&&keys.includes(docOpen)){let d=docs[docOpen];html='<button id="backDocs" class="ghost" style="margin-bottom:10px">← Archive</button><div class="docpaper"><b>'+esc(d.title.toUpperCase())+'</b>\n'+esc(d.date)+'\n-------------------------\n'+esc(d.body)+'</div>'+(docOpen==='auxEcho'?'<button id="replayAux" class="primary">Replay recovered interval</button>':'')}else html='<div class="boxhead"><h3>Recovered documents</h3></div>'+keys.slice().reverse().map(k=>'<button class="archive-item" data-doc="'+k+'"><small>'+esc(docs[k].date)+'</small>'+esc(docs[k].title)+'</button>').join('')}
-if(tab==='Archive'&&lessonIs('archive'))html+='<div class="training-feedback">'+(docOpen?'Documents remain available in the archive.':'Open the practice document to see how the archive works.')+'</div>'+(docOpen?'<button class="primary" id="archiveLessonNext">Continue tutorial</button>':'');
+if(tab==='Archive'&&lessonIs('archive')&&docOpen)html+='<button class="primary" id="archiveLessonNext">Continue tutorial</button>';
 if(tab==='Log'&&lessonIs('log'))html='<button class="primary" id="logLessonNext">Continue to notebook</button>'+html;
-if(tab==='Notebook'&&lessonIs('note')&&training.noteSaved)html='<div class="training-feedback evidence-saved">Note saved.</div><button class="primary" id="noteLessonNext">Continue to archive</button>'+html;
-$('tabContent').innerHTML=html;if(oldNote)for(let [k,v] of Object.entries(oldNote))if($(k))$(k).value=v;if(tab==='Receiver')bindRadioSimple();if(tab==='Authorization')bindAuth($('tabContent'));if($('replayAux'))btn('replayAux',()=>playEcho(state));if($('logLessonNext'))btn('logLessonNext',()=>{closeJournal();trainingAdvance()});if($('noteLessonNext'))btn('noteLessonNext',()=>{closeJournal();trainingAdvance()});if($('archiveLessonNext'))btn('archiveLessonNext',()=>{closeJournal();trainingAdvance()});if(tab==='Notebook'){$('tabContent').querySelectorAll('[data-notemode]').forEach(b=>b.onclick=()=>{activeNoteMode=b.dataset.notemode;renderTab()});if($('addNote'))btn('addNote',async()=>{let body=activeNoteMode==='custom'?$('customNote').value:$('noteSub').value+' '+$('noteRel').value+' '+$('noteObj').value.toLowerCase()+($('noteCond').value.trim()?' — '+$('noteCond').value.trim():'')+'.',type=$('noteType').value;await noteAction('add',{body,type})});$('tabContent').querySelectorAll('[data-delnote]').forEach(b=>b.onclick=()=>noteAction('delete',{id:b.dataset.delnote}))}
+if(tab==='Notebook'&&lessonIs('note')&&training.noteSaved)html='<div class="training-feedback evidence-saved">Note saved.</div><button class="primary" id="noteLessonNext">Done</button>'+html;
+$('tabContent').innerHTML=html;if(oldNote)for(let [k,v] of Object.entries(oldNote))if($(k))$(k).value=v;if(tab==='Receiver')bindRadioSimple();if(tab==='Authorization')bindAuth($('tabContent'));if($('replayAux'))btn('replayAux',()=>playEcho(state));if($('logLessonNext'))btn('logLessonNext',()=>{closeJournal();trainingAdvance()});if($('noteLessonNext'))btn('noteLessonNext',()=>{if(!lessonIs('note')||!training.noteSaved)return;closeJournal();trainingAdvance();renderTab()});if($('archiveLessonNext'))btn('archiveLessonNext',()=>{closeJournal();trainingAdvance()});if(tab==='Notebook'){$('tabContent').querySelectorAll('[data-notemode]').forEach(b=>b.onclick=()=>{activeNoteMode=b.dataset.notemode;renderTab()});if($('addNote'))btn('addNote',async()=>{let body=activeNoteMode==='custom'?$('customNote').value:$('noteSub').value+' '+$('noteRel').value+' '+$('noteObj').value.toLowerCase()+($('noteCond').value.trim()?' — '+$('noteCond').value.trim():'')+'.',type=$('noteType').value;await noteAction('add',{body,type})});$('tabContent').querySelectorAll('[data-delnote]').forEach(b=>b.onclick=()=>noteAction('delete',{id:b.dataset.delnote}))}
 if(tab==='Instruments'){if($('place')){$('place').onchange=()=>{instrumentPlace=+$('place').value;renderTab()};btn('measure',()=>geigerSound())}drawScope()}if(tab==='Archive'){if($('backDocs'))btn('backDocs',()=>{docOpen=null;renderTab()});$('tabContent').querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>{docOpen=b.dataset.doc;renderTab()})}
 }
 async function noteAction(action,data){let old=state;try{if(network){let net=network,ans=await api('/api/note',{code:net.code,token:net.token,action,...data});if(!network||network.code!==net.code)return;if(ans.state.cycle>state.cycle)updateCycle(ans.state);else if(ans.state.rev>=state.rev)state=ans.state}else{state=action==='add'?E.addNote(state,identity,data.body,data.type):E.deleteNote(state,identity,data.id)}if(action==='add'){if($('customNote'))$('customNote').value='';if($('noteCond'))$('noteCond').value=''}renderTab();save();watchAuxiliary(old,state);sfx('click');if(action==='add')trainingNoteAdded()}catch(e){toast(e.message)}}
@@ -944,10 +944,47 @@ function room(){let b=new Geo(),sg=[];
  cabinet(b,4.88,1.38,-3.0,1.38,2.5,1.38);sg.push(sign(4.88,2.49,-2.18,1.14,.15,'КОНТРОЛЬ','header'));
  monitor(b,4.88,2.02,-2.24,1.02,.43);b.box(4.86,1.43,-2.155,1.12,.77,.30,'#6a7950');b.box(4.86,1.58,-1.992,.95,.35,.045,'#1c261b');b.box(4.60,1.15,-1.98,.38,.25,.045,'#293428');b.box(5.10,1.15,-1.98,.33,.25,.045,'#293428');for(let xx of [4.36,5.35])for(let yy of [1.09,1.76])b.cyl([xx,yy,-1.992],[xx,yy,-1.948],.025,'#a3a382',0,8);
  b.box(5.14,1.10,-2.08,.15,.30,.20,'#2c372b');b.cyl([5.14,1.10,-1.99],[5.14,.80,-1.93],.039,'#847951',0,8);sg.push(sign(4.88,.96,-2.20,1.12,.15,'ДП / 04','label'));
- // Printer on forward worktable.
+ // Printer on forward worktable. Original position and footprint.
  b.box(-3.87,.80,-.31,2.38,.13,1.15,'#646951');for(let x of [-4.88,-2.87])for(let z of [-.78,.15])b.box(x,.40,z,.10,.78,.12,C.dark);
- b.box(-4.13,.98,-.33,1.25,.32,.70,'#81816a');b.box(-4.13,1.15,-.33,1.08,.042,.59,'#303a30');b.cyl([-4.66,1.16,-.22],[-3.60,1.16,-.22],.055,'#202820',0,10);b.box(-4.13,1.20,-.10,.93,.035,.40,C.paper,4);b.box(-4.13,1.09,.05,1.05,.14,.12,'#20291f');b.box(-3.23,.86,-.30,.53,.10,.66,'#877552',4);
- sg.push(sign(-4.13,1.00,.032,1.07,.14,'МАТРИЧНЫЙ ПРИНТЕР','label'),sign(-3.22,.92,.044,.54,.12,'АРХИВ','label'));
+ // 1980s tractor-feed impact printer: layered beige casing, exposed
+ // paper path, platen, sprockets, ribbon cartridge, grille and control bank.
+ b.box(-4.13,.898,-.33,1.30,.065,.73,'#383e35');
+ b.box(-4.13,1.005,-.33,1.30,.15,.73,'#a8a58e',1);
+ b.box(-4.13,1.108,-.52,1.30,.105,.34,'#b2ae95',1);
+ b.box(-4.13,.986,.045,1.24,.103,.035,'#747965');
+ b.box(-4.13,1.095,-.12,1.10,.054,.34,'#2a3029');
+ for(let x of [-4.72,-3.54]){
+   b.box(x,1.12,-.20,.12,.16,.39,'#aaa78c',1);
+   b.box(x,1.162,-.20,.10,.023,.34,'#c0bca0');
+   b.cyl([x,1.143,.003],[x,1.143,.047],.026,'#58604f',0,8);
+   b.box(x,1.064,.059,.080,.047,.018,'#545c4e');
+ }
+ // Rear paper guide and dark rubber platen, with toothed feed wheels.
+ b.box(-4.13,1.168,-.565,1.10,.045,.15,'#535b50');
+ b.cyl([-4.70,1.162,-.23],[-3.56,1.162,-.23],.040,'#252b27',0,18);
+ b.cyl([-4.74,1.162,-.23],[-4.67,1.162,-.23],.057,'#62665a',0,12);
+ b.cyl([-3.59,1.162,-.23],[-3.51,1.162,-.23],.057,'#62665a',0,12);
+ for(let x of [-4.57,-3.69]){
+   b.box(x,1.183,-.31,.12,.068,.25,'#3f483d');
+   b.cyl([x-.060,1.210,-.25],[x+.060,1.210,-.25],.032,'#85856b',0,10);
+   for(let j=0;j<10;j++)b.box(x,1.221,-.416+j*.022,.062,.009,.009,'#b2ae93');
+ }
+ // Shallow open cover above the ribbon/print-head mechanism.
+ b.box(-4.13,1.175,-.410,1.02,.035,.105,'#62685b');
+ b.cyl([-4.64,1.137,-.066],[-3.62,1.137,-.066],.014,'#b2ad90',0,8);
+ b.box(-4.02,1.136,-.079,.25,.075,.115,'#252d27');
+ b.box(-4.02,1.169,-.031,.10,.032,.018,'#828675');
+ // Front vents, seam, tactile feed keys and discrete power/status LEDs.
+ for(let i=0;i<17;i++)b.box(-4.65+i*.040,1.025,.065,.018,.028,.008,'#52584c');
+ b.box(-3.68,1.057,.062,.28,.071,.022,'#3b4438');
+ for(let i=0;i<3;i++)b.box(-3.765+i*.08,1.059,.077,.052,.041,.015,'#8d9077');
+ b.box(-3.59,1.007,.076,.037,.017,.010,'#9ba778',3);
+ b.box(-3.65,1.007,.076,.025,.017,.010,'#777453',3);
+ sg.push(sign(-4.28,.955,.065,.66,.076,'МАТРИЧНЫЙ ПРИНТЕР','label'));
+ // Archive lies on the same workbench, as in the original room.
+ b.box(-3.23,.86,-.30,.53,.10,.66,'#877552',4);
+ sg.push(sign(-3.22,.92,.044,.54,.12,'АРХИВ','label'));
+ // Existing shredder housing and fixed paper route.
  b.box(-4.13,.39,.70,1.17,.72,.63,'#555f51');b.box(-4.13,.735,.70,1.22,.14,.66,'#727b67');
  b.box(-4.13,.815,.70,1.02,.035,.17,'#141b16');for(let zz of [.64,.76])b.cyl([-4.61,.83,zz],[-3.65,.83,zz],.025,'#3a463a',0,16);
  b.box(-4.13,.37,1.024,1.04,.56,.032,'#414c41');b.box(-4.13,.43,1.049,.90,.40,.016,'#26322a');
@@ -955,8 +992,22 @@ function room(){let b=new Geo(),sg=[];
  for(let j=0;j<8;j++)b.box(-4.48+j*.100,.225,1.061,.052,.013,.018,'#101813');
  b.box(-4.13,.09,1.06,.78,.06,.03,'#687460');b.box(-4.13,.64,1.06,.78,.095,.025,'#353f33');sg.push(sign(-4.13,.64,1.075,.75,.083,'ШРЕДЕР / AUTO FEED','label'));
  b.box(-3.66,.70,1.058,.065,.035,.020,'#94a76c',3);
- b.quad([-4.59,1.15,.095],[-3.67,1.15,.095],[-3.67,.847,.69],[-4.59,.847,.69],C.paper,4);
- for(let i=0;i<7;i++){let t=i/8,yy=1.15-t*.30,zz=.095+t*.595;b.cyl([-4.53,yy+.007,zz],[-3.74,yy+.007,zz],.004,'#72735c',0,4)}
+ // One visible fanfold paper strip, emerging from the platen and passing
+ // straight into the shredder. Perforated edges and clustered dot printing.
+ const printerPaper=(y0,z0,y1,z1,printed)=>{
+   const ink='#5a6051',paper='#d2ceb2',left=-4.59,right=-3.67;
+   b.quad([left,y0,z0],[right,y0,z0],[right,y1,z1],[left,y1,z1],paper,4);
+   const spot=(x,t,w,h,col)=>{
+     const pt=(xx,tt)=>[xx,y0+(y1-y0)*tt+.004,z0+(z1-z0)*tt];
+     b.quad(pt(x-w/2,t-h/2),pt(x+w/2,t-h/2),pt(x+w/2,t+h/2),pt(x-w/2,t+h/2),col,0);
+   };
+   let len=Math.hypot(y1-y0,z1-z0),count=Math.max(3,Math.floor(len/.045));
+   for(let j=0;j<count;j++){let t=(j+.5)/count;for(let x of [left+.039,right-.039])spot(x,t,.023,Math.min(.020/len,.55/count),'#444d41')}
+   for(let t of [.25,.75])spot(-4.13,t,.77,.004/len,'#adaa92');
+   if(printed)for(let row=0;row<Math.floor(len/.027);row++){let t=(row+.55)*.027/len;if(t>.98)break;for(let col=0;col<30;col++)if((row*11+col*7+row*col)%13<8)spot(left+.115+col*.022,t,.010,.008/len,ink)}
+ };
+ printerPaper(1.202,-.236,1.15,.095,true);
+ printerPaper(1.15,.095,.847,.69,true);
 
  // Auxiliary receiver cubby, sealed except in rare investigations.
  b.box(-5.06,1.64,-2.21,1.12,1.13,.58,'#424c41');
@@ -1238,7 +1289,7 @@ function positionPhysical(){let layer=$('physicalLayer'),vp=latestWorld?.vp;if(!
  for(let b of layer.querySelectorAll('[data-station]')){let c=Retro3D.stations.find(x=>x.id===b.dataset.station),p=project(c.pos);if(mobile){if(c.id==='containment')p.y+=.028;if(c.id==='printer')p.y+=.035;if(c.id==='executePodium')p.y+=.035}place(b,p);b.classList.toggle('trainingFocus',trainingTarget(c.id))}
  const labels={scopeInspect:[-.94,1.88,-2.24],terminalInspect:[.72,1.88,-2.24],pressureInspect:[-4.18,1.56,-2.07],thermalInspect:[-3.38,1.56,-2.07],f:[-.96,.995,-1.40],v:[.04,.995,-1.40],p:[.94,1.00,-1.48],c:[1.48,1.00,-1.48],val:[-3.86,.55,-1.85],vent:[-2.90,.62,-1.94],r:[3.13,.90,-1.91],geiger:[4.86,1.00,-1.88],geigerProbe:[4.60,.98,-1.86],geigerMeasure:[5.10,.98,-1.86],log:[-4.13,.91,.20],archive:[-3.34,.73,.15],execute:[1.95,1.29,.57],radioPower:[-4.81,1.25,-1.66],authInspect:[-3.22,1.005,.16]};
  for(let b of layer.querySelectorAll('[data-physical]')){let c=Retro3D.controls.find(x=>x.id===b.dataset.physical),p=project(labels[c.id]||c.pos);place(b,p);b.disabled=c.id==='radioPower'?!a:c.kind==='inspect'||['f','v'].includes(c.id)?false:c.kind==='execute'?!a||!trainingCanExecute():!a||!trainingCanSet(c.id);let strong=b.querySelector('strong');strong.textContent=c.id==='geigerProbe'?['MAIN','CAB','COOL','SIG'][instrumentPlace]:c.id==='radioPower'?(radioPower?'ON':'OFF'):c.kind==='inspect'||c.kind==='execute'?'':E.shortVal(c.id,d[c.id]);b.classList.toggle('trainingFocus',trainingTarget(c.id))}
- if(['main','signal','cooling'].includes(view)){
+ if(['main','signal','cooling','printer'].includes(view)){
    let width=layer.clientWidth,height=layer.clientHeight;
    let items=Array.from(layer.querySelectorAll('[data-station],[data-physical]')).filter(b=>!b.hidden).map(b=>({b,x:parseFloat(b.style.left)*width/100,y:parseFloat(b.style.top)*height/100,w:b.offsetWidth,h:b.offsetHeight}));
    for(let r of separatePhysicalLabels(items,width,height))r.b.style.top=r.y+'px';
@@ -1279,7 +1330,7 @@ function roomCameraTarget(which,aspect){
  }[which];
  if(fit){let [x,y,z,ax,ay,az,w,h,front]=fit,d=Math.abs(z-front);q.eye=[x,y,z];q.at=[ax,ay,az];q.fov=CL(2*Math.atan(Math.max(w/(2*d*aspect),h/(2*d)))*180/Math.PI,27,['signal','cooling'].includes(which)?145:125);if(aspect<.8&&['pressure','thermal','environment'].includes(which)){q.at[1]-=d*.28}return q}
  if(which==='auth'){q.eye=[-3.22,1.35,1.27];q.at=[-3.22,1.35,-.19];q.fov=aspect<.8?78:43;return q}
- if(which==='printer'){q.eye=[-4.04,1.66,3.20];q.at=[-4.04,.77,.48];q.fov=CL(2*Math.atan(Math.max(2.12/(2*2.15*aspect),1.72/(2*2.15)))*180/Math.PI,40,117);return q}
+ if(which==='printer'){q.eye=[-2.97,1.90,2.50];q.at=[-4.02,.82,.35];q.fov=CL(2*Math.atan(Math.max(.68/aspect,.46))*180/Math.PI,49,132);return q}
  if(which==='executePodium'){q.eye=[1.95,1.85,2.22];q.at=[1.95,1.04,.57];q.fov=aspect<.8?64:45;return q}
  return q
 }
@@ -1361,7 +1412,7 @@ const PRACTICE=[
  {id:'satisfied',chapter:'STABILIZATION',h:'Directive satisfied.',p:'Signal 10 and pressure 25 kPa meet the directive. New cooling controls are available.',button:'Review the results'},
  {id:'log',chapter:'PRESERVE EVIDENCE',h:'Read the printer log.',p:'It records your settings and results. Only the latest 20 cycles are kept; older paper is shredded.',button:'Read printer log'},
  {id:'note',chapter:'PRESERVE EVIDENCE',h:'Save what you learned.',p:'Record your discovery. Choose a note type, subject (Frequency), relationship and affected reading (Signal). Add details such as how much it changed. Or choose Write freely. Your notebook survives when old logs are shredded.',button:'Open notebook'},
- {id:'archive',chapter:'RESEARCH',h:'Read recovered documents.',p:'The archive stores documents you uncover. Open a document to read clues and learn about the workers.',button:'Open archive'},
+ {id:'archive',chapter:'RESEARCH',h:'Read recovered documents.',p:'The archive stores documents you uncover. Read a recovered document to learn about the device and the workers who worked with it.',button:'Open archive'},
  {id:'danger',chapter:'SURVIVE',h:'Watch the environment.',p:'Environmental Issues can eventually lead to disastrous consequences. Fire, flooding, freezing, radioactive contamination and other hazards intensify or diminish only when EXECUTE is pressed, not in real time.',button:'Practice recovery'},
  {id:'fault',chapter:'SURVIVE',h:'Inspect the alarms.',p:'This practice machine is overheating. Read the alarm board.',action:true,inspect:'environment'},
  {id:'diagnose',chapter:'SURVIVE',h:'What should you change?',p:'The temperature is 49°C and fire is spreading. What should you do?',answers:['Reduce the suspected heat source and restore ventilation.','Keep executing the same dangerous settings.','Ignore the fire if the signal looks good.'],correct:0,feedback:'Environmental damage accumulates when its cause is left unresolved.'},
@@ -1549,7 +1600,7 @@ function isAuxRecord(s,n){return !!s&&radioSpec(s).eligible&&n.text===auxReceipt
 function auxSolved(s){return !!s&&radioSpec(s).eligible&&s.notes?.some(n=>isAuxRecord(s,n))}
 function researchNotes(s){return s.notes.filter(n=>!isAuxRecord(s,n))}
 function archiveKeys(s){if(s.practice)return ['manual'];return auxSolved(s)?[...s.unlocked,'auxEcho']:s.unlocked.slice()}
-function archiveDocs(s){if(s.practice)return {manual:{title:'Practice record',date:'TRAINING',body:'Example observation: changing the frequency changed the signal.\n\nIn a real investigation the archive contains recovered records, technical clues and personal accounts.'}};const d=E.docs(s);
+function archiveDocs(s){if(s.practice)return {manual:{title:'Shift handover',date:'12 MARCH 1986',body:'CHAMBER 04 — SHIFT HANDOVER\n\nThe device is to remain in operation between shifts. Its purpose has not been disclosed to our crew.\n\nTwo technicians have requested reassignment. Both requests have been denied. They are to continue their duties until relieved.\n\n— Shift supervisor'}};const d=E.docs(s);
 d.commission={...d.commission,body:d.commission.body+'\n\nSECURITY ANNEX / RESTRICTED: Personnel exfiltration will remain denied throughout a manual intervention. The chamber is to be unsealed only when stabilization is complete.\n\nHandwritten in the margin: They said the continuity of society depends on this installation. They would not tell us why.'};
 d.final={...d.final,body:d.final.body+'\n\nADDENDUM / EXIT AUTHORIZATION: Chamber interlock released after completion of the final directive. The next automatic interval has begun.'};if(auxSolved(s))d.auxEcho={title:'Contour 00 / Unscheduled interval',date:'01 JAN 2066',body:'SOURCE: CONTOUR 00\nINTERVAL: NOT RECORDED\n\nPERSONNEL PRESENT:\n'+s.players.map(n=>n.toUpperCase()).join('\n')+'\n\nALL NAMES VERIFIED.\nNO PERSONNEL EXIT RECORD FOUND.\n\nTRANSMISSION ORIGIN: [NO ADDRESS]\n\nHandwritten on the reverse, in faded ink:\nDo not ask the machine who sent this.'};return d}
 function authCanChange(){return radioAvailable(state)&&active()&&!authSending&&!auxSolved(state)}
