@@ -529,11 +529,19 @@
 @media(max-width:550px){.paperwrap .paper{--paper-length:8400px}.paperwrap .paper article{font-size:11px}}
 @media(max-width:350px){.paperwrap .paper{--paper-length:10400px}}
 
+/* Loss of overhead lighting is brief and atmospheric, never a machine-state change. */
+#game.immersive-3d #roomCanvas{transition:filter .16s linear}
+#game.immersive-3d[data-lighting="dim"] #roomCanvas{filter:brightness(.48) saturate(.76)}
+#game.immersive-3d[data-lighting="dark"] #roomCanvas{filter:brightness(.095) saturate(.35)}
+#game.immersive-3d[data-lighting="dark"] .physical-layer .physical-target,#game.immersive-3d[data-lighting="dark"] .physical-layer .station-target{opacity:.33}
+@media(prefers-reduced-motion:reduce){#game.immersive-3d #roomCanvas{transition:filter .55s linear}}
+.turn-config{margin-top:8px}
+
 </style>
 </head>
 <body>
 <noscript><p class="nojs">Enable JavaScript to operate the device.</p></noscript>
-<section id="menu" class="menu"><canvas id="menuCanvas" width="800" height="450"></canvas><div class="menugradient"></div><div class="menubody"><div class="filecode">СКРУНДА-1 / LATVIA · 2026</div><h1>THE <span>STABILITY</span> DEVICE</h1><div class="menuopts"><button class="primary" id="newButton">New investigation</button><button id="resumeButton" hidden>Resume investigation</button><button id="onlineButton">Online investigation</button><button id="tutorialButton">Start tutorial</button><button id="helpButton">Field guide</button></div><small>Version 0.12</small></div></section>
+<section id="menu" class="menu"><canvas id="menuCanvas" width="800" height="450"></canvas><div class="menugradient"></div><div class="menubody"><div class="filecode">СКРУНДА-1 / LATVIA · 2026</div><h1>THE <span>STABILITY</span> DEVICE</h1><div class="menuopts"><button class="primary" id="newButton">New investigation</button><button id="resumeButton" hidden>Resume investigation</button><button id="onlineButton">Online investigation</button><button id="tutorialButton">Start tutorial</button><button id="helpButton">Field guide</button></div><small>Version 0.13</small></div></section>
 <main id="game" class="app" hidden><div id="immersiveHUD" hidden>
  <div class="hud-top"><div class="hud-location"><span class="loc-dot"></span><span id="hudLocation">CHAMBER 04</span><span id="hudCycle">CYCLE 000</span></div><div class="hud-topright"><button id="hudMode">Simple mode</button><button id="hudPause" aria-label="Pause menu">☰</button></div></div>
  <div id="hudTurn" hidden></div>
@@ -619,8 +627,8 @@ const EXTERNAL=[
 ['Continental atmospheric pressure readings begin to diverge.','Weather stations report simultaneous impossible values.','The observation network reports that its geographic coordinates no longer agree.'],
 ['A satellite reports an unidentified disturbance beyond the atmosphere.','The disturbance appears on several unrelated radar networks.','A final observation reports an object with no measurable distance.']
 ];
-function create(seed,difficulty,length,players){seed=seed>>>0;let m=machine(seed,difficulty),count=LENGTH[length]||3,initial=evalMachine(m,DEFAULT);
-return {version:V,seed,difficulty,length,players:players.slice(),turn:0,cycle:0,stage:0,count,controls:copy(DEFAULT),out:initial,issues:[0,0,0,0,0,0],damage:[],log:[],notes:[],unlocked:['manual','commission'],secrets:[],events:['Manual stabilization required.'],result:null,lastExternal:'Autonomous operation concluded.',rev:0,id:'D'+seed.toString(36).toUpperCase()}}
+function create(seed,difficulty,length,players,cyclesPerTurn=1){seed=seed>>>0;let m=machine(seed,difficulty),count=LENGTH[length]||3,initial=evalMachine(m,DEFAULT);
+return {version:V,seed,difficulty,length,players:players.slice(),turn:0,cyclesPerTurn:normalizeTurnCycles(cyclesPerTurn),turnProgress:0,directiveAttempts:0,advisories:[],cycle:0,stage:0,count,controls:copy(DEFAULT),out:initial,issues:[0,0,0,0,0,0],damage:[],log:[],notes:[],unlocked:['manual','commission'],secrets:[],events:['Manual stabilization required.'],result:null,lastExternal:'Autonomous operation concluded.',rev:0,id:'D'+seed.toString(36).toUpperCase()}}
 function controlKeys(s){return ['0.3','0.4','0.5'].includes(s.version)?(s.stage===0?['f','v']:s.stage===1?['f','v','val','vent']:Object.keys(DEFAULT)):Object.keys(DEFAULT)}
 function instrumentKeys(s){return ['0.3','0.4','0.5'].includes(s.version)?(s.stage===0?['signal','pressure']:s.stage===1?['signal','pressure','temp']:['signal','pressure','temp','radiation','relay','geiger']):['signal','pressure','temp','radiation','relay','geiger']}
 function progressiveTarget(m,n,seed,diff){
@@ -647,23 +655,95 @@ secretRadio:{title:'Unidentified broadcast',date:'UNKNOWN',body:'[Fragment recov
 secretPrint:{title:'Unscheduled printer output',date:'2066',body:'OPERATOR REPLACEMENT CONFIRMED.\n\nNumber of surviving operators: [DATA UNAVAILABLE].\n\nThe person receiving this record must not attempt to establish its origin.'},
 secretPanel:{title:'Auxiliary panel / Object record',date:'1951',body:'The cabinet was not present when the facility was constructed. No engineer has provided an account of its installation.\n\nThe panel is not to be removed.'}
 }}
+// The simulation and the maintenance advisory use exactly the same environmental model.
+function environmentAfter(s,x,o){
+ const factor=DIFF[s.difficulty]||1,late=s.stage/(s.count-1||1),strain=1+late*1.2+Math.max(0,s.cycle+1-12)*.025;
+ const risk=[
+  Math.max(0,o.temp-(43-6*late))*1.9+(s.issues[4]>40?5:0),
+  Math.max(0,o.pressure-(59-7*late))*1.35+(x.val===2&&o.pressure<13?6:0)+(s.issues[5]>40?3:0),
+  Math.max(0,13+4*late-o.temp)*1.5+(s.issues[1]>48?2:0),
+  Math.max(0,o.radiation-(17-3*late))*1.8+(s.issues[5]>50?5:0),
+  Math.max(0,x.v-6)*3+(o.signal>100?4:0)+(s.issues[1]>35?6:0),
+  Math.max(0,o.pressure-70)*1.4+(s.issues[0]>50?4:0)+(s.issues[2]>52?3:0)
+ ];
+ const recovery=[x.vent===2&&o.temp<40?9:4,x.val===1&&o.pressure<55?8:3,o.temp>=20?10:3,o.radiation<12?12:4,x.v<=4?9:4,o.pressure<50?10:3];
+ return risk.map((r,i)=>{let delta=r>0?Math.max(1,Math.round(r*factor*strain)):-recovery[i];if(s.cycle<2&&s.stage===0)delta=Math.min(delta,10);if(s.cycle>8&&late>.4&&r>0)delta+=2;return cap(s.issues[i]+delta)});
+}
+const controlValues={f:[0,1,2,3,4,5,6,7,8,9],v:[0,1,2,3,4,5,6,7,8,9],p:[-1,1],c:[0,1,2],r:[0,1],val:[0,1,2],vent:[0,1,2]};
+function normalizeTurnCycles(n){return Number.isInteger(n)&&n>=1&&n<=10?n:1}
+function turnRemaining(s){return Math.max(1,normalizeTurnCycles(s.cyclesPerTurn)-(Number.isInteger(s.turnProgress)?s.turnProgress:0))}
+function directiveAttempts(s){
+ if(Number.isInteger(s.directiveAttempts)&&s.directiveAttempts>=0)return s.directiveAttempts;
+ if(s.stage===0)return s.cycle;
+ const last=[...(s.log||[])].reverse().find(l=>l.events?.includes('Stabilization requirement satisfied.'));
+ return last?Math.max(0,s.cycle-last.cycle):Math.min(s.cycle,(s.log||[]).length);
+}
+function readingValue(o,k){return k.startsWith('geiger')?o.readings[+k.slice(6)]:o[k]}
+function readingName(k){return k.startsWith('geiger')?'Geiger / '+LOCS[+k.slice(6)]:({signal:'Signal',pressure:'Pressure',temp:'Temperature',radiation:'Contamination',relay:'Relay indicator',phase:'Phase indicator'}[k]||k)}
+function readingText(o,k){let v=readingValue(o,k);return String(v)+(k==='temp'?'°C':k==='pressure'?' kPa':'')}
+function goalDistance(out,goals){return goals.reduce((a,g)=>{let v=readingValue(out,g.key);if(g.op==='eq')return a+(typeof g.v==='number'?Math.abs(v-g.v)/(Math.abs(g.v)+8):v===g.v?0:1);if(g.op==='max')return a+Math.max(0,v-g.v)/(g.v+8);return a+Math.max(0,g.v[0]-v,v-g.v[1])/(Math.abs(g.v[1]-g.v[0])+12)},0)}
+function changedSettings(s,x,keys){return keys.filter(k=>x[k]!==s.controls[k])}
+function settingsText(x,keys){return keys.map(k=>NAMES[k]+' '+shortVal(k,x[k])).join(', ')}
+function maintenanceAdvisory(s,level){
+ const m=machine(s.seed,s.difficulty),goals=getTarget(s),keys=controlKeys(s),initial=evalMachine(m,s.controls,s.controls.r),baseline=environmentAfter(s,s.controls,initial);
+ const worst=s.issues.reduce((i,v,j)=>v>s.issues[i]?j:i,0),active=s.issues[worst]>0,priority=active?worst:baseline.reduce((i,v,j)=>v>baseline[i]?j:i,0);
+ let best=null,relief=null;
+ const rank=(x,o,I)=>{let changes=changedSettings(s,x,keys);return {x:{...x},out:o,I,changes,distance:goalDistance(o,goals),risk:Math.max(...I)+I.reduce((a,b)=>a+b,0)*.19,steps:changes.reduce((a,k)=>a+Math.abs(x[k]-s.controls[k]),0)}};
+ function better(a,b,fields){if(!b)return true;for(const k of fields){let av=k==='changes'?a.changes.length:k==='hazard'?a.I[priority]:a[k],bv=k==='changes'?b.changes.length:k==='hazard'?b.I[priority]:b[k];if(Math.abs(av-bv)>1e-8)return av<bv}return false}
+ function visit(x,i){if(i<keys.length){let k=keys[i];for(let v of controlValues[k]){x[k]=v;visit(x,i+1)}return}
+  const o=evalMachine(m,x,s.controls.r),I=environmentAfter(s,x,o),a=rank(x,o,I);
+  if(better(a,best,['distance','risk','changes','steps']))best=a;
+  if(better(a,relief,['hazard','risk','changes','steps','distance']))relief=a;
+ }
+ visit({...s.controls},0);
+ let affected=goals.filter(g=>!meets(initial,g));if(!affected.length)affected=goals;
+ let candidate=null;
+ // First advisory identifies a measurable isolated relationship relevant to
+ // one of the directive readings, rather than handing over a full solution.
+ for(const k of keys){for(let v of controlValues[k]){if(v===s.controls[k])continue;const x={...s.controls,[k]:v},o=evalMachine(m,x,s.controls.r),I=environmentAfter(s,x,o);
+  const g=affected.find(g=>readingValue(o,g.key)!==readingValue(initial,g.key));if(!g)continue;
+  const distance=goalDistance(o,goals),improve=goalDistance(initial,goals)-distance;
+  const score=improve*30+(best.x[k]===v?3:best.x[k]!==s.controls[k]?1:0)-Math.max(0,Math.max(...I)-Math.max(...baseline))*.16-Math.abs(v-s.controls[k])*.22;
+  if(!candidate||score>candidate.score)candidate={x,o,k,g,score}
+ }}
+ let clue;
+ if(level===1&&candidate){let {x,o,k,g}=candidate;clue='ISOLATED TEST: Hold the other controls at their current executed positions. Changing '+NAMES[k]+' from '+shortVal(k,s.controls[k])+' to '+shortVal(k,x[k])+' changes '+readingName(g.key)+' from '+readingText(initial,g.key)+' to '+readingText(o,g.key)+'. Compare this result with the directive. Check the other readings before executing again.'}
+ else{let useful=best.changes.length?best.changes:keys;
+  // Prefer changes that move the unsatisfied readings. This is one possible
+  // calibration, not a universal recipe. A stronger second hint is concrete.
+  useful=useful.slice().sort((a,b)=>goalDistance(evalMachine(m,{...s.controls,[a]:best.x[a]},s.controls.r),goals)-goalDistance(evalMachine(m,{...s.controls,[b]:best.x[b]},s.controls.r),goals));
+  let selected=useful.slice(0,Math.min(keys.length,2));
+  clue=(best.distance<1e-8?'A calibration compatible with this directive uses ':'A promising calibration uses ')+settingsText(best.x,selected)+'. '+(best.changes.every(k=>selected.includes(k))?'Keep the other executed settings unchanged and check all the required readings.':'These are only part of the calibration; use the instruments to find the remaining settings.');
+ }
+ let mitigation;
+ if((active||baseline[priority]>0)&&relief&&relief.I[priority]<Math.max(s.issues[priority],baseline[priority])){
+  const changes=relief.changes;
+  mitigation='CHAMBER RECOVERY: '+(changes.length?'For '+ISSUES[priority].toLowerCase()+', test '+settingsText(relief.x,changes)+', keeping other settings as they are.':'Keep the current executed settings while the '+ISSUES[priority].toLowerCase()+' recedes.')+' The present chamber state suggests this reduces the cause of the hazard. Recheck the affected instruments and surroundings before returning to the directive.';
+ }else if(active){const causes=['excess heat and electrical damage','excess pressure or structural damage','low temperature or flooding','contamination or structural damage','high voltage or flooding','excess pressure, fire or freezing'];
+  mitigation='CHAMBER RECOVERY: '+ISSUES[priority]+' may be sustained by '+causes[priority]+'. '+(keys.includes('val')?'Test the cooling and electrical controls against the gauges.':'Reduce the electrical inputs that drive the hazardous readings.')+' If another environmental issue is feeding this one, address that issue first.';
+ }else{mitigation='CHAMBER RECOVERY: '+(keys.includes('val')?'The valve lowers pressure and temperature; ventilation removes heat. Excess cooling can cause freezing.':'High electrical inputs can raise pressure and temperature. Reducing them can allow damage to recede.')+(keys.includes('r')?' An incorrectly routed energized relay can worsen contamination; check the Geiger probes and relay indicator.':'')+' Environmental damage does not disappear until a safer cycle is executed.'}
+ return {id:'advisory_'+s.stage+'_'+level,title:'Maintenance advisory / Directive '+String(s.stage+1).padStart(2,'0')+' — '+(level===1?'Test fragment':'Correction fragment'),date:'RECOVERED • CYCLE '+String(s.cycle).padStart(3,'0'),body:clue+'\n\n'+mitigation+'\n\n[Operator annotation recovered from maintenance memory.]',stage:s.stage,level,cycle:s.cycle};
+}
+function appendAdvisory(s,n,success,events){
+ n.directiveAttempts=success?0:directiveAttempts(s)+1;
+ if(n.practice||n.result||success||!['Easy','Normal'].includes(n.difficulty))return;
+ let [first,second]=n.difficulty==='Easy'?[5,8]:[10,15];
+ let level=n.directiveAttempts>=second?2:n.directiveAttempts>=first?1:0;if(!level)return;
+ n.advisories=Array.isArray(n.advisories)?n.advisories:[];
+ // An older resumed investigation may already be past a threshold. Recover
+ // the first advisory before the second, once per directive.
+ if(!n.advisories.some(a=>a.stage===n.stage&&a.level===1))level=1;
+ let id='advisory_'+n.stage+'_'+level;if(n.advisories.some(a=>a.id===id))return;
+ let record=maintenanceAdvisory(n,level);n.advisories.push(record);events.push('Archive retrieved: '+record.title);
+}
+
 function step(s,raw,actor){
 if(s.result)throw Error('Investigation concluded');if(actor!==s.turn)throw Error('Only the current operator can execute');let x=validateControls(raw),n=copy(s),m=machine(s.seed,s.difficulty),o=evalMachine(m,x,s.controls.r),factor=DIFF[s.difficulty]||1;if(['0.3','0.4','0.5'].includes(s.version))for(let k of Object.keys(DEFAULT))if(!controlKeys(s).includes(k)&&x[k]!==s.controls[k])throw Error('This subsystem is not active yet');
 n.cycle++;n.controls=x;n.out=o;let events=[],newly=[],changes=Object.keys(x).filter(k=>x[k]!==s.controls[k]).map(k=>NAMES[k].toUpperCase()+' '+shortVal(k,s.controls[k])+' → '+shortVal(k,x[k]));
-let goals=getTarget(s),success=goals.every(g=>meets(o,g));let late=s.stage/(s.count-1||1),strain=1+late*1.2+Math.max(0,n.cycle-12)*.025;
-let risk=[
- Math.max(0,o.temp-(43-6*late))*1.9+(s.issues[4]>40?5:0),
- Math.max(0,o.pressure-(59-7*late))*1.35+(x.val===2&&o.pressure<13?6:0)+(s.issues[5]>40?3:0),
- Math.max(0,13+4*late-o.temp)*1.5+(s.issues[1]>48?2:0),
- Math.max(0,o.radiation-(17-3*late))*1.8+(s.issues[5]>50?5:0),
- Math.max(0,x.v-6)*3+(o.signal>100?4:0)+(s.issues[1]>35?6:0),
- Math.max(0,o.pressure-70)*1.4+(s.issues[0]>50?4:0)+(s.issues[2]>52?3:0)
-];
-let recovery=[x.vent===2&&o.temp<40?9:4,x.val===1&&o.pressure<55?8:3,o.temp>=20?10:3,o.radiation<12?12:4,x.v<=4?9:4,o.pressure<50?10:3];
+let goals=getTarget(s),success=goals.every(g=>meets(o,g)),nextIssues=environmentAfter(s,x,o);
 const warning=['Smoke curls from the electrical panel.','Pipes start to burst.','Frost spreads along the cooling bank.','CONTAMINATION RELEASE.','The electrical cabinet erupts in sparks.','The ceiling shakes; concrete dust falls.'];
 const critical=['Fire spreads across the control station.','Water rises around the cabinets.','Ice begins obstructing the controls.','Contamination spreads through the chamber.','Electrical arcs tear across the equipment.','Cracks spread across the ceiling.'];
-for(let i=0;i<6;i++){let delta=risk[i]>0?Math.max(1,Math.round(risk[i]*factor*strain)): -recovery[i]; if(s.cycle<2&&s.stage===0)delta=Math.min(delta,10); if(s.cycle>8&&late>.4&&risk[i]>0)delta+=2;
-n.issues[i]=cap(s.issues[i]+delta);if(s.issues[i]<18&&n.issues[i]>=18)events.push(warning[i]);else if(s.issues[i]<60&&n.issues[i]>=60)events.push(critical[i]);else if(s.issues[i]>=18&&n.issues[i]<18)events.push(ISSUES[i]+' receding.');
+for(let i=0;i<6;i++){n.issues[i]=nextIssues[i];if(s.issues[i]<18&&n.issues[i]>=18)events.push(warning[i]);else if(s.issues[i]<60&&n.issues[i]>=60)events.push(critical[i]);else if(s.issues[i]>=18&&n.issues[i]<18)events.push(ISSUES[i]+' receding.');
 }
 if(n.issues[3]>0&&s.issues[3]===0&&!events.includes(warning[3]))events.push(warning[3]);
 if(n.issues[4]>=70&&!n.damage.includes('signal')){n.damage.push('signal');events.push('Signal display damaged. Auxiliary oscilloscope remains operational.')}
@@ -678,14 +758,14 @@ if(x.f===0&&x.v===0&&x.c===m.divert){unlock('secretPanel');if(!n.secrets.include
 if(fail>=0){n.result={kind:'failure',issue:ISSUES[fail]};events.push('Critical environmental failure.')}
 else if(success){n.stage++;events.push('Stabilization requirement satisfied.');if(n.stage>=n.count){n.result={kind:'success'};unlock('final');events.push('Autonomous operation restored.')}else{unlock(n.stage===1?'diary':n.stage===2?'discipline':'relay');events.push('Next operating requirement received.');if(['0.3','0.4','0.5'].includes(n.version)&&n.stage===1)events.push('Cooling subsystem and thermal probe powered on.');if(['0.3','0.4','0.5'].includes(n.version)&&n.stage===2)events.push('Containment and relay cabinets unlocked. Auxiliary counter available.');}}
 if(n.cycle%4===0||success||n.result){let idx=n.result?.kind==='failure'?2:Math.min(2,Math.floor((n.stage+Math.floor(n.cycle/8))/2));n.lastExternal=n.result?.kind==='success'?'External observations have ceased reporting new anomalies. Outcome unverified.':EXTERNAL[m.story][idx];events.push(n.lastExternal)}
-newly.forEach(t=>events.push('Archive retrieved: '+t));
+newly.forEach(t=>events.push('Archive retrieved: '+t));appendAdvisory(s,n,success,events);
 if(!events.length)events.push('Cycle completed.');
 n.events=events;
-n.log.push({cycle:n.cycle,actor:s.players[actor],changes:changes.length?changes:['NO CONTROL CHANGES'],available:instrumentKeys(s),out:{...o,signal:n.damage.includes('signal')?'ERR':o.signal,pressure:n.damage.includes('pressure')?'ERR':o.pressure},issues:n.issues.slice(),events:events.slice()});n.log=n.log.slice(-20);n.turn=(n.turn+1)%n.players.length;n.rev++;return n
+n.log.push({cycle:n.cycle,actor:s.players[actor],changes:changes.length?changes:['NO CONTROL CHANGES'],available:instrumentKeys(s),before:{...s.out,signal:s.damage.includes('signal')?'ERR':s.out.signal,pressure:s.damage.includes('pressure')?'ERR':s.out.pressure},out:{...o,signal:n.damage.includes('signal')?'ERR':o.signal,pressure:n.damage.includes('pressure')?'ERR':o.pressure},issues:n.issues.slice(),events:events.slice()});n.log=n.log.slice(-20);n.cyclesPerTurn=normalizeTurnCycles(s.cyclesPerTurn);n.turnProgress=(Number.isInteger(s.turnProgress)?s.turnProgress:0)+1;if(n.turnProgress>=n.cyclesPerTurn||n.players.length===1){n.turn=(n.turn+1)%n.players.length;n.turnProgress=0}n.rev++;return n
 }
 function addNote(s,actor,text,type){if(!Number.isInteger(actor)||actor<0||actor>=s.players.length)throw Error('Unknown researcher');text=String(text).trim();if(!text||text.length>1600)throw Error('Note must contain 1–1600 characters');let n=copy(s);n.notes.push({id:n.rev+'-'+Date.now(),author:s.players[actor],actor,cycle:s.cycle,type:['Observation','Hypothesis','Conclusion','Note'].includes(type)?type:'Note',text});n.rev++;return n}
 function deleteNote(s,actor,id){let n=copy(s),i=n.notes.findIndex(q=>q.id===id&&q.actor===actor);if(i<0)throw Error('Only the author can remove a note');n.notes.splice(i,1);n.rev++;return n}
-root.DeviceEngine={V,controlKeys,instrumentKeys,progressiveTarget,NAMES,ISSUES,LOCS,DEFAULT,DIFF,LENGTH,create,machine,evalMachine,step,getTarget,targetFor,meets,docs,shortVal,addNote,deleteNote,copy,rng,validateControls};
+root.DeviceEngine={V,controlKeys,instrumentKeys,progressiveTarget,normalizeTurnCycles,turnRemaining,environmentAfter,NAMES,ISSUES,LOCS,DEFAULT,DIFF,LENGTH,create,machine,evalMachine,step,getTarget,targetFor,meets,docs,shortVal,addNote,deleteNote,copy,rng,validateControls};
 })(typeof globalThis!=='undefined'?globalThis:this);
 </script>
 <script>
@@ -702,7 +782,8 @@ function goMenu(){resetAuxiliary();resetRadio();if(training){finishTraining();re
 function active(){return !!state&&!state.result&&!netBusy&&identity===state.turn}
 function showGame(s,who=0,net=null){resetAuxiliary();resetRadio();resetImmersion();cam3=null;lastPhysicalView='';resetDiscoveries();state=s;identity=who;network=net;draft=E.copy(s.controls);view='main';tab='Log';record=null;docOpen=null;endingShown=false;lastCycle=s.cycle;$('menu').hidden=true;$('game').hidden=false;closeModal();render();save();if(network)startPoll()}
 function setMode(){mode=mode==='immersive'?'simple':'immersive';if(!training){prefs.mode=mode;storePrefs()}render();rebuildPhysical();refreshTraining();save();if(typeof syncDeviceScore==='function')syncDeviceScore()}
-function setup(){showModal('<div class="boxhead"><h2>New investigation</h2><button id="closeSetup">Close</button></div><div class="formrow"><label>Players<select id="count">'+Array.from({length:8},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+(i===0?' — Solo':' — Local co-op')+'</option>').join('')+'</select></label><label>Difficulty<select id="difficulty">'+Object.keys(E.DIFF).map(x=>'<option '+(x==='Normal'?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label>Length<select id="length"><option>Short</option><option selected>Standard</option><option>Long</option></select></label><label>Machine seed (optional)<input id="seed" maxlength="10" placeholder="Random"></label></div><div id="names" class="stack"></div><button id="begin" class="primary">ENTER SKRUNDA-1</button>');const names=()=>{let n=+$('count').value;$('names').hidden=n===1;$('names').innerHTML=n===1?'':Array.from({length:n},(_,i)=>'<label>Player '+(i+1)+' name (optional)<input maxlength="24" id="name'+i+'" placeholder="Player '+(i+1)+'" value="'+(i===0?esc(prefs.name&&!/^Researcher(?: \d+)?$/.test(prefs.name)?prefs.name:''):'')+'"></label>').join('')};names();$('count').onchange=names;btn('closeSetup',closeModal);btn('begin',()=>{let n=+$('count').value,players=n===1?[(prefs.name&&!/^Researcher(?: \d+)?$/.test(prefs.name)?prefs.name:'Operator')]:Array.from({length:n},(_,i)=>$('name'+i).value.trim()||'Player '+(i+1));if(n>1&&$('name0').value.trim()){prefs.name=players[0];storePrefs()}let raw=$('seed').value.trim(),seed=raw?hash(raw):Math.floor(Math.random()*4294967295);if(/^\d+$/.test(raw))seed=Number(raw)>>>0;showGame(E.create(seed,$('difficulty').value,$('length').value,players));introStart()})}
+function turnOptions(){return Array.from({length:10},(_,k)=>'<option value="'+(k+1)+'">'+(k+1)+'</option>').join('')}
+function setup(){showModal('<div class="boxhead"><h2>New investigation</h2><button id="closeSetup">Close</button></div><div class="formrow"><label>Players<select id="count">'+Array.from({length:8},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+(i===0?' — Solo':' — Local co-op')+'</option>').join('')+'</select></label><label>Difficulty<select id="difficulty">'+Object.keys(E.DIFF).map(x=>'<option '+(x==='Normal'?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label>Length<select id="length"><option>Short</option><option selected>Standard</option><option>Long</option></select></label><label>Machine seed (optional)<input id="seed" maxlength="10" placeholder="Random"></label></div><label id="localTurnConfig" class="turn-config" hidden>Cycles per player turn<select id="localCycles">'+turnOptions()+'</select></label><div id="names" class="stack"></div><button id="begin" class="primary">ENTER SKRUNDA-1</button>');const names=()=>{let n=+$('count').value;$('names').hidden=n===1;$('localTurnConfig').hidden=n===1;$('names').innerHTML=n===1?'':Array.from({length:n},(_,i)=>'<label>Player '+(i+1)+' name (optional)<input maxlength="24" id="name'+i+'" placeholder="Player '+(i+1)+'" value="'+(i===0?esc(prefs.name&&!/^Researcher(?: \d+)?$/.test(prefs.name)?prefs.name:''):'')+'"></label>').join('')};names();$('count').onchange=names;btn('closeSetup',closeModal);btn('begin',()=>{let n=+$('count').value,players=n===1?[(prefs.name&&!/^Researcher(?: \d+)?$/.test(prefs.name)?prefs.name:'Operator')]:Array.from({length:n},(_,i)=>$('name'+i).value.trim()||'Player '+(i+1));if(n>1&&$('name0').value.trim()){prefs.name=players[0];storePrefs()}let raw=$('seed').value.trim(),seed=raw?hash(raw):Math.floor(Math.random()*4294967295);if(/^\d+$/.test(raw))seed=Number(raw)>>>0;showGame(E.create(seed,$('difficulty').value,$('length').value,players,n>1?+$('localCycles').value:1));introStart()})}
 function hash(s){let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
 const viewNames={main:'Main chamber',signal:'Signal station',scope:'Oscilloscope',terminal:'Directive terminal',dialF:'Frequency dial',dialV:'Voltage dial',cooling:'Cooling bank',pressure:'Pressure gauge',thermal:'Thermal probe',environment:'Alarm board',electrical:'Electrical cabinet',containment:'Containment',printer:'Printer & archive',executePodium:'EXECUTE podium',geigerView:'Geiger counter',radio:'Auxiliary receiver',auth:'Contour 00'};
 const viewTargets={main:{x:400,y:225,z:1},signal:{x:400,y:208,z:1.65},cooling:{x:240,y:215,z:1.8},electrical:{x:575,y:215,z:1.85},containment:{x:610,y:205,z:2.05},printer:{x:265,y:285,z:1.75}};
@@ -711,7 +792,7 @@ function displayEvent(t){if(t==='Autonomous operation concluded.')return 'Manual
 function goalText(g){let n=g.key.startsWith('geiger')?'Geiger / '+E.LOCS[Number(g.key.slice(6))]:{signal:'Signal',pressure:'Pressure',temp:'Temperature',radiation:'Radioactive contamination index',relay:'Relay indicator'}[g.key];return n+' '+(g.op==='range'?g.v.join('–'):g.op==='max'?'≤ '+g.v:'= '+g.v)+(g.key==='temp'?'°C':'')}
 const phases=['Signal calibration','Pressure synchronization','Containment alignment','Thermal correction','Core synchronization'];
 function render(){if(!state)return;const s=state,a=active();$('game').classList.toggle('simple',mode==='simple');const goals=s.result?.kind==='success'?[]:E.getTarget(s),screenTitle=s.result?'FINAL STATUS':'EXTERNAL OBSERVATION';$('modeButton').textContent=mode==='immersive'?'Simple mode':'Immersive mode';$('visualBox').hidden=mode==='simple';$('mission').innerHTML='<div><small>MANUAL STABILIZATION / PHASE '+Math.min(s.stage+1,s.count)+' OF '+s.count+'</small><h2>'+esc(s.result?(s.result.kind==='success'?'All directives satisfied':'Stabilization failed'):phases[s.stage%5])+'</h2><div class="objective-list">'+goals.map(g=>'<span class="'+(E.meets(s.out,g)?'met':'')+'">'+esc(goalText(g))+'</span>').join('')+'</div><div class="progress">'+Array.from({length:s.count},(_,i)=>'<i class="'+(i<s.stage?'done':i===s.stage?'active':'')+'"></i>').join('')+'</div></div><div class="stack"><span class="tag '+(s.result?.kind==='failure'?'bad':'')+'">'+(s.result?s.result.kind==='success'?'STABILIZED':'FAILURE':'MANUAL CONTROL')+'</span><small>DEVICE '+esc(s.id)+'</small></div>';
-$('turnblock').innerHTML='<div class="flex spread"><div class="players">'+s.players.map((p,i)=>'<span class="player '+(i===s.turn&&!s.result?'active':'')+'">'+esc(p)+(network&&i===identity?' (you)':'')+'</span>').join('')+'</div><div class="flex">'+(network?'<button class="ghost" id="inviteFromGame">Match code</button><small id="netStatus">Connected</small>':s.players.length>1?'<button class="ghost" id="switchPlayer">Change observer</button>':'')+'</div></div>'+(!a&&!s.result?'<div class="spectating">'+(netBusy?'Committing cycle…':'OBSERVATION ONLY — '+esc(s.players[s.turn])+' is operating the device.')+(!network&&identity!==s.turn?' <button id="takeTurn">Pass to '+esc(s.players[s.turn])+'</button>':'')+'</div>':'');
+$('turnblock').innerHTML='<div class="flex spread"><div class="players">'+s.players.map((p,i)=>'<span class="player '+(i===s.turn&&!s.result?'active':'')+'">'+esc(p)+(network&&i===identity?' (you)':'')+'</span>').join('')+'</div><div class="flex">'+(network?'<button class="ghost" id="inviteFromGame">Match code</button><small id="netStatus">Connected</small>':s.players.length>1?'<button class="ghost" id="switchPlayer">Change observer</button>':'')+'</div></div>'+(s.players.length>1&&!s.result?'<small>Operator: '+esc(s.players[s.turn])+' · '+E.turnRemaining(s)+' cycle'+(E.turnRemaining(s)===1?'':'s')+' remaining</small>':'')+(!a&&!s.result?'<div class="spectating">'+(netBusy?'Committing cycle…':'OBSERVATION ONLY — '+esc(s.players[s.turn])+' is operating the device.')+(!network&&identity!==s.turn?' <button id="takeTurn">Pass to '+esc(s.players[s.turn])+'</button>':'')+'</div>':'');
 if($('takeTurn'))btn('takeTurn',()=>{identity=s.turn;draft=E.copy(s.controls);render();save()});if($('switchPlayer'))btn('switchPlayer',()=>{showModal('<h2>Observe as</h2>'+s.players.map((p,i)=>'<button data-player="'+i+'">'+esc(p)+(i===s.turn?' — current operator':'')+'</button>').join('')+'<button id="closeObserve">Close</button>');$('modalContent').querySelectorAll('[data-player]').forEach(el=>el.onclick=()=>{identity=+el.dataset.player;draft=E.copy(s.controls);closeModal();render();save()});btn('closeObserve',closeModal)});if($('inviteFromGame'))btn('inviteFromGame',()=>showCode());
 $('sceneLabel').textContent=viewNames[view].toUpperCase();$('sceneTag').textContent='CHAMBER 04';$('views').innerHTML=Object.entries(viewNames).filter(([k])=>allowedView(k)&&!['scope','pressure','terminal','thermal','environment','dialF','dialV'].includes(k)).map(([k,v])=>'<button data-view="'+k+'" class="'+(view===k?'selected':'')+'">'+v+'</button>').join('');$('views').querySelectorAll('button').forEach(b=>b.onclick=()=>chooseView(b.dataset.view));
 $('hotspots').innerHTML=view==='main'?[['cooling',23,46,'COOLING'],['signal',49,45,'SIGNAL'],['electrical',77,48,'ELECTRICAL'],['containment',90,70,'CONTAINMENT'],['printer',31,77,'PRINTER']].map(([k,x,y,v])=>'<button class="hotspot" data-view="'+k+'" style="left:'+x+'%;top:'+y+'%">'+v+'</button>').join(''):'<button class="hotspot" data-view="main" style="left:12%;top:86%">← OVERVIEW</button>';$('hotspots').querySelectorAll('button').forEach(b=>b.onclick=()=>chooseView(b.dataset.view));
@@ -911,7 +992,7 @@ const controls=[
  {id:'geiger',name:'Geiger counter',pos:[4.86,1.50,-1.94],view:'containment',kind:'inspect'},
  {id:'geigerProbe',name:'Probe selector',pos:[4.60,1.14,-1.91],view:'geigerView',kind:'inspect'},
  {id:'geigerMeasure',name:'Measure',pos:[5.10,1.14,-1.91],view:'geigerView',kind:'inspect'},
- {id:'authInspect',name:'Contour 00',pos:[-3.22,.17,.47],view:'printer',kind:'inspect'},
+ {id:'authInspect',name:'Contour 00',pos:[-5.49,.79,.43],view:'printer',kind:'inspect'},
  {id:'radioPower',name:'Power',pos:[-5.04,1.43,-1.76],view:'radio',kind:'inspect'},
  {id:'log',name:'Printer / log',pos:[-4.13,.99,.12],view:'printer',kind:'inspect'},
  {id:'archive',name:'Archive',pos:[-3.34,.81,.15],view:'printer',kind:'inspect'}
@@ -987,7 +1068,7 @@ function room(){let b=new Geo(),sg=[];
  for(let i=0;i<5;i++)b.box(-1.66+i*.12,2.67,-2.49,.065,.03,.035,'#82917c');
  // Electrical cabinet.
  cabinet(b,3.1,1.45,-3.05,1.82,2.65,1.37);sg.push(sign(3.1,2.66,-2.225,1.53,.17,'БЛОК РЕЛЕ','header'));
- for(let i=0;i<3;i++)for(let j=0;j<4;j++){let x=2.47+j*.42,y=2.27-i*.29;b.box(x,y,-2.28,.31,.22,.085,'#17251d');b.box(x,y+.02,-2.227,.19,.11,.065,'#677465');b.box(x,y-.07,-2.21,.07,.046,.027,'#594e2d')}
+ b.box(3.10,2.27,-2.20,1.54,.29,.14,'#28362e');for(let i=1;i<3;i++)for(let j=0;j<4;j++){let x=2.47+j*.42,y=2.27-i*.29;b.box(x,y,-2.28,.31,.22,.085,'#17251d');b.box(x,y+.02,-2.227,.19,.11,.065,'#677465');b.box(x,y-.07,-2.21,.07,.046,.027,'#594e2d')}
  b.box(3.13,1.33,-2.215,.83,.52,.085,'#222b24');b.box(3.13,.84,-2.215,1.26,.22,.075,C.dark);sg.push(sign(3.13,1.68,-2.195,.90,.13,'RELAY / РЕЛЕ','label'),sign(3.13,.84,-2.161,1.10,.15,'AUTHORIZED ONLY','warning'));
  // Containment and handheld meter.
  cabinet(b,4.88,1.38,-3.0,1.38,2.5,1.38);sg.push(sign(4.88,2.49,-2.18,1.14,.15,'КОНТРОЛЬ','header'));
@@ -1135,7 +1216,19 @@ function writeDirective(c,state,goals,off){let g=c.getContext('2d'),w=c.width,h=
 
 function writeMeter(c,reading,place){let g=c.getContext('2d');g.save();g.scale(c.width/256,c.height/80);g.fillStyle='#202b1a';g.fillRect(0,0,256,80);g.fillStyle='#d3cf9e';g.font='bold 38px monospace';g.fillText(String(reading).padStart(2,'0'),10,45);g.font='bold 12px monospace';g.fillText('COUNTS / '+place,10,64);g.restore()}
 /* Weathered, readable warning board, more physical detail. */
-function writeAlarmBoard(c,s,off){let g=c.getContext('2d'),w=c.width,h=c.height;g.fillStyle='#17221a';g.fillRect(0,0,w,h);g.fillStyle='#b5c8a5';g.font='bold '+Math.floor(h*.14)+'px monospace';g.fillText('ТРЕВОГА / CHAMBER ALARM',w*.045,h*.17);if(off)return;let rows=(s?.issues||[]).map((v,i)=>[v,i]).filter(a=>a[0]>=18).sort((a,b)=>b[0]-a[0]);if(!rows.length){g.fillStyle='#b6d7a5';g.font='bold '+Math.floor(h*.22)+'px monospace';g.fillText('NORMAL',w*.05,h*.54);return}let labels=['FIRE','FLOOD','FREEZE','CONTAM','ELECTRIC','STRUCTURE'];for(let i=0;i<rows.length;i++){let [v,k]=rows[i],xx=w*(i%2)*.49+w*.04,yy=h*.40+Math.floor(i/2)*h*.25;g.fillStyle=v>=60?'#f3a16e':'#e0c88e';g.beginPath();g.arc(xx+6,yy-5,6,0,Math.PI*2);g.fill();g.font='bold '+Math.floor(h*.11)+'px monospace';g.fillText(labels[k]+(v>=60?' CRITICAL':' ALARM'),xx+17,yy)}}
+function writeAlarmBoard(c,s,off){
+ let g=c.getContext('2d'),w=c.width,h=c.height;g.fillStyle='#17221a';g.fillRect(0,0,w,h);
+ const text=(str,x,y,maxWidth,size,color)=>{g.fillStyle=color;g.textAlign='left';g.textBaseline='middle';let n=Math.floor(size);g.font='bold '+n+'px monospace';while(n>9&&g.measureText(str).width>maxWidth){n--;g.font='bold '+n+'px monospace'}g.fillText(str,x,y,maxWidth)};
+ text('ТРЕВОГА / CHAMBER ALARM',w*.035,h*.11,w*.93,h*.105,'#b5c8a5');g.fillStyle='#66735f';g.fillRect(w*.03,h*.19,w*.94,2);
+ if(off)return;let rows=(s?.issues||[]).map((v,i)=>[v,i]).filter(a=>a[0]>=18).sort((a,b)=>b[0]-a[0]);
+ if(!rows.length){text('NORMAL',w*.05,h*.55,w*.9,h*.22,'#b6d7a5');return}
+ let labels=['FIRE','FLOODING','FREEZING','CONTAMINATION','ELECTRICAL','STRUCTURAL'],cw=w/3,ch=h*.36;
+ for(let i=0;i<rows.length;i++){let [v,k]=rows[i],x=w*.017+(i%3)*cw,y=h*.235+Math.floor(i/3)*ch,hot=v>=60,col=hot?'#f3a16e':'#e0c88e';
+  g.fillStyle=hot?'#44261c':'#2b3324';g.fillRect(x,y,cw-w*.034,ch-h*.025);g.strokeStyle=hot?'#ac684a':'#76795a';g.lineWidth=1.5;g.strokeRect(x,y,cw-w*.034,ch-h*.025);
+  text(labels[k],x+w*.016,y+ch*.30,cw-w*.066,h*.079,'#dce2cd');
+  g.fillStyle=col;g.beginPath();g.arc(x+w*.023,y+ch*.70,h*.017,0,Math.PI*2);g.fill();text(hot?'CRITICAL':'ALARM',x+w*.042,y+ch*.70,cw-w*.09,h*.073,col)
+ }
+}
 
 function dynamicRoom(s,d,t,opts={}){
  let b=new Geo(),ts=t/1000,issues=s?.issues||[0,0,0,0,0,0],out=s?.out||{signal:0,pressure:0,temp:0,radiation:0,relay:'IDLE'},D=d||s?.controls||{f:2,v:2,p:1,c:0,r:0,val:1,vent:1};
@@ -1163,9 +1256,13 @@ function dynamicRoom(s,d,t,opts={}){
    tubing(b,[[-5.45,2.03,-1.92],[-5.45,2.34,-1.92],[-5.45,2.58,-2.15]],.023,'#333a30');
  }else{b.box(-5.06,1.64,-1.55,1.06,1.04,.10,'#536052');b.box(-5.06,1.64,-1.491,.98,.96,.018,'#3a483d');for(let x of [-5.51,-4.61])for(let y of [1.18,2.09])b.cyl([x,y,-1.48],[x,y,-1.45],.020,'#868c77',0,8)}
  if(radioAvailable(s)){
-   b.box(-3.22,.43,.10,.77,.6975,.46,'#5c6857');b.box(-3.22,.43,.352,.72,.6525,.065,'#303c30');b.box(-3.22,.6475,.405,.64,.1725,.06,'#152519');
-   b.box(-3.22,.265,.415,.66,.435,.035,'#535d4d');for(let j=0;j<4;j++)for(let k=0;k<3;k++)b.box(-3.22+(k-1)*.205,.4075-j*.0975,.454,.164,.07125,.055,'#7d846c');b.box(-3.22,.1525,.463,.46,.049,.045,'#7c8d55',3);
-   for(let x of [-3.55,-2.89])for(let y of [.1225,.73])b.cyl([x,y,.395],[x,y,.425],.018,'#aab098',0,8);
+   // Side-mounted steel console, with bolted foot, stand and cable conduit.
+   b.box(-5.49,.075,.13,.72,.14,.60,'#414c3f');b.box(-5.49,.46,.13,.34,.75,.34,'#505b4c');
+   b.box(-5.49,.83,.13,.68,.13,.51,'#303a32');b.box(-5.49,1.265,.13,.76,.80,.44,'#5c6857');
+   b.box(-5.49,1.265,.365,.71,.74,.075,'#303c30');b.box(-5.49,1.49,.42,.64,.23,.045,'#152519');
+   b.box(-5.49,1.145,.418,.66,.41,.035,'#535d4d');for(let j=0;j<4;j++)for(let k=0;k<3;k++)b.box(-5.49+(k-1)*.205,1.307-j*.098,.455,.164,.071,.055,'#7d846c');
+   b.box(-5.49,.943,.468,.46,.048,.042,'#7c8d55',3);for(let x of [-5.81,-5.17])for(let y of [.925,1.60])b.cyl([x,y,.401],[x,y,.432],.018,'#aab098',0,8);
+   tubing(b,[[-5.49,.87,-.09],[-5.49,.22,-.15],[-5.85,.10,-.15],[-5.85,.10,-.91]],.035,'#41463c');
  }
  if(opts.echo===1){for(let [x,z,h,coat] of [[-.85,-.76,1.76,'#435049'],[1.16,-.45,1.69,'#72786b']]){
    b.cyl([x-.10,.04,z],[x-.10,h*.46,z],.096,'#30362e',0,8);b.cyl([x+.10,.04,z],[x+.10,h*.46,z],.096,'#30362e',0,8);
@@ -1222,13 +1319,14 @@ class World{
  let tr=obj(this,.72,2.25,-2.286,1.31,.64,'directive','crt'),gs=s&&!s.result?DeviceEngine.getTarget(s):[];this.updateText(tr,JSON.stringify([gs,s?.stage,s?.result,off]),c=>writeDirective(c,s,gs,off));arr.push(tr);
  if(!s||DeviceEngine.instrumentKeys(s).includes('geiger'))CRT(4.88,2.02,-2.006,1.02,.43,'containment','КОНТРОЛЬ',[String(out.radiation).padStart(2,'0'),'CONTAM INDEX'],false);else CRT(4.88,2.02,-2.006,1.02,.43,'containment','',[''],true);
  GAUGE(-4.18,2.02,-2.090,.285,'gPressure',out.pressure,'kPa');GAUGE(-3.38,2.02,-2.090,.285,'gThermal',!s||DeviceEngine.instrumentKeys(s).includes('temp')?out.temp:null,'°C');
+ let relayStatus=obj(this,3.10,2.27,-2.12,1.47,.255,'relayStatus','crt');let relayOn=!!s&&DeviceEngine.instrumentKeys(s).includes('relay')&&!off;this.updateText(relayStatus,JSON.stringify([out.relay,out.phase,relayOn]),c=>{let g=c.getContext('2d'),w=c.width,h=c.height;g.fillStyle='#08170e';g.fillRect(0,0,w,h);if(!relayOn)return;g.font='bold '+Math.floor(h*.18)+'px monospace';g.fillStyle='#7faa81';g.fillText('RELAY / РЕЛЕ',w*.04,h*.26);g.font='bold '+Math.floor(h*.27)+'px monospace';g.fillStyle=out.relay==='ENGAGED'?'#bbdf9a':'#c6c5a0';g.fillText(out.relay,w*.04,h*.61,w*.53);g.font='bold '+Math.floor(h*.16)+'px monospace';g.fillStyle=out.phase==='AMBER'?'#e8b66a':'#b9d2a3';g.fillText('PHASE: '+out.phase,w*.04,h*.89,w*.92)});arr.push(relayStatus);
  let meter=obj(this,4.86,1.58,-1.964,.93,.32,'geiger','meter'),reading=opts.geigerReading??'--',probe=['MAIN','CABINET','COOLING','SIGNAL'][opts.geigerLoc??1];this.updateText(meter,JSON.stringify([reading,probe,off]),c=>off?writeSign(c,'OFFLINE','label'):writeMeter(c,reading,probe));arr.push(meter);
 
  if(radioAvailable(s)){let a=obj(this,-5.06,1.80,-1.679,.86,.25,'radioDisplay','crt'),sp=radioSpec(s),freq=opts.radioFreq??4100,on=!!opts.radioOn,strength=opts.radioStrength??0;
  this.updateText(a,JSON.stringify([on,freq,strength,off]),c=>{let g=c.getContext('2d'),w=c.width,h=c.height;g.fillStyle='#0b1c12';g.fillRect(0,0,w,h);g.font='bold '+Math.floor(h*.13)+'px monospace';g.fillStyle='#91ba83';g.fillText('КВ / SHORTWAVE',w*.05,h*.18);if(!on||off){g.fillStyle='#5e7057';g.font='bold '+Math.floor(h*.28)+'px monospace';g.fillText('STANDBY',w*.08,h*.64);return}g.font='bold '+Math.floor(h*.31)+'px monospace';g.fillStyle='#cde4ad';g.fillText(freq+' kHz',w*.05,h*.55);g.font='bold '+Math.floor(h*.14)+'px monospace';g.fillText(strength===1?'CARRIER LOCK':'SIGNAL',w*.05,h*.81);for(let i=0;i<10;i++){g.fillStyle=(i+1)/10<=strength?'#bcdb92':'#253b27';g.fillRect(w*.51+i*w*.043,h*.68,w*.035,h*.18)}});arr.push(a);
  let clue=obj(this,-5.06,2.075,-1.67,.89,.10,'radioTape','label');this.updateText(clue,String(sp.band),c=>writeSign(c,'BAND '+String(sp.band).slice(0,2)+'— kHz','label'));arr.push(clue);
  let mark=obj(this,-5.06,1.195,-1.67,.92,.12,'radioMark','label');this.updateText(mark,'contour00',c=>writeSign(c,'КОНТУР 00 | 5 × 5','label'));arr.push(mark);
- let auth=obj(this,-3.22,.6475,.440,.61,.1425,'authDisplay','crt');this.updateText(auth,JSON.stringify([auxSolved(s),off]),c=>writeCRT(c,'КОНТУР 00',[auxSolved(s)?'ACCEPTED':'5 × 5 / CODE',auxSolved(s)?'INTERVAL RECOVERED':'STANDBY'],{off}));arr.push(auth)}
+ let auth=obj(this,-5.49,1.49,.447,.61,.20,'authDisplay','crt');this.updateText(auth,JSON.stringify([auxSolved(s),off]),c=>writeCRT(c,'КОНТУР 00',[auxSolved(s)?'ACCEPTED':'5 × 5 / CODE',auxSolved(s)?'INTERVAL RECOVERED':'STANDBY'],{off}));arr.push(auth)}
  // Readable small physical number windows.
  const val=(k,x,y,z,w=.42)=>{let a=obj(this,x,y,z,w,.13,'value:'+k,'label'),txt=String(d?.[k]??0);if(k==='p')txt=d?.p===1?'+':'−';if(k==='c')txt='ABC'[d?.c??0];if(k==='r')txt=d?.r?'ON':'OFF';if(k==='val')txt=['CLOSED','HALF','OPEN'][d?.val??0];if(k==='vent')txt=['OFF','LOW','HIGH'][d?.vent??0];this.updateText(a,txt,c=>writeSign(c,txt,'label'));arr.push(a)};
  if(d){let keys=s?DeviceEngine.controlKeys(s):Object.keys(d);val('f',-.96,1.07,-1.61);val('v',.04,1.07,-1.61);if(keys.includes('p')){val('p',.94,1.075,-1.61,.33);val('c',1.48,1.075,-1.61,.32)}if(keys.includes('val')){val('val',-3.86,.65,-2.10,.60);val('vent',-2.90,.72,-2.10,.60)}if(keys.includes('r'))val('r',3.13,1.00,-2.12,.47);
@@ -1336,7 +1434,7 @@ function positionPhysical(){let layer=$('physicalLayer'),vp=latestWorld?.vp;if(!
  const mobile=layer.clientWidth<600,project=pos=>Retro3D.project(pos,vp);
  const place=(b,p,margin=4)=>{b.hidden=!p.visible;if(b.hidden)return;let half=Math.min(24,((b.offsetWidth||70)/2+4)/Math.max(1,layer.clientWidth)*100);b.style.left=CL(p.x*100,Math.max(margin,half),100-Math.max(margin,half))+'%';b.style.top=CL(p.y*100,8,94)+'%'};
  for(let b of layer.querySelectorAll('[data-station]')){let c=Retro3D.stations.find(x=>x.id===b.dataset.station),p=project(c.pos);if(mobile){if(c.id==='containment')p.y+=.028;if(c.id==='printer')p.y+=.035;if(c.id==='executePodium')p.y+=.035}place(b,p);b.classList.toggle('trainingFocus',trainingTarget(c.id))}
- const labels={scopeInspect:[-.94,1.88,-2.24],terminalInspect:[.72,1.88,-2.24],pressureInspect:[-4.18,1.56,-2.07],thermalInspect:[-3.38,1.56,-2.07],f:[-.96,.995,-1.40],v:[.04,.995,-1.40],p:[.94,1.00,-1.48],c:[1.48,1.00,-1.48],val:[-3.86,.55,-1.85],vent:[-2.90,.62,-1.94],r:[3.13,.90,-1.91],geiger:[4.86,1.00,-1.88],geigerProbe:[4.60,.98,-1.86],geigerMeasure:[5.10,.98,-1.86],log:[-4.13,.91,.20],archive:[-3.34,.73,.15],execute:[1.95,1.29,.57],radioPower:[-4.81,1.25,-1.66],authInspect:[-3.22,.12,.47]};
+ const labels={scopeInspect:[-.94,1.88,-2.24],terminalInspect:[.72,1.88,-2.24],pressureInspect:[-4.18,1.56,-2.07],thermalInspect:[-3.38,1.56,-2.07],f:[-.96,.995,-1.40],v:[.04,.995,-1.40],p:[.94,1.00,-1.48],c:[1.48,1.00,-1.48],val:[-3.86,.55,-1.85],vent:[-2.90,.62,-1.94],r:[3.13,.90,-1.91],geiger:[4.86,1.00,-1.88],geigerProbe:[4.60,.98,-1.86],geigerMeasure:[5.10,.98,-1.86],log:[-4.13,.91,.20],archive:[-3.34,.73,.15],execute:[1.95,1.29,.57],radioPower:[-4.81,1.25,-1.66],authInspect:[-5.49,.72,.43]};
  for(let b of layer.querySelectorAll('[data-physical]')){let c=Retro3D.controls.find(x=>x.id===b.dataset.physical),p=project(labels[c.id]||c.pos);place(b,p);b.disabled=c.id==='radioPower'?!a:c.kind==='inspect'||['f','v'].includes(c.id)?false:c.kind==='execute'?!a||!trainingCanExecute():!a||!trainingCanSet(c.id);let strong=b.querySelector('strong');strong.textContent=c.id==='geigerProbe'?['MAIN','CAB','COOL','SIG'][instrumentPlace]:c.id==='radioPower'?(radioPower?'ON':'OFF'):c.kind==='inspect'||c.kind==='execute'?'':E.shortVal(c.id,d[c.id]);b.classList.toggle('trainingFocus',trainingTarget(c.id))}
  if(['main','signal','cooling','printer'].includes(view)){
    let width=layer.clientWidth,height=layer.clientHeight;
@@ -1378,7 +1476,7 @@ function roomCameraTarget(which,aspect){
  environment:[0,3.36,-.74,0,3.36,-2.44,2.35,.9,-2.438]
  }[which];
  if(fit){let [x,y,z,ax,ay,az,w,h,front]=fit,d=Math.abs(z-front);q.eye=[x,y,z];q.at=[ax,ay,az];q.fov=CL(2*Math.atan(Math.max(w/(2*d*aspect),h/(2*d)))*180/Math.PI,27,['signal','cooling'].includes(which)?145:125);if(aspect<.8&&['pressure','thermal','environment'].includes(which)){q.at[1]-=d*.28}return q}
- if(which==='auth'){q.eye=[-3.22,.85,1.52];q.at=[-3.22,.44,.36];q.fov=CL(2*Math.atan(Math.max(.82/(2*1.1*aspect),.80/(2*1.1)))*180/Math.PI,42,108);return q}
+ if(which==='auth'){q.eye=[-5.49,1.53,1.61];q.at=[-5.49,1.26,.40];q.fov=CL(2*Math.atan(Math.max(.86/(2*1.15*aspect),.87/(2*1.15)))*180/Math.PI,42,108);return q}
  if(which==='printer'){q.eye=[-2.97,1.90,2.50];q.at=[-4.02,.82,.35];q.fov=CL(2*Math.atan(Math.max(.68/aspect,.46))*180/Math.PI,49,132);return q}
  if(which==='executePodium'){q.eye=[1.95,1.85,2.22];q.at=[1.95,1.04,.57];q.fov=aspect<.8?64:45;return q}
  return q
@@ -1450,6 +1548,7 @@ const PRACTICE=[
  {id:'read',chapter:'OBSERVE',h:'Read the oscilloscope.',p:'What number is the oscilloscope showing?',answers:['6','10','18'],correct:0,feedback:'The green number is the current signal, not the target.'},
  {id:'pressure',chapter:'OBSERVE',h:'Check pressure.',p:'The directive also requires pressure within 12–68 kPa. Inspect the physical pressure gauge at the cooling bank.',action:true,inspect:'pressure'},
  {id:'safe',chapter:'OBSERVE',h:'Is the pressure acceptable?',p:'The gauge reads 19 kPa. Is 19 within 12–68?',answers:['Yes, 19 is within the interval.','No, pressure must equal 68.','No, pressure must be 12.'],correct:0,feedback:'An interval accepts any reading between its endpoints.'},
+ {id:'voltage',chapter:'OBSERVE',h:'Inspect the voltage dial.',p:'Frequency and Voltage are the two controls available at the beginning. Both can influence the readings. Each knob has a slider: move it to select a setting. A changed setting is only applied when you press EXECUTE. Inspect the voltage dial without changing it yet.',action:true,inspect:'dialV'},
  {id:'method',chapter:'DESIGN AN EXPERIMENT',h:'Change one thing at a time.',p:'If you change frequency and voltage together and the signal rises, can you tell which caused it?',answers:['You cannot tell. Change one variable at a time.','Frequency must have caused it.','Voltage must have caused it.'],correct:0,feedback:'With two changes at once, you cannot isolate which setting did what.'},
  {id:'adjust1',chapter:'DESIGN AN EXPERIMENT',h:'Test frequency.',p:'To discover whether frequency affects the signal, increase it from 2 to 3. Keep Voltage at 2 so only one setting changes.',action:true,control:'f',value:3},
  {id:'commit1',chapter:'DESIGN AN EXPERIMENT',h:'Apply your settings.',p:'The dials set up your next experiment. EXECUTE applies those settings and advances one cycle. Press the large red button on its podium.',action:true,execute:true},
@@ -1459,17 +1558,22 @@ const PRACTICE=[
  {id:'adjust2',chapter:'TEST YOUR HYPOTHESIS',h:'Test your prediction.',p:'To test your prediction, set Frequency to 4 and leave Voltage at 2. If your hypothesis is right, the signal will reach the required 10.',action:true,control:'f',value:4},
  {id:'commit2',chapter:'TEST YOUR HYPOTHESIS',h:'Execute again.',p:'Press EXECUTE. Both readings must satisfy the directive.',action:true,execute:true},
  {id:'satisfied',chapter:'STABILIZATION',h:'Directive satisfied.',p:'Signal 10 and pressure 25 kPa meet the directive. New cooling controls are available.',button:'Review the results'},
- {id:'log',chapter:'PRESERVE EVIDENCE',h:'Read the printer log.',p:'It records your settings and results. Only the latest 20 cycles are kept; older paper is shredded.',button:'Read printer log'},
+ {id:'log',chapter:'PRESERVE EVIDENCE',h:'Read the printer log.',p:'Each cycle records which controls you changed, the before-and-after readings and what happened. Only the latest 20 cycles are kept; older paper is shredded.',button:'Read printer log'},
  {id:'note',chapter:'PRESERVE EVIDENCE',h:'Save what you learned.',p:'Record your discovery. Choose a note type, subject (Frequency), relationship and affected reading (Signal). Add details such as how much it changed. Or choose Write freely. Your notebook survives when old logs are shredded.',button:'Open notebook'},
  {id:'archive',chapter:'RESEARCH',h:'Read recovered documents.',p:'The archive stores documents you uncover. Read a recovered document to learn about the device and the workers who worked with it.',button:'Open archive'},
  {id:'danger',chapter:'SURVIVE',h:'Watch the environment.',p:'Environmental Issues can eventually lead to disastrous consequences. Fire, flooding, freezing, radioactive contamination and other hazards intensify or diminish only when EXECUTE is pressed, not in real time.',button:'Practice recovery'},
- {id:'fault',chapter:'SURVIVE',h:'Inspect the alarms.',p:'This practice machine is overheating. Read the alarm board.',action:true,inspect:'environment'},
+ {id:'fault',chapter:'SURVIVE',h:'Inspect the alarms.',p:'This practice machine is overheating. The alarm board above the stations identifies active and critical environmental issues. Inspect it to see what is wrong.',action:true,inspect:'environment'},
+ {id:'thermal',chapter:'SURVIVE',h:'Check the thermal probe.',p:'The thermal probe at the Cooling bank shows the actual chamber temperature. Too much heat can start a fire; too much cooling can freeze the machinery. Look at the temperature before deciding how to respond.',action:true,inspect:'thermal'},
  {id:'diagnose',chapter:'SURVIVE',h:'What should you change?',p:'The temperature is 49°C and fire is spreading. What should you do?',answers:['Reduce the suspected heat source and restore ventilation.','Keep executing the same dangerous settings.','Ignore the fire if the signal looks good.'],correct:0,feedback:'Environmental damage accumulates when its cause is left unresolved.'},
  {id:'recover',chapter:'SURVIVE',h:'Stop the heat source.',p:'The goal is to stop the heat source. Lower Frequency to 3, then set Ventilation to LOW at the cooling bank to help remove heat.',action:true,recovery:true},
  {id:'commit3',chapter:'SURVIVE',h:'Test the safer settings.',p:'Press EXECUTE to apply the changes.',action:true,execute:true},
  {id:'recovered',chapter:'SURVIVE',h:'The fire is receding.',p:'Temperature dropped to 24°C. Keep safe settings and execute more cycles to reduce damage.',button:'Next'},
- {id:'geiger',chapter:'SURVIVE',h:'Measure radioactive contamination.',p:'Radioactive contamination is invisible. Inspect the Geiger counter attached to the machine in Containment. Select a wired probe location and press MEASURE. Faster clicks mean more radiation.',button:'Go to containment',action:true,geiger:true},
- {id:'team',chapter:'WORK TOGETHER',h:'Take turns in co-op.',p:'Only the current player adjusts controls or executes. Everyone can inspect, read and add notes. After each cycle the next player takes over. In solo play, you operate every turn.',button:'Continue'},
+ {id:'coolControls',chapter:'SURVIVE',h:'Inspect the Cooling bank.',p:'The valve can change fluid pressure and remove heat. Ventilation also affects temperature. You can open, half-open or close the valve and set ventilation to OFF, LOW or HIGH. Their effects can interact with other controls; compare the gauges after an executed cycle.',action:true,inspect:'cooling'},
+ {id:'geiger',chapter:'SURVIVE',h:'Measure radioactive contamination.',p:'Radioactive contamination is invisible. The Containment cabinet shows an overall contamination reading. Use its fixed Geiger counter to measure individual wired probe locations. Select a location and press MEASURE. The numerical reading and the faster clicks indicate the local contamination level.',button:'Go to containment',action:true,geiger:true},
+ {id:'routing',chapter:'ADDITIONAL CONTROLS',h:'Inspect polarity and channel.',p:'When later directives unlock the rest of the Signal station, Polarity switches between + and −, and Channel selects A, B or C. They can change how the machine responds to electrical inputs and route its internal processes. Observe and test them separately; their exact effects vary by machine.',action:true,inspect:'signal'},
+ {id:'relaylesson',chapter:'ADDITIONAL CONTROLS',h:'Inspect the Electrical cabinet.',p:'The relay lever enables or disables an electrical circuit. A relay switched ON does not necessarily become engaged: its response can depend on the other controls. The relay and phase indicators tell you how the circuit actually responded. Watch for electrical damage and contamination when testing.',action:true,inspect:'electrical'},
+ {id:'external',chapter:'THE INVESTIGATION',h:'Read external reports.',p:'The device sometimes receives fragmented reports about events outside the bunker. These offer clues about the consequences of the machine’s operation, but are not directives. Return to the directive monitor to see the readings you must achieve.',button:'Continue'},
+ {id:'team',chapter:'WORK TOGETHER',h:'Take turns in co-op.',p:'Only the current player adjusts controls or executes. Everyone can inspect, read and add notes. The selected cycles-per-player setting determines how many times the current operator can press EXECUTE before control passes to the next player. In solo play, you operate every turn.',button:'Continue'},
  {id:'progression',chapter:'THE INVESTIGATION',h:'New directives unlock more.',p:'Each satisfied directive brings you closer to stabilizing the device. New directives may require more instruments and relationships. Recover documents to uncover clues about the previous workers as you investigate.',button:'Continue'},
  {id:'generation',chapter:'THE INVESTIGATION',h:'Each machine is different.',p:'Every investigation is procedurally generated: the hidden rules linking controls and readings, target directives, hazards and some discoveries can differ between sessions. A solution from another machine may not work here.',button:'Continue'},
  {id:'finish',chapter:'READY',h:'Ready to investigate.',p:'Keep satisfying directives until the machine is stabilized. Read the current directive, plan a test, execute, compare the results and record what you discover. Keep the chamber safe while you solve the device.',button:'Finish tutorial'}
@@ -1479,7 +1583,7 @@ const lessonIs=(id)=>lesson()?.id===id;
 function trainingCanSet(k){if(!training)return true;let t=lesson();return t.control===k||t.recovery&&['f','vent'].includes(k)}
 function trainingCanExecute(){return !training||!!lesson()?.execute}
 function trainingTarget(k){let t=lesson();if(!t)return false;
- let required=practiceRoute(t)?.[0],routeMap={scope:'scopeInspect',terminal:'terminalInspect',pressure:'pressureInspect',thermal:'thermalInspect',dialF:'f',geigerView:'geiger'};
+ let required=practiceRoute(t)?.[0],routeMap={scope:'scopeInspect',terminal:'terminalInspect',pressure:'pressureInspect',thermal:'thermalInspect',dialF:'f',dialV:'v',geigerView:'geiger'};
  if(required)return k===required||k===routeMap[required];
  if(t.execute)return k==='execute';
  if(t.control)return k===t.control;
@@ -1519,6 +1623,9 @@ function practiceRoute(t){
  if(t.inspect==='scope')return view==='signal'?['scope','Inspect oscilloscope']:['signal','Go to Signal station'];
  if(t.inspect==='pressure')return view==='cooling'?['pressure','Inspect pressure gauge']:['cooling','Go to Cooling bank'];
  if(t.inspect==='environment')return ['environment','Inspect alarm board'];
+ if(t.inspect==='dialV')return view==='signal'?['dialV','Inspect voltage dial']:['signal','Go to Signal station'];
+ if(t.inspect==='thermal')return view==='cooling'?['thermal','Inspect thermal probe']:['cooling','Go to Cooling bank'];
+ if(['cooling','signal','electrical'].includes(t.inspect))return [t.inspect,({cooling:'Inspect Cooling bank',signal:'Inspect Signal station',electrical:'Inspect Electrical cabinet'}[t.inspect])];
  if((t.id==='log'||t.id==='archive')&&view!=='printer')return ['printer','Go to printer & archive'];
  if(t.geiger&&training.geigerReady&&view!=='geigerView')return view==='containment'?['geigerView','Inspect Geiger counter']:['containment','Go to containment'];
  if(t.control==='f'){
@@ -1542,6 +1649,7 @@ function practiceFacts(t){
 function simpleLessonInspect(v){
  if(v==='terminal')$('mission').scrollIntoView({behavior:'smooth',block:'center'});
  else if(v==='environment')$('environmentBox').scrollIntoView({behavior:'smooth',block:'center'});
+ else if(['dialV','cooling','signal','electrical'].includes(v))$('controlStation').scrollIntoView({behavior:'smooth',block:'center'});
  else $('readouts').scrollIntoView({behavior:'smooth',block:'center'});
  onInspectView(v);
 }
@@ -1553,7 +1661,7 @@ function refreshTraining(){
  if(t.answers)actions='<div class="practiceChoices '+(t.answers.every(a=>a.length<5)?'short-answers':'')+'">'+t.answers.map((a,n)=>'<button data-answer="'+n+'">'+esc(a)+'</button>').join('')+'</div>';
  else if(t.button)actions='<button class="primary" id="practiceNext">'+esc(t.button)+'</button>';
  if(mode==='simple'&&(t.control||t.execute||t.recovery))actions='<button class="primary" id="practiceControls">View controls</button>';
- if(mode==='simple'&&t.inspect)actions='<button class="primary" id="practiceRead">'+({terminal:'Read directive',scope:'Read oscilloscope',pressure:'Read pressure gauge',environment:'Read alarms'}[t.inspect])+'</button>';
+ if(mode==='simple'&&t.inspect)actions='<button class="primary" id="practiceRead">'+({terminal:'Read directive',scope:'Read oscilloscope',pressure:'Read pressure gauge',environment:'Read alarms',dialV:'Inspect voltage dial',thermal:'Read thermal probe',cooling:'Inspect Cooling controls',signal:'Inspect Signal controls',electrical:'Inspect relay controls'}[t.inspect])+'</button>';
  if(t.id==='geiger'&&training.geigerReady){if(mode==='simple')actions='<button class="primary" id="practiceMeasure">Open instruments</button>';else if(view==='containment'||view==='geigerView')actions='';else actions='<button class="primary" id="practiceNext">Go to containment</button>'}
  if(route)actions='<button class="primary" id="practiceNavigate">'+esc(route[1])+'</button>';
  let facts=t.action?'':practiceFacts(t);
@@ -1582,17 +1690,28 @@ function refreshTraining(){
 function finishTraining(){if(!training)return;let prev=training.previousMode;resetImmersion();training=null;state=null;draft=null;network=null;mode=prev;$('trainingBar').hidden=true;goMenu();resetDiscoveries()}
 
 let heldCounter=false,counterMeasured=null,counterCycle=-1,goalOpen=true,phaseTimer=null,eventTimer=null,lastJournal=null;
-function resetImmersion(){displayDials=null;visualDialTick=0;cycleAnimationAt=-9999;clearTimeout(cycleCueTimer);if($('machineCue'))$('machineCue').hidden=true;heldCounter=false;counterMeasured=null;counterCycle=-1;goalOpen=true;clearTimeout(phaseTimer);clearTimeout(eventTimer);if($('phaseFlash'))$('phaseFlash').hidden=true;if($('hudEvent'))$('hudEvent').hidden=true;closeJournal()}
-function allowedView(v){if(v==='radio'||v==='auth')return radioAvailable(state);if(!state)return true;if(v==='environment')return state.issues.some(a=>a>0);let keys=E.instrumentKeys(state);return !(['containment','electrical','geigerView'].includes(v)&&!keys.includes('geiger'))&&!(v==='thermal'&&!keys.includes('temp'))}
+function resetImmersion(){if(typeof resetChamberLights==='function')resetChamberLights();displayDials=null;visualDialTick=0;cycleAnimationAt=-9999;clearTimeout(cycleCueTimer);if($('machineCue'))$('machineCue').hidden=true;heldCounter=false;counterMeasured=null;counterCycle=-1;goalOpen=true;clearTimeout(phaseTimer);clearTimeout(eventTimer);if($('phaseFlash'))$('phaseFlash').hidden=true;if($('hudEvent'))$('hudEvent').hidden=true;closeJournal()}
+function allowedView(v){if(v==='radio'||v==='auth')return radioAvailable(state);if(!state)return true;if(v==='environment')return true;let keys=E.instrumentKeys(state);return !(['containment','electrical','geigerView'].includes(v)&&!keys.includes('geiger'))&&!(v==='thermal'&&!keys.includes('temp'))}
 function allowedPhysical(c){if(c.id==='authInspect')return radioAvailable(state);if(c.kind==='execute')return true;if(c.kind==='inspect'){return !(c.id==='thermalInspect'&&!E.instrumentKeys(state).includes('temp'))&&!(['geiger','geigerProbe','geigerMeasure'].includes(c.id)&&!E.instrumentKeys(state).includes('geiger'))}return E.controlKeys(state).includes(c.id)}
-function logReadings(l){let k=l.available||['signal','pressure','temp','radiation','relay','geiger'],a=[];if(k.includes('signal'))a.push('SIGNAL '+fmt(l.out.signal));if(k.includes('pressure'))a.push('PRESSURE '+fmt(l.out.pressure));if(k.includes('temp'))a.push('TEMP '+l.out.temp+' °C');if(k.includes('radiation'))a.push('CONTAM '+l.out.radiation);if(k.includes('relay'))a.push('RELAY '+l.out.relay+' · '+l.out.phase);return a.join(' · ')}
+function logReadings(l){
+ let k=l.available||['signal','pressure','temp','radiation','relay','geiger'],a=[],prior=l.before;
+ if(!prior&&state){prior=state.log?.find(row=>row.cycle===l.cycle-1)?.out;if(!prior&&l.cycle===1)prior=E.evalMachine(E.machine(state.seed,state.difficulty),E.DEFAULT)}
+ const pair=(label,key,unit='')=>{let now=l.out[key],was=prior?.[key];if(now===undefined)return;let val=x=>String(x);a.push(label+' '+(was===undefined?'':val(was)+' → ')+val(now)+unit)};
+ if(k.includes('signal'))pair('Signal','signal');
+ if(k.includes('pressure'))pair('Pressure','pressure',' kPa');
+ if(k.includes('temp'))pair('Temperature','temp','°C');
+ if(k.includes('radiation'))pair('Contamination','radiation');
+ if(k.includes('relay')){pair('Relay','relay');pair('Phase','phase')}
+ if(k.includes('geiger')&&l.out.readings)for(let i=0;i<4;i++){let was=prior?.readings?.[i],now=l.out.readings[i];a.push('Geiger '+['Main','Cabinet','Cooling','Signal'][i]+' '+(was===undefined?'':was+' → ')+now)}
+ return a.join(' · ')
+}
 function goalShort(g){let nm=g.key.startsWith('geiger')?'GEIGER · '+E.LOCS[Number(g.key.slice(6))]:{signal:'Signal',pressure:'Pressure',temp:'Temperature',radiation:'Radioactive contamination',relay:'Relay'}[g.key];let value=(g.op==='range'?g.v.join('–'):g.op==='max'?'≤ '+g.v:g.v)+(g.key==='temp'?' °C':g.key==='pressure'?' kPa':'');return [nm,value]}
 function updateImmersion(){if(!state)return;let s=state,is=mode==='immersive'&&using3D;let root=$('game');root.classList.toggle('training',!!training);$('immersiveHUD').hidden=!is;if(!is){if($('dialDock'))$('dialDock').hidden=true;if($('stationStrip'))$('stationStrip').hidden=true;closeJournal();return}
  $('hudLocation').textContent=(viewNames[view]||'Chamber').toUpperCase();$('hudCycle').textContent='CYCLE '+fmt(s.cycle);
  $('goalPhase').textContent=s.result?'FINAL STATUS':'DIRECTIVE '+Math.min(s.stage+1,s.count)+' / '+s.count;$('goalRows').innerHTML=s.result?'<div>'+esc(s.result.kind==='success'?'DIRECTIVES COMPLETE':'DEVICE FAILURE')+'</div>':E.getTarget(s).map(g=>{let [n,v]=goalShort(g);return '<div><span>'+esc(n)+'</span><b>'+esc(v)+'</b></div>'}).join('');$('goalRows').hidden=!goalOpen;$('goalArrow').textContent=goalOpen?'−':'+';$('goalToggle').setAttribute('aria-expanded',String(goalOpen));
  let hint=$('hudHint');hint.hidden=true;hint.textContent=view==='main'?'Inspect the Signal station.':view==='signal'?'Read the directive. Adjust one control, then visit the EXECUTE podium.':view==='scope'?'Observe the signal, then return to the controls.':view==='cooling'?'Inspect the pressure gauge.':view==='pressure'?'Keep pressure within the directive’s range.':'';if(!hint.textContent)hint.hidden=true;
  let nav=$('hudMobileNav');nav.hidden=true;nav.innerHTML='';
-let t=$('hudTurn');t.hidden=s.players.length<2||!!training;let current=active();t.innerHTML='<span>'+esc(current?'YOUR TURN':s.players[s.turn]+' operating')+'</span>'+(current?'':'<br><small>Observe only</small>')+(!network&&!current&&!s.result?'<br><button id="hudPass">Pass to '+esc(s.players[s.turn])+'</button>':'');if($('hudPass'))btn('hudPass',()=>{identity=s.turn;draft=E.copy(s.controls);render();rebuildPhysical();save()});$('hudObserve').hidden=s.players.length<2;$('hudNotebook').classList.toggle('trainingFocus',trainingTarget('hudNotebook'));
+let t=$('hudTurn');t.hidden=s.players.length<2||!!training;let current=active();t.innerHTML='<span>'+esc(current?'YOUR TURN':s.players[s.turn]+' operating')+'</span>'+'<br><small>'+E.turnRemaining(s)+' cycle'+(E.turnRemaining(s)===1?'':'s')+' remaining</small>'+(current?'':'<br><small>Observe only</small>')+(!network&&!current&&!s.result?'<br><button id="hudPass">Pass to '+esc(s.players[s.turn])+'</button>':'');if($('hudPass'))btn('hudPass',()=>{identity=s.turn;draft=E.copy(s.controls);render();rebuildPhysical();save()});$('hudObserve').hidden=s.players.length<2;$('hudNotebook').classList.toggle('trainingFocus',trainingTarget('hudNotebook'));
  $('counterHold').hidden=true;updateDialDock();updateStationStrip();root.classList.toggle('station-close',view!=='main');root.dataset.view=view
 }
 function openJournal(which,keepDoc=false){if(!state)return;if(!keepDoc)physicalSfx('paper');tab=which;if(!keepDoc){docOpen=null;record=null}renderTab();if(mode==='immersive'&&using3D){$('researchBox').classList.add('journal-open');$('researchBox').scrollTop=0;$('journalClose').hidden=false;lastJournal=which;if(which==='Log')onInspectLog()}else{$('journalClose').hidden=true;$('researchBox').scrollIntoView({behavior:'smooth',block:'start'})}if(typeof syncDeviceScore==='function')syncDeviceScore(true)}
@@ -1648,10 +1767,10 @@ function auxReceipt(s){const code=radioSpec(s).digits.join('');return 'КОНТ�
 function isAuxRecord(s,n){return !!s&&radioSpec(s).eligible&&n.text===auxReceipt(s)}
 function auxSolved(s){return !!s&&radioSpec(s).eligible&&s.notes?.some(n=>isAuxRecord(s,n))}
 function researchNotes(s){return s.notes.filter(n=>!isAuxRecord(s,n))}
-function archiveKeys(s){if(s.practice)return ['manual'];let keys=s.unlocked.filter(k=>k==='manual'?s.cycle>=1:k==='commission'?s.cycle>=2:true);return auxSolved(s)?[...keys,'auxEcho']:keys}
+function archiveKeys(s){if(s.practice)return ['manual'];let keys=s.unlocked.filter(k=>k==='manual'?s.cycle>=1:k==='commission'?s.cycle>=2:true);keys.push(...(s.advisories||[]).map(a=>a.id));return auxSolved(s)?[...keys,'auxEcho']:keys}
 function archiveDocs(s){if(s.practice)return {manual:{title:'Shift handover',date:'12 MARCH 1986',body:'CHAMBER 04 — SHIFT HANDOVER\n\nThe device is to remain in operation between shifts. Its purpose has not been disclosed to our crew.\n\nTwo technicians have requested reassignment. Both requests have been denied. They are to continue their duties until relieved.\n\n— Shift supervisor'}};const d=E.docs(s);
 d.commission={...d.commission,body:d.commission.body+'\n\nSECURITY ANNEX / RESTRICTED: Personnel exfiltration will remain denied throughout a manual intervention. The chamber is to be unsealed only when stabilization is complete.\n\nHandwritten in the margin: They said the continuity of society depends on this installation. They would not tell us why.'};
-d.final={...d.final,body:d.final.body+'\n\nADDENDUM / EXIT AUTHORIZATION: Chamber interlock released after completion of the final directive. The next automatic interval has begun.'};if(auxSolved(s))d.auxEcho={title:'Contour 00 / Unscheduled interval',date:'01 JAN 2066',body:'SOURCE: CONTOUR 00\nINTERVAL: NOT RECORDED\n\nPERSONNEL PRESENT:\n'+s.players.map(n=>n.toUpperCase()).join('\n')+'\n\nALL NAMES VERIFIED.\nNO PERSONNEL EXIT RECORD FOUND.\n\nTRANSMISSION ORIGIN: [NO ADDRESS]\n\nHandwritten on the reverse, in faded ink:\nDo not ask the machine who sent this.'};return d}
+d.final={...d.final,body:d.final.body+'\n\nADDENDUM / EXIT AUTHORIZATION: Chamber interlock released after completion of the final directive. The next automatic interval has begun.'};for(let advisory of s.advisories||[])d[advisory.id]=advisory;if(auxSolved(s))d.auxEcho={title:'Contour 00 / Unscheduled interval',date:'01 JAN 2066',body:'SOURCE: CONTOUR 00\nINTERVAL: NOT RECORDED\n\nPERSONNEL PRESENT:\n'+s.players.map(n=>n.toUpperCase()).join('\n')+'\n\nALL NAMES VERIFIED.\nNO PERSONNEL EXIT RECORD FOUND.\n\nTRANSMISSION ORIGIN: [NO ADDRESS]\n\nHandwritten on the reverse, in faded ink:\nDo not ask the machine who sent this.'};return d}
 function authCanChange(){return radioAvailable(state)&&active()&&!authSending&&!auxSolved(state)}
 function authMarkup(){
  const solved=auxSolved(state);let lock=!authCanChange(),digits=Array.from({length:5},(_,i)=>'<span class="auth-group" data-auth-group="'+i+'">— — — — —</span>').join('');
@@ -1711,7 +1830,27 @@ function drawEcho(t){
 
 const CINEMATIC_FOLEY='data:audio/mpeg;base64,'+DEVICE_SCORE.intro;
 </script>
-<script>
+<script>// Atmosphere only: this clock never alters cycle, EIs, controls or the save.
+let lampElapsed=0,lampWait=120000,lampLast=0,lampPhase='normal',lampReduced=false;
+function resetChamberLights(){
+ lampElapsed=0;lampWait=110000+Math.random()*40000;lampLast=0;lampPhase='normal';
+ if($('game'))delete $('game').dataset.lighting;
+}
+function updateChamberLights(t){
+ const game=$('game'),room=!!state&&!training&&!state.result&&!game.hidden&&$('intro').hidden&&$('echo').hidden&&$('discovery').hidden&&$('modal').hidden&&!document.hidden&&!(mode==='immersive'&&$('researchBox').classList.contains('journal-open'))&&!(mode==='simple'&&tab==='Archive'&&typeof archiveScoreWanted==='function'&&archiveScoreWanted());
+ let dt=lampLast?Math.max(0,Math.min(250,t-lampLast)):0;lampLast=t;
+ if(!room){if(lampElapsed>=lampWait)resetChamberLights();else if(lampPhase!=='normal'){lampPhase='normal';delete game.dataset.lighting}return}
+ lampElapsed+=dt;if(lampElapsed<lampWait)return;
+ let e=lampElapsed-lampWait;lampReduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const next=e>=4100?'normal':lampReduced?'dark':e<260?'dim':e<830?'normal':e<1160?'dim':e<3650?'dark':'dim';
+ if(next!==lampPhase){
+  lampPhase=next;if(next==='normal')delete game.dataset.lighting;else game.dataset.lighting=next;
+  if(next==='dark'){if(mode==='simple')toast('The chamber lights go out.');physicalSfx('switch')}
+ }
+ if(e>=4100){if(mode==='simple')toast('The lights return.');physicalSfx('switch');resetChamberLights()}
+}
+
+
 /* Original low-poly chamber renderer. No external assets or soundtrack. */
 const C={wall:'#303b31',dark:'#131e18',light:'#71816b',floor:'#202c24',metal:'#465247'};
 function poly(g,points,color,stroke){g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=color;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=1;g.stroke()}}
@@ -1752,7 +1891,7 @@ function drawTown(cv,t,hatch=false){let g=cv.getContext('2d');g.setTransform(cv.
 function building(x,y,w,h,n){rect(g,x,y,w,h,'#748075');poly(g,[[x+w,y],[x+w+35,y-18],[x+w+35,y+h-18],[x+w,y+h]],'#48584e');poly(g,[[x,y],[x+35,y-18],[x+w+35,y-18],[x+w,y]],'#414f47');for(let a=0;a<n;a++)for(let b=0;b<3;b++){let xx=x+13+a*(w-20)/n,yy=y+15+b*(h-20)/3;rect(g,xx,yy,17,24,'#2d3931');rect(g,xx+3,yy+2,11,18,r()>.7?'#9caba0':'#182820');line(g,xx+9,yy,xx+9,yy+23,'#7d887b')}}
 if(!hatch){building(45,85,245,178,8);building(476,115,245,145,8);poly(g,[[355,247],[445,247],[620,450],[210,450]],'#676e64');line(g,400,247,398,450,'#969a81',1);for(let i=0;i<38;i++){let x=r()*800,y=250+r()*200;line(g,x,y,x-5,y-12,'#344b36',2)}}else{poly(g,[[147,260],[245,123],[550,123],[660,260]],'#596459');poly(g,[[219,260],[282,146],[512,146],[575,260]],'#283c31');rect(g,318,167,164,125,'#1c2b21');rect(g,329,178,142,110,'#6d7663');rect(g,341,187,118,100,'#283229');for(let i=0;i<7;i++)line(g,340,194+i*12,459,194+i*12,'#485345',3);rect(g,440,228,8,21,'#abb398');poly(g,[[275,286],[525,286],[650,450],[150,450]],'#6d7060');for(let i=0;i<70;i++){let x=r()*800,y=258+r()*190;line(g,x,y,x-6,y-14,'#354d35',2)}}let gr=g.createRadialGradient(400,225,90,400,225,450);gr.addColorStop(0,'#0000');gr.addColorStop(1,'#0b140cbb');g.fillStyle=gr;g.fillRect(0,0,800,450)}
 function fallback2D(id){let c=$(id);if(!c)return null;if(c.getContext('2d'))return c;let n=c.cloneNode(false);c.replaceWith(n);worldCache.set(n,null);return n}
-let frameLast=0;function loop(t){requestAnimationFrame(loop);
+let frameLast=0;function loop(t){requestAnimationFrame(loop);updateChamberLights(t);
  const moving=state&&!$('game').hidden&&mode==='immersive'&&using3D&&cam3&&(!camTransition||camTransition.key.split(':')[0]!==view||t<camTransition.start+camTransition.duration);
  if(!moving&&t-frameLast<35)return;frameLast=t;
  if(!$('menu').hidden){if(!drawMenu3D($('menuCanvas'),t)){let c=fallback2D('menuCanvas');drawRoom(c,t,null,{x:465,y:218,z:1.09},true)}}
@@ -1783,20 +1922,20 @@ function inviteUrl(code,base=DEVICE_SERVICE){
 function persistLobby(){try{if(lobby)localStorage.setItem('device_lobby',JSON.stringify(lobby));else localStorage.removeItem('device_lobby')}catch{}}
 function onlineSetup(prefill=''){
  let pending=null;try{pending=JSON.parse(localStorage.getItem('device_lobby')||'null')}catch{}
- showModal('<div class="boxhead"><h2>Online investigation</h2><button id="closeOnline">Close</button></div><label>Your name<input id="onlineName" maxlength="24" placeholder="Player name" value="'+esc(prefs.name&&!/^Researcher(?: \d+)?$/.test(prefs.name)?prefs.name:'')+'"></label>'+(pending?'<button id="resumeLobby">Resume investigation '+esc(pending.code)+'</button>':'')+'<div class="formrow"><label>Difficulty<select id="onlineDiff">'+Object.keys(E.DIFF).map(v=>'<option '+(v==='Normal'?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label>Length<select id="onlineLength"><option>Short</option><option selected>Standard</option><option>Long</option></select></label></div><button class="primary" id="createOnline">Create investigation</button><div class="divider"></div><label>Match code<input id="joinCode" maxlength="6" autocapitalize="characters" autocomplete="off" value="'+esc(prefill)+'"></label><button id="joinOnline">Join investigation</button><small id="onlineStatus" role="status"></small>');
+ showModal('<div class="boxhead"><h2>Online investigation</h2><button id="closeOnline">Close</button></div><label>Your name<input id="onlineName" maxlength="24" placeholder="Player name" value="'+esc(prefs.name&&!/^Researcher(?: \d+)?$/.test(prefs.name)?prefs.name:'')+'"></label>'+(pending?'<button id="resumeLobby">Resume investigation '+esc(pending.code)+'</button>':'')+'<div class="formrow"><label>Difficulty<select id="onlineDiff">'+Object.keys(E.DIFF).map(v=>'<option '+(v==='Normal'?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label>Length<select id="onlineLength"><option>Short</option><option selected>Standard</option><option>Long</option></select></label><label>Cycles per player turn<select id="onlineCycles">'+turnOptions()+'</select></label></div><button class="primary" id="createOnline">Create investigation</button><div class="divider"></div><label>Match code<input id="joinCode" maxlength="6" autocapitalize="characters" autocomplete="off" value="'+esc(prefill)+'"></label><button id="joinOnline">Join investigation</button><small id="onlineStatus" role="status"></small>');
  btn('closeOnline',closeModal);
  async function connect(host){
   let base=LAN_HOST||DEVICE_SERVICE,name=$('onlineName').value.trim()||'Researcher',code=$('joinCode').value.trim().toUpperCase();
   if(!host&&code.length!==6){$('onlineStatus').textContent='Enter a six-character match code.';return}
   $('onlineStatus').textContent='Connecting…';$('createOnline').disabled=$('joinOnline').disabled=true;prefs.name=name;storePrefs();
-  try{let ans=await api(host?'/api/create':'/api/join',host?{name,difficulty:$('onlineDiff').value,length:$('onlineLength').value}:{name,code},base);
+  try{let ans=await api(host?'/api/create':'/api/join',host?{name,difficulty:$('onlineDiff').value,length:$('onlineLength').value,cyclesPerTurn:+$('onlineCycles').value}:{name,code},base);
   lobby={base,code:ans.code,token:ans.token,actor:ans.actor,host:ans.host};persistLobby();lobbySignature='';showLobby(ans);if(lobby){clearInterval(netPoll);netPoll=setInterval(pollLobby,2400)}}
   catch(e){if($('onlineStatus')){$('onlineStatus').textContent=e.message;$('createOnline').disabled=$('joinOnline').disabled=false}}
  }
  btn('createOnline',()=>connect(true));btn('joinOnline',()=>connect(false));
  if(pending)btn('resumeLobby',async()=>{try{lobby=pending;lobbySignature='';let ans=await api('/api/status',{code:lobby.code,token:lobby.token},lobby.base);showLobby(ans);if(lobby){clearInterval(netPoll);netPoll=setInterval(pollLobby,2400)}}catch(e){lobby=null;persistLobby();$('onlineStatus').textContent=e.message}})
 }
-function showLobby(ans){if(ans.state){clearInterval(netPoll);showGame(ans.state,lobby.actor,{base:lobby.base,code:lobby.code,token:lobby.token});introStart();lobby=null;persistLobby();return}let sig=JSON.stringify(ans.players);if(lobbySignature===sig&&!$('modal').hidden)return;lobbySignature=sig;let html='<h2>Research team</h2><div class="screen">MATCH CODE<br><b style="font-size:32px;letter-spacing:.16em">'+esc(lobby.code)+'</b></div><div class="players">'+ans.players.map((n,i)=>'<span class="player '+(i===lobby.actor?'active':'')+'">'+esc(n)+'</span>').join('')+'</div><button id="copyLobby">Copy match code</button><button id="copyInvite">Generate invite URL</button>'+(lobby.host?'<button class="primary" id="startLobby" '+(ans.players.length<2?'disabled':'')+'>Start investigation</button>':'<p>Waiting for the host to start.</p>')+'<button id="leaveLobby">Main menu</button>';showModal(html);btn('copyLobby',()=>copyText(lobby.code));btn('copyInvite',()=>copyText(inviteUrl(lobby.code,lobby.base)));btn('leaveLobby',()=>{clearInterval(netPoll);lobby=null;lobbySignature='';closeModal()});if($('startLobby'))btn('startLobby',async()=>{try{let res=await api('/api/start',{code:lobby.code,token:lobby.token},lobby.base);showLobby(res)}catch(e){toast(e.message)}})}
+function showLobby(ans){if(ans.state){clearInterval(netPoll);showGame(ans.state,lobby.actor,{base:lobby.base,code:lobby.code,token:lobby.token});introStart();lobby=null;persistLobby();return}let sig=JSON.stringify([ans.players,ans.cyclesPerTurn]);if(lobbySignature===sig&&!$('modal').hidden)return;lobbySignature=sig;let html='<h2>Research team</h2><div class="screen">MATCH CODE<br><b style="font-size:32px;letter-spacing:.16em">'+esc(lobby.code)+'</b></div><div class="players">'+ans.players.map((n,i)=>'<span class="player '+(i===lobby.actor?'active':'')+'">'+esc(n)+'</span>').join('')+'</div><small>Cycles per player turn: '+E.normalizeTurnCycles(ans.cyclesPerTurn)+'</small><button id="copyLobby">Copy match code</button><button id="copyInvite">Generate invite URL</button>'+(lobby.host?'<button class="primary" id="startLobby" '+(ans.players.length<2?'disabled':'')+'>Start investigation</button>':'<p>Waiting for the host to start.</p>')+'<button id="leaveLobby">Main menu</button>';showModal(html);btn('copyLobby',()=>copyText(lobby.code));btn('copyInvite',()=>copyText(inviteUrl(lobby.code,lobby.base)));btn('leaveLobby',()=>{clearInterval(netPoll);lobby=null;lobbySignature='';closeModal()});if($('startLobby'))btn('startLobby',async()=>{try{let res=await api('/api/start',{code:lobby.code,token:lobby.token},lobby.base);showLobby(res)}catch(e){toast(e.message)}})}
 async function pollLobby(){if(!lobby)return;try{let ans=await api('/api/status',{code:lobby.code,token:lobby.token},lobby.base);if(lobby)showLobby(ans)}catch(e){toast(e.message)}}
 function showCode(){showModal('<h2>Research team</h2><div class="screen"><b>'+esc(network.code)+'</b></div><button id="copyCode">Copy match code</button><button id="copyLink">Generate invite URL</button><button id="closeCode">Close</button>');btn('copyCode',()=>copyText(network.code));btn('copyLink',()=>copyText(inviteUrl(network.code,network.base)));btn('closeCode',closeModal)}
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch{showModal('<h2>Copy</h2><textarea id="copyField" rows="3">'+esc(t)+'</textarea><button id="doneCopy">Close</button>');$('copyField').select();btn('doneCopy',closeModal)}}
